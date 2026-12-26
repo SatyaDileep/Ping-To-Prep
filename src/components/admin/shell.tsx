@@ -70,7 +70,7 @@ function AccessGate({ kind }: { kind: "signed_out" | "forbidden" }) {
 
   async function handleDemoOwner() {
     signInDemo("admin");
-    toast.success("Welcome to the owner studio demo.");
+    toast.success("Welcome to the owner studio.");
   }
 
   async function handleGoogle() {
@@ -121,9 +121,7 @@ function AccessGate({ kind }: { kind: "signed_out" | "forbidden" }) {
             <p className="mt-3 text-sm leading-relaxed text-muted sm:text-[15px]">
               {kind === "signed_out"
                 ? "Sign in to manage orders, costs, the menu and kitchen stock. Customers can keep browsing the public menu without signing in."
-                : mode === "demo"
-                  ? "You're signed in as a customer. Switch to the demo owner to explore the studio — no account needed."
-                  : `You're signed in as ${user?.email ?? "a customer"}. The studio unlocks only for the bakery owner's Google account.`}
+                : `You're signed in as ${user?.email ?? "a customer"}. The studio unlocks only for the bakery owner's account.`}
             </p>
 
             {kind === "forbidden" && user ? (
@@ -144,7 +142,7 @@ function AccessGate({ kind }: { kind: "signed_out" | "forbidden" }) {
                   className={buttonStyles({ variant: "dark", size: "lg", className: "flex-1 rounded-2xl" })}
                 >
                   <ChefHat className="h-4 w-4 text-gold" aria-hidden />
-                  Enter demo owner studio
+                  Switch to owner account
                   <ArrowRight className="h-4 w-4" aria-hidden />
                 </button>
               ) : kind === "signed_out" ? (
@@ -165,9 +163,7 @@ function AccessGate({ kind }: { kind: "signed_out" | "forbidden" }) {
             </div>
 
             <p className="mt-4 text-xs leading-relaxed text-muted">
-              {mode === "demo"
-                ? "Local demo — the owner studio is simulated in this browser. Real deployments check admin access in the database with row-level security."
-                : `Owner access is checked against the admin_users table for ${BUSINESS.name}.`}
+              {`Owner access is checked against the admin_users table for ${BUSINESS.name}.`}
             </p>
           </div>
         </div>
@@ -179,7 +175,7 @@ function AccessGate({ kind }: { kind: "signed_out" | "forbidden" }) {
 export function AdminShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { mode, ready, authLoading, dataError, user, orders, refresh, signOut } = useStore();
+  const { ready, authLoading, dataError, user, orders, refresh, signOut } = useStore();
   const [signingOut, setSigningOut] = useState(false);
 
   if (authLoading) return <AdminSplash label="Checking your access…" />;
@@ -297,7 +293,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </button>
           </div>
           <p className="px-3 text-[10px] text-paper/25">
-            {mode === "demo" ? "Local demo · data stays in this browser" : "Protected by Supabase RLS"}
+            Protected by Supabase RLS
           </p>
         </div>
       </aside>

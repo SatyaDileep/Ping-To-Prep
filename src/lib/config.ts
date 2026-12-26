@@ -3,10 +3,10 @@ function env(value: string | undefined, fallback: string) {
 }
 
 export const BUSINESS = {
-  name: env(process.env.NEXT_PUBLIC_BUSINESS_NAME, "Maya's Bakehouse"),
-  ownerName: env(process.env.NEXT_PUBLIC_OWNER_NAME, "Maya Iyer"),
-  ownerFirstName: env(process.env.NEXT_PUBLIC_OWNER_NAME, "Maya Iyer").split(" ")[0],
-  city: env(process.env.NEXT_PUBLIC_BUSINESS_CITY, "Bengaluru"),
+  name: env(process.env.NEXT_PUBLIC_BUSINESS_NAME, "Uma's Bakehub"),
+  ownerName: env(process.env.NEXT_PUBLIC_OWNER_NAME, "Uma"),
+  ownerFirstName: env(process.env.NEXT_PUBLIC_OWNER_NAME, "Uma").split(" ")[0],
+  city: env(process.env.NEXT_PUBLIC_BUSINESS_CITY, "Hyderabad"),
   whatsapp: (process.env.NEXT_PUBLIC_BUSINESS_WHATSAPP ?? "").replace(/[^\d]/g, ""),
   tagline: "Small-batch bakes, made for your moments.",
 } as const;
@@ -29,5 +29,5 @@ export const DEMO_USERS = {
 } as const;
 
 export const DEMO_ROLE_KEY = "proof:demo-role";
-export const DEMO_DATA_KEY = "proof:demo-data:v1";
+export const DEMO_DATA_KEY = "proof:demo-data:v2";
 export const CART_KEY = "proof:cart:v1";

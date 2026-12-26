@@ -28,9 +28,9 @@ const STEP_LABELS = ["Requested", "Approved", "Baking", "On the way", "Delivered
 function statusCopy(order: Order) {
   switch (order.status) {
     case "pending":
-      return "Waiting for Maya to review your request. She usually replies within a few hours.";
+      return "Waiting for Uma to review your request. She usually replies within a few hours.";
     case "approved":
-      return "Confirmed and on the baking schedule. Maya will message you on WhatsApp before delivery.";
+      return "Confirmed and on the baking schedule. Uma will message you on WhatsApp before delivery.";
     case "in_progress":
       return "Your bake is in the kitchen now. The next update will arrive on WhatsApp.";
     case "dispatched":
@@ -54,8 +54,8 @@ function OrderProgress({ order }: { order: Order }) {
       >
         <span className="font-semibold">{ORDER_STATUS_META[order.status].label}.</span>{" "}
         {cancelled
-          ? "This order was cancelled. If plans changed, Maya would love to bake for you another day."
-          : "Maya couldn't take this order this time. You can send a fresh request for another date."}
+          ? "This order was cancelled. If plans changed, Uma would love to bake for you another day."
+          : "Uma couldn't take this order this time. You can send a fresh request for another date."}
       </div>
     );
   }
@@ -261,7 +261,7 @@ export function OrdersView() {
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </Link>
               <p className="mt-3 text-xs text-muted">
-                {mode === "demo" ? "Demo mode — no real Google account needed." : "We only use your name, email and photo."}
+                {mode === "demo" ? "Sign in to see status updates and your order history." : "We only use your name, email and photo."}
               </p>
             </div>
           </div>

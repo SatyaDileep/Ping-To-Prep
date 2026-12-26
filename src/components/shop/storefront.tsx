@@ -29,7 +29,7 @@ function HeroVisual() {
       <div className="relative aspect-[5/4] overflow-hidden rounded-[2.2rem] bg-cream-deep shadow-lift sm:aspect-[4/3] lg:aspect-[4/5] lg:rounded-t-[13rem] lg:rounded-b-[2.6rem]">
         <Image
           src="/images/menu/hero-cake.jpg"
-          alt="A handcrafted celebration cake from Maya's Bakehouse"
+          alt="A handcrafted brownie box from Uma's Bakehub"
           fill
           preload
           fetchPriority="high"
@@ -231,7 +231,7 @@ function MenuSkeleton() {
 }
 
 export function Storefront() {
-  const { mode, ready, menu } = useStore();
+  const { ready, menu } = useStore();
   const { addLine, quantityFor } = useCart();
   const [category, setCategory] = useState("All");
 
@@ -265,11 +265,6 @@ export function Storefront() {
               <div className="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-muted">
                 <span className="h-px w-7 bg-brand" aria-hidden />
                 Small-batch bakery · {BUSINESS.city}
-                {mode === "demo" ? (
-                  <span className="rounded-full bg-paper px-2 py-0.5 text-[9px] tracking-[0.14em] text-faint ring-1 ring-line">
-                    DEMO
-                  </span>
-                ) : null}
               </div>
               <h1 className="mt-5 font-display text-[2.85rem] font-semibold leading-[0.98] tracking-[-0.035em] text-ink min-[390px]:text-[3.2rem] sm:text-[4.3rem] lg:text-[4.55rem]">
                 Baked slowly.
@@ -277,8 +272,8 @@ export function Storefront() {
                 <span className="font-light italic text-brand">Made for your moments.</span>
               </h1>
               <p className="mt-5 max-w-[30rem] text-[15px] leading-relaxed text-muted sm:text-base">
-                Cakes, croissants and little indulgences — handmade in small batches, the morning of your delivery.
-                Browse the menu, send a request, and Maya takes it from there.
+                Brownies, blondies and little indulgences — handmade in small batches, the morning of your delivery.
+                Browse the menu, send a request, and Uma takes it from there.
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
@@ -419,13 +414,13 @@ export function Storefront() {
                   step: "02",
                   icon: MessageCircle,
                   title: "Send a request",
-                  body: "Sign in with Google and tell Maya about the occasion, cake message or delivery notes. It takes under a minute.",
+                  body: "Sign in with Google and tell Uma about the occasion, cake message or delivery notes. It takes under a minute.",
                 },
                 {
                   step: "03",
                   icon: Check,
                   title: "Confirm on WhatsApp",
-                  body: "Maya checks her schedule, approves the order and messages you on WhatsApp with the final total and timing.",
+                  body: "Uma checks her schedule, approves the order and messages you on WhatsApp with the final total and timing.",
                 },
               ].map((item) => {
                 const Icon = item.icon;

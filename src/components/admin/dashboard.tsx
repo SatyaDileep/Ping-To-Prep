@@ -228,7 +228,7 @@ export function AdminDashboard() {
     <>
       <AdminPageHeader
         eyebrow={formatLongDate(now)}
-        title={`Welcome back, ${firstName(user?.name ?? "Maya")}.`}
+        title={`Welcome back, ${firstName(user?.name ?? "Uma")}.`}
         subtitle={
           pending.length > 0
             ? `${pending.length === 1 ? "One new request is" : `${pending.length} new requests are`} waiting for your review, and ${queue.length === 0 ? "the queue is clear" : `${queue.length} ${queue.length === 1 ? "bake is" : "bakes are"} on the calendar`}.`

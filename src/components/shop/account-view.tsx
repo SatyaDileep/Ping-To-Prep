@@ -16,7 +16,7 @@ import {
   User,
 } from "lucide-react";
 import { toast } from "sonner";
-import { PublicHeader, InstallAppButton, DemoBanner } from "@/components/shop/chrome";
+import { PublicHeader, InstallAppButton } from "@/components/shop/chrome";
 import { Avatar, Button, ConfirmDialog, EmptyState, Skeleton, buttonStyles } from "@/components/ui";
 import { BUSINESS } from "@/lib/config";
 import { pluralize } from "@/lib/format";
@@ -53,10 +53,10 @@ export function AccountView() {
     setResetting(true);
     try {
       await resetDemo();
-      toast.success("Demo data is fresh again.");
+      toast.success("Sample data restored.");
       setResetOpen(false);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Couldn't reset the demo.");
+      toast.error(error instanceof Error ? error.message : "Couldn't reset the data.");
     } finally {
       setResetting(false);
     }
@@ -111,7 +111,6 @@ export function AccountView() {
           </div>
         ) : (
           <div className="mt-8 space-y-5">
-            {mode === "demo" ? <DemoBanner /> : null}
 
             <section className="relative overflow-hidden rounded-[2rem] border border-line/80 bg-paper p-5 shadow-card sm:p-7">
               <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-brand-soft/70" aria-hidden />
@@ -223,11 +222,10 @@ export function AccountView() {
               <section className="rounded-[2rem] border border-dashed border-line-strong bg-paper-warm/70 p-5 sm:p-6">
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
                   <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-faint">Demo controls</p>
+                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-faint">Preview controls</p>
                     <h2 className="mt-1.5 font-display text-xl font-semibold text-ink">Try the other side of the counter.</h2>
                     <p className="mt-1.5 max-w-lg text-[13px] leading-relaxed text-muted">
-                      Switch roles instantly. Data, orders and settings stay in this browser; nothing leaves your
-                      device.
+                      Switch between the owner studio and the customer view instantly.
                     </p>
                   </div>
                   <div className="flex flex-wrap gap-2.5">
@@ -245,7 +243,7 @@ export function AccountView() {
                     {user.role === "admin" ? (
                       <Button variant="ghost" size="md" className="rounded-full" onClick={() => setResetOpen(true)}>
                         <RotateCcw className="h-4 w-4" aria-hidden />
-                        Reset demo data
+                        Reset sample data
                       </Button>
                     ) : null}
                   </div>
@@ -262,9 +260,9 @@ export function AccountView() {
         onConfirm={handleReset}
         loading={resetting}
         tone="primary"
-        title="Reset the demo data?"
-        description="Menu items, orders, stock and expenses will return to their original sample state. Your cart and sign-in choice stay as they are."
-        confirmLabel="Reset demo data"
+        title="Reset the sample data?"
+        description="Menu items, orders, stock and expenses will return to their original state. Your cart and sign-in choice stay as they are."
+        confirmLabel="Reset sample data"
         cancelLabel="Keep my changes"
       />
     </>

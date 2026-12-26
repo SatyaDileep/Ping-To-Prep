@@ -188,7 +188,7 @@ export function OrderSheet() {
             {mode === "demo" ? (
               <>
                 <Sparkles className="h-4 w-4 text-gold" aria-hidden />
-                Continue as demo customer
+                Continue as customer
               </>
             ) : (
               <>
@@ -199,7 +199,7 @@ export function OrderSheet() {
           </Button>
           <p className="text-center text-xs leading-relaxed text-muted">
             {mode === "demo"
-              ? "Local demo — signs you in as Aarav Kapoor. No account needed."
+              ? "One tap — you're in as a sample customer, no account needed."
               : "We'll bring you right back to your order. One tap, no forms."}
           </p>
         </div>
@@ -233,7 +233,7 @@ export function OrderSheet() {
         step === "bag"
           ? "Check your bakes and quantities before we send the request."
           : step === "details"
-            ? `${pluralize(count, "item")} · ${formatINR(subtotal)}. Maya will confirm the date and final total on WhatsApp.`
+            ? `${pluralize(count, "item")} · ${formatINR(subtotal)}. Uma will confirm the date and final total on WhatsApp.`
             : "Your request is with the bakery. You'll get a confirmation on WhatsApp once it's approved."
       }
       size="md"
@@ -318,12 +318,12 @@ export function OrderSheet() {
                   <span className="font-display text-2xl font-semibold">{formatINR(subtotal)}</span>
                 </div>
                 <p className="mt-2 text-[11px] leading-relaxed text-paper/50">
-                  No payment now. Customisation or delivery extras are confirmed by Maya before you pay.
+                  No payment now. Customisation or delivery extras are confirmed by Uma before you pay.
                 </p>
               </div>
               <div className="flex items-start gap-2.5 rounded-2xl bg-sage-soft/70 px-4 py-3 text-[13px] leading-relaxed text-sage">
                 <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                <p>A request, not a confirmed order yet. Maya checks her baking schedule and replies on WhatsApp.</p>
+                <p>A request, not a confirmed order yet. Uma checks her baking schedule and replies on WhatsApp.</p>
               </div>
             </>
           ) : null}
@@ -362,7 +362,7 @@ export function OrderSheet() {
             label="WhatsApp number"
             htmlFor="checkout-phone"
             error={errors.phone}
-            hint="Maya sends order confirmations and delivery updates here."
+            hint="Uma sends order confirmations and delivery updates here."
           >
             <Input
               id="checkout-phone"
@@ -415,7 +415,7 @@ export function OrderSheet() {
           </div>
 
           <Field
-            label="Anything Maya should know?"
+            label="Anything Uma should know?"
             htmlFor="checkout-notes"
             optional
             error={errors.notes}
@@ -482,7 +482,7 @@ export function OrderSheet() {
             Thank you{user ? `, ${firstName(user.name)}` : ""}!
           </p>
           <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-muted">
-            Your request is with Maya. She&apos;ll review her baking schedule and confirm on WhatsApp.
+            Your request is with Uma. She&apos;ll review her baking schedule and confirm on WhatsApp.
           </p>
 
           <div className="mt-5 rounded-3xl border border-line bg-paper-warm/80 p-4 text-left">
@@ -508,7 +508,7 @@ export function OrderSheet() {
           </div>
 
           <div className="mt-5 rounded-2xl bg-espresso px-4 py-3.5 text-left text-xs leading-relaxed text-paper/70">
-            <span className="font-semibold text-paper">What happens next?</span> Maya approves the request, then sends
+            <span className="font-semibold text-paper">What happens next?</span> Uma approves the request, then sends
             you a WhatsApp confirmation with the final total and pickup or delivery details.
           </div>
 

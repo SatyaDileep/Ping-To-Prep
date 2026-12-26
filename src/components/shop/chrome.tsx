@@ -233,7 +233,7 @@ export function ShopFooter({ year }: { year: number }) {
               className="inline-flex items-center gap-1.5 rounded-full bg-espresso px-4 py-2 text-xs text-paper transition hover:bg-espresso-soft"
             >
               <Lock className="h-3.5 w-3.5 text-gold" aria-hidden />
-              {mode === "demo" ? "Owner demo" : "Owner studio"}
+              Owner studio
             </Link>
           ) : null}
         </div>
@@ -242,23 +242,4 @@ export function ShopFooter({ year }: { year: number }) {
   );
 }
 
-export function DemoBanner({ className }: { className?: string }) {
-  const { mode } = useStore();
-  if (mode !== "demo") return null;
-  return (
-    <div
-      className={cn(
-        "flex items-start gap-2.5 rounded-2xl border border-[#ecd6a8] bg-[#fbf3e3] px-3.5 py-2.5 text-xs leading-relaxed text-[#745213]",
-        className,
-      )}
-    >
-      <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#d9a544] text-[9px] font-bold text-white">
-        1
-      </span>
-      <p>
-        <span className="font-semibold">Local demo mode.</span> Everything works and is saved in this browser. Add
-        Supabase keys to go live — no code changes needed.
-      </p>
-    </div>
-  );
-}
+

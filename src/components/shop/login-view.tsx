@@ -219,15 +219,7 @@ export function LoginView() {
 
                 {mode === "demo" ? (
                   <div className="mt-7">
-                    <div className="flex items-center justify-between gap-3">
-                      <p className="text-[11px] font-bold uppercase tracking-[0.18em] text-faint">Step into the local demo</p>
-                      <span className="rounded-full bg-amber-soft px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-amber">No account needed</span>
-                    </div>
-                    <p className="mt-2 text-[13px] leading-relaxed text-muted">
-                      Pick a side to explore. Both are fully working previews saved in this browser.
-                    </p>
-
-                    <div className="mt-4 space-y-3">
+                    <div className="mt-6 space-y-3">
                       <button
                         type="button"
                         disabled={busy !== null}
@@ -266,7 +258,7 @@ export function LoginView() {
                             </span>
                           </span>
                           <span className="mt-1 block text-xs leading-relaxed text-paper/55">
-                            Maya Iyer · orders, menu, stock & money
+                            Uma · orders, menu, stock & money
                           </span>
                         </span>
                         <span className="relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 text-gold transition group-hover:bg-brand group-hover:text-white">
@@ -275,13 +267,6 @@ export function LoginView() {
                       </button>
                     </div>
 
-                    <div className="mt-5 flex items-start gap-2.5 rounded-2xl border border-line/70 bg-paper-warm/70 px-4 py-3 text-xs leading-relaxed text-muted">
-                      <Lock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-faint" aria-hidden />
-                      <p>
-                        This project is running in <span className="font-semibold text-ink">local demo mode</span>. Add
-                        Supabase + Google keys and this screen becomes a single Google sign-in.
-                      </p>
-                    </div>
                   </div>
                 ) : (
                   <div className="mt-7">
@@ -334,7 +319,7 @@ export function LoginView() {
         </div>
 
         <p className="text-center text-[11px] text-faint">
-          {mode === "demo" ? "Local demo · " : ""}Protected by Supabase Auth · Built by Proof
+          Protected by Supabase Auth · Built by Proof
         </p>
       </main>
     </div>

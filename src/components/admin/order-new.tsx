@@ -161,7 +161,7 @@ function SampleChatMock({ dimmed = false }: { dimmed?: boolean }) {
 
         <div className="space-y-2 px-3 py-3.5 text-[12.5px] leading-relaxed">
           <div className="max-w-[88%] rounded-2xl rounded-tl-md bg-[#202c33] px-3 py-2 text-[#e9edef]">
-            Hi Maya! Can I order a Belgian chocolate cake (1 kg) for tomorrow at 5 pm? 🎂
+            Hi Uma! Can I order 2 boxes of fudgy brownies and an egg blondie for tomorrow at 5 pm? 🍫
             <span className="ml-1.5 text-[9px] text-[#8696a0]">10:41 AM</span>
           </div>
           <div className="ml-auto max-w-[88%] rounded-2xl rounded-tr-md bg-[#005c4b] px-3 py-2 text-[#e9edef]">
@@ -430,7 +430,7 @@ export function OrderNew() {
     meta?.source === "gemini"
       ? `Gemini${meta.model ? ` · ${meta.model}` : ""}`
       : meta?.source === "demo_sample"
-        ? "Demo sample chat"
+        ? "Sample chat"
         : "AI extraction";
 
   return (
@@ -619,11 +619,6 @@ export function OrderNew() {
                 <p className="mt-4 text-[11px] text-faint">
                   PNG, JPG or WEBP · large images are resized automatically · under 6 MB
                 </p>
-                {mode === "demo" ? (
-                  <p className="mt-1.5 text-[11px] font-medium text-amber">
-                    Demo mode returns a sample extraction — no API key needed.
-                  </p>
-                ) : null}
               </div>
 
               <aside className="rounded-[1.8rem] border border-line/80 bg-paper p-5 shadow-card sm:p-6">
@@ -772,7 +767,7 @@ export function OrderNew() {
           {phase === "idle" ? (
             <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-xs text-faint">
               <Clock className="h-3.5 w-3.5" aria-hidden />
-              In demo mode the sample chat shows exactly what the AI fills — no key, no network.
+              The sample chat shows exactly what the AI fills in before you save.
             </p>
           ) : null}
         </div>
