@@ -9,20 +9,16 @@ import {
   Check,
   ChefHat,
   ChevronRight,
-  ClipboardList,
   Clock,
-  IndianRupee,
   MessageCircle,
   Plus,
-  Quote,
   ShoppingBasket,
   Sparkles,
   TrendingUp,
   Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
-import { AdminMetric, AdminPageHeader, SectionHeading } from "@/components/admin/shell";
-import { WhatsAppIcon } from "@/components/admin/whatsapp-button";
+import { AdminPageHeader, SectionHeading } from "@/components/admin/shell";
 import { Avatar, Button, EmptyState, buttonStyles } from "@/components/ui";
 import {
   cn,
@@ -42,7 +38,6 @@ import { INGREDIENT_STATUS_META, SOURCE_META } from "@/lib/status";
 import { useStore } from "@/lib/store";
 import type { Order } from "@/lib/types";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
-import { isToday } from "date-fns";
 
 function sourceIcon(order: Order) {
   if (order.order_source === "whatsapp_ocr") return <MessageCircle className="h-3 w-3" aria-hidden />;
@@ -56,65 +51,55 @@ function PendingCard({ order, onApprove, busy }: { order: Order; onApprove: (ord
   const extraCount = rest.reduce((sum, item) => sum + item.quantity, 0);
 
   return (
-    <article className="group relative overflow-hidden rounded-[1.6rem] border border-line/80 bg-paper p-4 shadow-card transition duration-200 hover:shadow-lift sm:p-5">
-      <span className="absolute inset-y-0 left-0 w-[3px] bg-brand" aria-hidden />
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2.5">
-          <Avatar name={order.customer_name} size="sm" tone="warm" />
-          <div className="min-w-0 leading-tight">
-            <p className="truncate font-display text-[1.08rem] font-semibold text-ink">{order.customer_name}</p>
-            <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-muted">
-              {sourceIcon(order)}
-              {SOURCE_META[order.order_source].label} · {formatRelative(order.created_at)}
-            </p>
-          </div>
+    <article className="flex h-full flex-col rounded-[1.6rem] border border-line/80 bg-paper p-4 shadow-card sm:p-5">
+      <div className="flex items-center gap-2.5">
+        <Avatar name={order.customer_name} size="sm" tone="warm" />
+        <div className="min-w-0 flex-1 leading-tight">
+          <p className="truncate font-display text-[1.08rem] font-semibold text-ink">{order.customer_name}</p>
+          <p className="mt-0.5 flex items-center gap-1.5 text-[11px] text-muted">
+            {sourceIcon(order)}
+            {SOURCE_META[order.order_source].label} · {formatRelative(order.created_at)}
+          </p>
         </div>
-        <span className="rounded-full bg-amber-soft px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-amber">
-          Needs review
-        </span>
       </div>
 
       <div className="mt-4 flex items-start justify-between gap-4">
         <div className="min-w-0">
-          <p className="font-display text-[1.15rem] font-semibold leading-snug text-ink">
-            {first ? `${first.name}` : "Custom order"}
+          <p className="font-display text-[1.12rem] font-semibold leading-snug text-ink">
+            {first ? first.name : "Custom order"}
           </p>
           <p className="mt-1 text-xs text-muted">
             {first ? `${first.variant_label} × ${first.quantity}` : "See notes"}
-            {extraCount > 0 ? ` · +${extraCount} more item${extraCount > 1 ? "s" : ""}` : ""}
+            {extraCount > 0 ? ` · +${extraCount} more` : ""}
           </p>
         </div>
-        <p className="shrink-0 font-display text-[1.35rem] font-semibold leading-none text-ink">{formatINR(order.total_price)}</p>
-      </div>
-
-      <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-xs">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-cream px-2.5 py-1.5 font-semibold text-ink">
-          <CalendarDays className="h-3.5 w-3.5 text-brand" aria-hidden />
-          {formatDeliveryLabel(order.delivery_datetime)}
-        </span>
-        {order.customer_phone ? (
-          <span className="text-muted">{order.customer_phone}</span>
-        ) : null}
+        <p className="shrink-0 font-display text-[1.3rem] font-semibold leading-none text-ink">{formatINR(order.total_price)}</p>
       </div>
 
       {order.notes ? (
-        <div className="mt-3 flex items-start gap-2 rounded-2xl bg-paper-warm px-3.5 py-2.5 text-[13px] leading-relaxed text-muted ring-1 ring-line/60">
-          <Quote className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand/60" aria-hidden />
-          <p className="line-clamp-2">{order.notes}</p>
-        </div>
+        <p className="mt-3 line-clamp-2 rounded-2xl bg-paper-warm px-3.5 py-2.5 text-[13px] leading-relaxed text-muted ring-1 ring-line/60">
+          {order.notes}
+        </p>
       ) : null}
 
-      <div className="mt-4 flex flex-col-reverse gap-2 sm:flex-row sm:items-center">
+      <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted">
+        <span className="inline-flex items-center gap-1.5 font-semibold text-ink">
+          <CalendarDays className="h-3.5 w-3.5 text-brand" aria-hidden />
+          {formatDeliveryLabel(order.delivery_datetime)}
+        </span>
+        {order.customer_phone ? <span>· {order.customer_phone}</span> : null}
+      </div>
+
+      <div className="mt-auto flex items-center gap-2 pt-4">
         <Link
           href={`/admin/orders/${order.id}`}
-          className={buttonStyles({ variant: "secondary", size: "md", className: "flex-1 rounded-2xl px-3 text-[13px]" })}
+          className={buttonStyles({ variant: "secondary", size: "md", className: "flex-1 justify-center rounded-2xl px-3 text-[13px]" })}
         >
-          Review details
-          <ChevronRight className="h-4 w-4" aria-hidden />
+          Details
         </Link>
         <Button className="flex-1 rounded-2xl px-3 text-[13px]" loading={busy} onClick={() => onApprove(order)}>
           {!busy ? <Check className="h-4 w-4" aria-hidden /> : null}
-          {busy ? "Approving…" : "Approve order"}
+          {busy ? "Approving…" : "Approve"}
         </Button>
       </div>
     </article>
@@ -168,7 +153,7 @@ export function AdminDashboard() {
   const { user, orders, ingredients, expenses, updateOrder } = useStore();
   const [approvingId, setApprovingId] = useState<string | null>(null);
 
-  const now = new Date();
+  const now = useMemo(() => new Date(), []);
   const pending = useMemo(
     () =>
       orders
@@ -183,7 +168,6 @@ export function AdminDashboard() {
         .sort((a, b) => new Date(a.delivery_datetime).getTime() - new Date(b.delivery_datetime).getTime()),
     [orders],
   );
-  const dueToday = queue.filter((order) => isToday(new Date(order.delivery_datetime)));
   const stockIssues = useMemo(
     () =>
       ingredients
@@ -191,12 +175,10 @@ export function AdminDashboard() {
         .sort((a, b) => (a.status === "out" ? -1 : 1) - (b.status === "out" ? -1 : 1)),
     [ingredients],
   );
-  const outCount = ingredients.filter((item) => item.status === "out").length;
-  const lowCount = ingredients.filter((item) => item.status === "low").length;
-  const inStockCount = ingredients.filter((item) => item.status === "in_stock").length;
+  const monthRange = useMemo(() => getPeriodRange("month", now), [now]);
   const finance = useMemo(
-    () => summarizeFinance(orders, expenses, getPeriodRange("month", new Date())),
-    [orders, expenses],
+    () => summarizeFinance(orders, expenses, monthRange),
+    [orders, expenses, monthRange],
   );
 
   async function handleApprove(order: Order) {
@@ -221,21 +203,13 @@ export function AdminDashboard() {
     }
   }
 
-  const nextDelivery = queue[0];
-  const monthRange = getPeriodRange("month", now);
+  const monthName = monthRange.label.split(" ")[0];
 
   return (
     <>
       <AdminPageHeader
-        eyebrow={formatLongDate(now)}
         title={`Welcome back, ${firstName(user?.name ?? "Uma")}.`}
-        subtitle={
-          pending.length > 0
-            ? `${pending.length === 1 ? "One new request is" : `${pending.length} new requests are`} waiting for your review, and ${queue.length === 0 ? "the queue is clear" : `${queue.length} ${queue.length === 1 ? "bake is" : "bakes are"} on the calendar`}.`
-            : queue.length > 0
-              ? `Inbox zero on requests. Next up: ${nextDelivery ? `${firstName(nextDelivery.customer_name)}'s order ${isToday(new Date(nextDelivery.delivery_datetime)) ? "today" : formatDateShort(nextDelivery.delivery_datetime)} at ${formatTime(nextDelivery.delivery_datetime)}` : "a clear queue"}.`
-              : "The kitchen is clear for now. A good moment to plan the next menu bake or restock."
-        }
+        subtitle={formatLongDate(now)}
         actions={
           <>
             <Link href="/admin/orders/new?mode=ocr" className={buttonStyles({ variant: "secondary", size: "md", className: "rounded-full" })}>
@@ -251,57 +225,17 @@ export function AdminDashboard() {
         }
       />
 
-      <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <AdminMetric
-          label="Needs approval"
-          value={String(pending.length)}
-          hint={pending.length > 0 ? "Review, then confirm on WhatsApp" : "Nothing waiting on you"}
-          icon={Clock}
-          tone={pending.length > 0 ? "brand" : "paper"}
-          href="/admin/orders?tab=pending"
-        />
-        <AdminMetric
-          label="On the queue"
-          value={String(queue.length)}
-          hint={
-            dueToday.length > 0
-              ? `${dueToday.length} due today · next at ${formatTime(dueToday[0].delivery_datetime)}`
-              : nextDelivery
-                ? `Next: ${formatDateShort(nextDelivery.delivery_datetime)}, ${formatTime(nextDelivery.delivery_datetime)}`
-                : "Approved orders will appear here"
-          }
-          icon={ClipboardList}
-          href="/admin/orders?tab=upcoming"
-        />
-        <AdminMetric
-          label={`Revenue · ${monthRange.label.split(" ")[0]}`}
-          value={formatINR(finance.revenue)}
-          hint={`${finance.orderCount} dispatched or completed order${finance.orderCount === 1 ? "" : "s"}`}
-          icon={IndianRupee}
-          href="/admin/finances"
-        />
-        <AdminMetric
-          label="Est. profit"
-          value={formatINR(finance.estimatedProfit)}
-          hint={`${finance.margin.toFixed(0)}% margin after estimated order costs`}
-          icon={TrendingUp}
-          tone="dark"
-          href="/admin/finances"
-        />
-      </div>
-
-      <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.62fr)_minmax(300px,1fr)] xl:items-start">
+      <div className="mt-7 grid gap-6 xl:grid-cols-[minmax(0,1.62fr)_minmax(300px,1fr)] xl:items-start">
         <div className="min-w-0 space-y-8">
-          {/* Pending approvals */}
+          {/* Waiting for your OK */}
           <section>
             <SectionHeading
-              title="Pending approvals"
+              title="Waiting for your OK"
               count={pending.length}
-              subtitle={pending.length > 0 ? "New requests from your storefront. Approve the ones you can bake, then send a WhatsApp confirmation." : undefined}
               action={
-                pending.length > 0 ? (
+                pending.length > 4 ? (
                   <Link href="/admin/orders?tab=pending" className={buttonStyles({ variant: "ghost", size: "sm", className: "rounded-full" })}>
-                    View all
+                    All requests
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                   </Link>
                 ) : undefined
@@ -313,15 +247,11 @@ export function AdminDashboard() {
                   <Check className="h-5 w-5" aria-hidden />
                 </span>
                 <div className="min-w-0 flex-1">
-                  <p className="font-display text-[1.15rem] font-semibold text-ink">Inbox zero on requests.</p>
+                  <p className="font-display text-[1.15rem] font-semibold text-ink">No new requests.</p>
                   <p className="mt-0.5 text-[13px] leading-relaxed text-muted">
-                    New customer requests land here the moment they&apos;re sent.
+                    Website requests land here the moment a customer sends one.
                   </p>
                 </div>
-                <Link href="/admin/orders/new" className={buttonStyles({ variant: "secondary", size: "sm", className: "hidden shrink-0 rounded-full sm:inline-flex" })}>
-                  <Plus className="h-3.5 w-3.5" aria-hidden />
-                  Add one yourself
-                </Link>
               </div>
             ) : (
               <div className="grid gap-3.5 md:grid-cols-2">
@@ -332,25 +262,15 @@ export function AdminDashboard() {
             )}
           </section>
 
-          {/* Upcoming queue */}
+          {/* In the kitchen */}
           <section>
-            <SectionHeading
-              title="Upcoming queue"
-              count={queue.length}
-              subtitle="Approved and in-progress bakes, soonest delivery first."
-              action={
-                <Link href="/admin/orders?tab=upcoming" className={buttonStyles({ variant: "secondary", size: "sm", className: "rounded-full" })}>
-                  Full queue
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                </Link>
-              }
-            />
+            <SectionHeading title="In the kitchen" count={queue.length} />
             {queue.length === 0 ? (
               <EmptyState
                 icon={ChefHat}
                 compact
                 title="Nothing on the baking queue yet"
-                description="Approve a pending request, or add a phone or WhatsApp order to get the calendar moving."
+                description="Approve a request, or add a phone or WhatsApp order to get the calendar moving."
                 action={
                   <Link href="/admin/orders/new" className={buttonStyles({ size: "md", className: "rounded-full px-5" })}>
                     <Plus className="h-4 w-4" aria-hidden />
@@ -370,7 +290,7 @@ export function AdminDashboard() {
                     href="/admin/orders?tab=upcoming"
                     className="flex items-center justify-center gap-1.5 border-t border-line/70 px-4 py-3.5 text-[13px] font-semibold text-brand transition hover:bg-brand-soft/40"
                   >
-                    See {queue.length - 6} more on the queue
+                    See {queue.length - 6} more
                     <ArrowRight className="h-3.5 w-3.5" aria-hidden />
                   </Link>
                 ) : null}
@@ -381,47 +301,41 @@ export function AdminDashboard() {
 
         {/* Side column */}
         <aside className="min-w-0 space-y-5">
-          {/* Kitchen pulse */}
+          {/* Stock */}
           <section className="rounded-[1.6rem] border border-line/80 bg-paper p-4 shadow-card sm:p-5">
             <div className="flex items-start justify-between gap-3">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-faint">Kitchen pulse</p>
-                <h2 className="mt-1.5 font-display text-[1.35rem] font-semibold leading-tight text-ink">
-                  {stockIssues.length === 0 ? "Everything is stocked." : `${stockIssues.length} ${stockIssues.length === 1 ? "item needs" : "items need"} a top-up.`}
-                </h2>
+                <h2 className="font-display text-[1.35rem] font-semibold leading-tight text-ink">Stock</h2>
+                <p className="mt-1 text-[13px] leading-relaxed text-muted">
+                  {stockIssues.length === 0
+                    ? "Everything is stocked."
+                    : `${stockIssues.length} ${stockIssues.length === 1 ? "item needs" : "items need"} a top-up.`}
+                </p>
               </div>
-              <span className={cn("inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl", stockIssues.length > 0 ? "bg-amber-soft text-amber" : "bg-sage-soft text-sage")}>
+              <span
+                className={cn(
+                  "inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl",
+                  stockIssues.length > 0 ? "bg-amber-soft text-amber" : "bg-sage-soft text-sage",
+                )}
+              >
                 <Boxes className="h-5 w-5" aria-hidden />
               </span>
             </div>
 
-            <div className="mt-4 grid grid-cols-3 gap-2">
-              {[
-                { label: "In stock", value: inStockCount, className: "bg-sage-soft/70 text-sage" },
-                { label: "Low", value: lowCount, className: "bg-amber-soft/80 text-amber" },
-                { label: "Out", value: outCount, className: "bg-[#fbe4e1]/80 text-[#a33a2c]" },
-              ].map((stat) => (
-                <div key={stat.label} className={cn("rounded-2xl px-3 py-2.5", stat.className)}>
-                  <p className="font-display text-[1.5rem] font-semibold leading-none">{stat.value}</p>
-                  <p className="mt-1.5 text-[10.5px] font-semibold opacity-80">{stat.label}</p>
-                </div>
-              ))}
-            </div>
-
             {stockIssues.length > 0 ? (
-              <ul className="mt-4 space-y-1">
+              <ul className="mt-3 divide-y divide-line/60">
                 {stockIssues.slice(0, 4).map((item) => {
                   const meta = INGREDIENT_STATUS_META[item.status];
                   return (
-                    <li key={item.id} className="flex items-center gap-3 rounded-xl px-1.5 py-2">
+                    <li key={item.id} className="flex items-center gap-3 py-2.5">
                       <span className={cn("h-2 w-2 shrink-0 rounded-full", meta.dotClassName)} aria-hidden />
                       <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-ink">{item.name}</span>
-                      <span className="shrink-0 text-xs tabular-nums text-muted">{item.quantity_text}</span>
+                      <span className="shrink-0 text-xs tabular-nums text-muted">{meta.label} · {item.quantity_text}</span>
                     </li>
                   );
                 })}
                 {stockIssues.length > 4 ? (
-                  <li className="px-1.5 pt-1 text-xs text-faint">+{stockIssues.length - 4} more on the shopping list</li>
+                  <li className="py-2.5 text-xs text-faint">+{stockIssues.length - 4} more on the shopping list</li>
                 ) : null}
               </ul>
             ) : (
@@ -440,15 +354,14 @@ export function AdminDashboard() {
             </Link>
           </section>
 
-          {/* Month snapshot */}
+          {/* This month's money */}
           <section className="relative overflow-hidden rounded-[1.6rem] bg-espresso p-5 text-paper shadow-lift">
             <div className="pointer-events-none absolute -right-16 -top-20 h-52 w-52 rounded-full bg-brand/25 blur-3xl" aria-hidden />
-            <div className="pointer-events-none absolute -bottom-24 -left-12 h-48 w-48 rounded-full bg-gold/10 blur-3xl" aria-hidden />
             <div className="relative">
               <div className="flex items-start justify-between gap-3">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-gold">Money · {monthRange.label.split(" ")[0]}</p>
-                  <p className="mt-1 text-xs text-paper/45">Revenue from dispatched & completed orders</p>
+                  <p className="text-xs font-semibold text-gold">Money · {monthName}</p>
+                  <p className="mt-1 text-xs text-paper/45">From dispatched &amp; completed orders</p>
                 </div>
                 <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-white/[0.07] text-gold ring-1 ring-white/10">
                   <Wallet className="h-5 w-5" aria-hidden />
@@ -479,7 +392,7 @@ export function AdminDashboard() {
                 </div>
                 <div>
                   <div className="flex items-center justify-between text-xs text-paper/55">
-                    <span>Actual expenses logged</span>
+                    <span>Expenses logged</span>
                     <span className="font-semibold text-paper/85">{formatINR(finance.loggedExpenses)}</span>
                   </div>
                   <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-white/10">
@@ -502,23 +415,6 @@ export function AdminDashboard() {
               </div>
             </div>
           </section>
-
-          {pending.length > 0 ? (
-            <div className="rounded-[1.6rem] border border-line/80 bg-paper-warm/70 p-4 sm:p-5">
-              <div className="flex items-start gap-3">
-                <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft text-brand">
-                  <WhatsAppIcon className="h-4 w-4" />
-                </span>
-                <div>
-                  <p className="text-[13px] font-semibold text-ink">Approve, then notify in one tap.</p>
-                  <p className="mt-1 text-xs leading-relaxed text-muted">
-                    After approving a request, tap <span className="font-semibold text-ink">Notify on WhatsApp</span> to
-                    open a ready-to-send confirmation in the customer&apos;s chat.
-                  </p>
-                </div>
-              </div>
-            </div>
-          ) : null}
         </aside>
       </div>
     </>
