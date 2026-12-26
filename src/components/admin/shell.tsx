@@ -1,0 +1,521 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname, useRouter } from "next/navigation";
+import { useState, type ReactNode } from "react";
+import {
+  ArrowLeft,
+  ArrowRight,
+  BookOpen,
+  Boxes,
+  ChefHat,
+  ChevronRight,
+  ClipboardList,
+  ExternalLink,
+  LayoutDashboard,
+  LoaderCircle,
+  Lock,
+  LogOut,
+  Plus,
+  RefreshCw,
+  ShieldCheck,
+  Store,
+  Wallet,
+} from "lucide-react";
+import { toast } from "sonner";
+import { BakeryMark, BrandMark, ProofLockup } from "@/components/brand";
+import { Avatar, Button, buttonStyles } from "@/components/ui";
+import { BUSINESS } from "@/lib/config";
+import { cn, pluralize } from "@/lib/format";
+import { useStore } from "@/lib/store";
+
+const NAV_ITEMS: Array<{
+  href: string;
+  label: string;
+  icon: typeof LayoutDashboard;
+  exact?: boolean;
+}> = [
+  { href: "/admin", label: "Today", icon: LayoutDashboard, exact: true },
+  { href: "/admin/orders", label: "Orders", icon: ClipboardList },
+  { href: "/admin/menu", label: "Menu", icon: BookOpen },
+  { href: "/admin/inventory", label: "Stock", icon: Boxes },
+  { href: "/admin/finances", label: "Money", icon: Wallet },
+];
+
+function isActive(pathname: string, href: string, exact?: boolean) {
+  if (exact) return pathname === href;
+  if (href === "/admin/orders") {
+    return pathname === "/admin/orders" || (pathname.startsWith("/admin/orders/") && pathname !== "/admin/orders/new");
+  }
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
+function AdminSplash({ label = "Opening the studio…" }: { label?: string }) {
+  return (
+    <div className="flex min-h-dvh flex-col items-center justify-center bg-cream px-6 text-center">
+      <BrandMark className="h-12 w-12 animate-pulse" />
+      <p className="mt-5 font-display text-2xl font-semibold text-ink">Proof</p>
+      <p className="mt-2 flex items-center gap-2 text-sm text-muted">
+        <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
+        {label}
+      </p>
+    </div>
+  );
+}
+
+function AccessGate({ kind }: { kind: "signed_out" | "forbidden" }) {
+  const router = useRouter();
+  const { mode, user, signInDemo, signInWithGoogle, signOut } = useStore();
+  const [busy, setBusy] = useState(false);
+
+  async function handleDemoOwner() {
+    signInDemo("admin");
+    toast.success("Welcome to the owner studio demo.");
+  }
+
+  async function handleGoogle() {
+    setBusy(true);
+    try {
+      await signInWithGoogle("/admin");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Google sign-in could not start.");
+      setBusy(false);
+    }
+  }
+
+  async function handleSwitch() {
+    setBusy(true);
+    try {
+      await signOut();
+      router.push("/login?next=/admin");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn't sign out.");
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="flex min-h-dvh flex-col bg-cream">
+      <header className="mx-auto flex h-[68px] w-full max-w-5xl items-center justify-between px-4 sm:px-6">
+        <Link href="/" className="inline-flex rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40">
+          <ProofLockup markClassName="h-9 w-9" />
+        </Link>
+        <Link href="/" className={buttonStyles({ variant: "ghost", size: "sm", className: "rounded-full" })}>
+          <ArrowLeft className="h-4 w-4" aria-hidden />
+          Back to storefront
+        </Link>
+      </header>
+
+      <main className="flex flex-1 items-center justify-center px-4 pb-16">
+        <div className="relative w-full max-w-lg overflow-hidden rounded-[2.2rem] border border-line/80 bg-paper p-6 shadow-lift sm:p-9">
+          <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-brand-soft" aria-hidden />
+          <div className="pointer-events-none absolute -bottom-24 -left-16 h-52 w-52 rounded-full bg-sage-soft/80" aria-hidden />
+          <div className="relative">
+            <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-espresso text-gold">
+              {kind === "signed_out" ? <Lock className="h-5 w-5" aria-hidden /> : <ShieldCheck className="h-5 w-5" aria-hidden />}
+            </span>
+            <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.2em] text-brand">Owner studio</p>
+            <h1 className="mt-2 font-display text-[2rem] font-semibold leading-[1.05] text-ink sm:text-[2.35rem]">
+              {kind === "signed_out" ? "This part of the bakery is private." : "This account isn't on the owner list."}
+            </h1>
+            <p className="mt-3 text-sm leading-relaxed text-muted sm:text-[15px]">
+              {kind === "signed_out"
+                ? "Sign in to manage orders, costs, the menu and kitchen stock. Customers can keep browsing the public menu without signing in."
+                : mode === "demo"
+                  ? "You're signed in as a customer. Switch to the demo owner to explore the studio — no account needed."
+                  : `You're signed in as ${user?.email ?? "a customer"}. The studio unlocks only for the bakery owner's Google account.`}
+            </p>
+
+            {kind === "forbidden" && user ? (
+              <div className="mt-5 flex items-center gap-3 rounded-2xl bg-paper-warm px-4 py-3 ring-1 ring-line/70">
+                <Avatar name={user.name} src={user.avatar_url} size="sm" />
+                <div className="min-w-0 leading-tight">
+                  <p className="truncate text-sm font-semibold text-ink">{user.name}</p>
+                  <p className="truncate text-xs text-muted">{user.email}</p>
+                </div>
+              </div>
+            ) : null}
+
+            <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
+              {mode === "demo" ? (
+                <button
+                  type="button"
+                  onClick={handleDemoOwner}
+                  className={buttonStyles({ variant: "dark", size: "lg", className: "flex-1 rounded-2xl" })}
+                >
+                  <ChefHat className="h-4 w-4 text-gold" aria-hidden />
+                  Enter demo owner studio
+                  <ArrowRight className="h-4 w-4" aria-hidden />
+                </button>
+              ) : kind === "signed_out" ? (
+                <button
+                  type="button"
+                  onClick={() => void handleGoogle()}
+                  disabled={busy}
+                  className={buttonStyles({ size: "lg", className: "flex-1 rounded-2xl" })}
+                >
+                  {busy ? "Opening Google…" : "Sign in with Google"}
+                  <ArrowRight className="h-4 w-4" aria-hidden />
+                </button>
+              ) : (
+                <Button size="lg" className="flex-1 rounded-2xl" loading={busy} onClick={() => void handleSwitch()}>
+                  Switch Google account
+                </Button>
+              )}
+            </div>
+
+            <p className="mt-4 text-xs leading-relaxed text-muted">
+              {mode === "demo"
+                ? "Local demo — the owner studio is simulated in this browser. Real deployments check admin access in the database with row-level security."
+                : `Owner access is checked against the admin_users table for ${BUSINESS.name}.`}
+            </p>
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+export function AdminShell({ children }: { children: ReactNode }) {
+  const pathname = usePathname();
+  const router = useRouter();
+  const { mode, ready, authLoading, dataError, user, orders, refresh, signOut } = useStore();
+  const [signingOut, setSigningOut] = useState(false);
+
+  if (authLoading) return <AdminSplash label="Checking your access…" />;
+  if (!user) return <AccessGate kind="signed_out" />;
+  if (ready && user.role !== "admin") return <AccessGate kind="forbidden" />;
+  if (!ready) return <AdminSplash />;
+
+  const pendingCount = orders.filter((order) => order.status === "pending").length;
+
+  async function handleSignOut() {
+    setSigningOut(true);
+    try {
+      await signOut();
+      toast.success("Signed out of the studio.");
+      router.push("/login");
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Couldn't sign out.");
+      setSigningOut(false);
+    }
+  }
+
+  return (
+    <div className="min-h-dvh bg-cream">
+      {/* Desktop sidebar */}
+      <aside className="fixed inset-y-0 left-0 z-50 hidden w-[264px] flex-col overflow-hidden bg-espresso px-5 pb-5 pt-6 text-paper lg:flex">
+        <div className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-brand/20 blur-3xl" aria-hidden />
+        <div className="relative flex items-center justify-between px-1">
+          <Link href="/admin" className="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50">
+            <ProofLockup tone="paper" markClassName="h-9 w-9" wordClassName="text-[1.6rem]" />
+          </Link>
+          <span className="rounded-full bg-white/[0.07] px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.14em] text-paper/55 ring-1 ring-white/10">
+            Owner studio
+          </span>
+        </div>
+
+        <div className="relative mt-6 flex items-center gap-3 rounded-2xl bg-white/[0.055] p-3 ring-1 ring-white/[0.07]">
+          <BakeryMark className="h-10 w-10 text-[1.05rem]" />
+          <div className="min-w-0 leading-tight">
+            <p className="truncate font-display text-[1.05rem] font-semibold">{BUSINESS.name}</p>
+            <p className="mt-1 truncate text-[11px] text-paper/45">{BUSINESS.city} · Home bakery</p>
+          </div>
+        </div>
+
+        <Link
+          href="/admin/orders/new"
+          className={buttonStyles({ size: "md", className: "relative mt-5 w-full rounded-2xl" })}
+        >
+          <Plus className="h-4 w-4" aria-hidden />
+          New order
+        </Link>
+
+        <nav className="relative mt-6 flex flex-1 flex-col gap-1.5" aria-label="Owner studio">
+          <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-paper/35">Workspace</p>
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(pathname, item.href, item.exact);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "group relative flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40",
+                  active
+                    ? "bg-white/[0.09] text-paper shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
+                    : "text-paper/55 hover:bg-white/[0.045] hover:text-paper",
+                )}
+                aria-current={active ? "page" : undefined}
+              >
+                {active ? <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-brand" aria-hidden /> : null}
+                <Icon className={cn("h-[18px] w-[18px]", active ? "text-gold" : "text-paper/45 group-hover:text-paper/75")} aria-hidden />
+                <span className="flex-1">{item.label}</span>
+                {item.href === "/admin/orders" && pendingCount > 0 ? (
+                  <span
+                    className={cn(
+                      "inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-bold",
+                      active ? "bg-brand text-white" : "bg-brand/85 text-white",
+                    )}
+                  >
+                    {pendingCount}
+                  </span>
+                ) : null}
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="relative mt-4 space-y-2 border-t border-white/10 pt-4">
+          <Link
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="flex items-center justify-between gap-2 rounded-xl px-3 py-2.5 text-[13px] font-semibold text-paper/55 transition hover:bg-white/[0.045] hover:text-paper"
+          >
+            <span className="inline-flex items-center gap-2.5">
+              <Store className="h-4 w-4" aria-hidden />
+              View live storefront
+            </span>
+            <ExternalLink className="h-3.5 w-3.5" aria-hidden />
+          </Link>
+
+          <div className="flex items-center gap-2.5 rounded-2xl bg-white/[0.05] p-2.5 ring-1 ring-white/[0.07]">
+            <Avatar name={user.name} src={user.avatar_url} size="sm" tone="warm" />
+            <div className="min-w-0 flex-1 leading-tight">
+              <p className="truncate text-[13px] font-semibold text-paper">{user.name}</p>
+              <p className="mt-0.5 truncate text-[11px] text-paper/40">{user.email}</p>
+            </div>
+            <button
+              type="button"
+              onClick={() => void handleSignOut()}
+              disabled={signingOut}
+              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-paper/50 transition hover:bg-white/10 hover:text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 disabled:opacity-50"
+              aria-label="Sign out"
+            >
+              {signingOut ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden /> : <LogOut className="h-4 w-4" aria-hidden />}
+            </button>
+          </div>
+          <p className="px-3 text-[10px] text-paper/25">
+            {mode === "demo" ? "Local demo · data stays in this browser" : "Protected by Supabase RLS"}
+          </p>
+        </div>
+      </aside>
+
+      {/* Mobile top bar */}
+      <header className="sticky top-0 z-40 flex h-[60px] items-center justify-between border-b border-line/70 bg-cream/90 px-4 backdrop-blur-xl lg:hidden">
+        <Link href="/admin" className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" aria-label="Owner studio home">
+          <ProofLockup markClassName="h-8 w-8" wordClassName="text-[1.4rem]" />
+        </Link>
+        <div className="flex items-center gap-1.5">
+          <Link
+            href="/"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-muted transition hover:bg-ink/[0.05] hover:text-ink"
+          >
+            <Store className="h-4 w-4" aria-hidden />
+            <span className="hidden min-[380px]:inline">Storefront</span>
+          </Link>
+          <Link
+            href="/account"
+            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper p-1 pr-2 text-xs font-semibold text-ink shadow-sm"
+            aria-label="Owner account"
+          >
+            <Avatar name={user.name} src={user.avatar_url} size="xs" tone="warm" />
+            <ChevronRight className="h-3.5 w-3.5 text-faint" aria-hidden />
+          </Link>
+        </div>
+      </header>
+
+      <div className="lg:pl-[264px]">
+        <main className="mx-auto w-full max-w-[1340px] px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8 xl:px-10">
+          {dataError ? (
+            <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-[#f0c9c3] bg-[#fbe4e1] px-4 py-3 text-[13px] text-[#8f3427] sm:flex-row sm:items-center sm:justify-between">
+              <p>
+                <span className="font-semibold">We couldn&apos;t refresh your data.</span> {dataError}
+              </p>
+              <Button variant="secondary" size="sm" className="self-start rounded-full sm:self-auto" onClick={() => void refresh()}>
+                <RefreshCw className="h-3.5 w-3.5" aria-hidden />
+                Try again
+              </Button>
+            </div>
+          ) : null}
+          <div key={pathname} className="animate-fade-in">
+            {children}
+          </div>
+        </main>
+      </div>
+
+      {/* Mobile bottom navigation */}
+      <nav
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line/80 bg-paper/95 shadow-[0_-10px_30px_-20px_rgba(34,27,22,0.3)] backdrop-blur-xl lg:hidden"
+        aria-label="Owner studio navigation"
+      >
+        <div className="pb-safe mx-auto grid h-[64px] max-w-lg grid-cols-5">
+          {NAV_ITEMS.map((item) => {
+            const Icon = item.icon;
+            const active = isActive(pathname, item.href, item.exact);
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={cn(
+                  "relative flex flex-col items-center justify-center gap-1 text-[10.5px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/35",
+                  active ? "text-brand" : "text-muted hover:text-ink",
+                )}
+                aria-current={active ? "page" : undefined}
+              >
+                {active ? <span className="absolute top-0 h-[3px] w-7 rounded-b-full bg-brand" aria-hidden /> : null}
+                <span className="relative">
+                  <Icon className={cn("h-[21px] w-[21px]", active && "fill-brand/10")} strokeWidth={active ? 2.2 : 1.9} aria-hidden />
+                  {item.href === "/admin/orders" && pendingCount > 0 ? (
+                    <span className="absolute -right-2.5 -top-1.5 inline-flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-brand px-1 text-[9px] font-bold leading-none text-white ring-2 ring-paper">
+                      {pendingCount}
+                    </span>
+                  ) : null}
+                </span>
+                {item.label}
+              </Link>
+            );
+          })}
+        </div>
+      </nav>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Reusable admin page pieces                                          */
+/* ------------------------------------------------------------------ */
+
+export function AdminPageHeader({
+  eyebrow,
+  title,
+  subtitle,
+  actions,
+  className,
+}: {
+  eyebrow?: string;
+  title: string;
+  subtitle?: string;
+  actions?: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", className)}>
+      <div className="min-w-0">
+        {eyebrow ? <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand">{eyebrow}</p> : null}
+        <h1 className="mt-2 font-display text-[2rem] font-semibold leading-[1.04] tracking-[-0.028em] text-ink sm:text-[2.5rem]">
+          {title}
+        </h1>
+        {subtitle ? <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-[15px]">{subtitle}</p> : null}
+      </div>
+      {actions ? <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0">{actions}</div> : null}
+    </div>
+  );
+}
+
+export function AdminMetric({
+  label,
+  value,
+  hint,
+  icon: Icon,
+  tone = "paper",
+  href,
+  footer,
+}: {
+  label: string;
+  value: string;
+  hint?: string;
+  icon?: React.ComponentType<{ className?: string }>;
+  tone?: "paper" | "brand" | "dark" | "sage";
+  href?: string;
+  footer?: ReactNode;
+}) {
+  const tones = {
+    paper: "border-line/80 bg-paper text-ink",
+    brand: "border-brand/20 bg-brand-soft/80 text-ink",
+    dark: "border-espresso bg-espresso text-paper",
+    sage: "border-sage/15 bg-sage-soft/80 text-ink",
+  };
+  const body = (
+    <>
+      <div className="flex items-start justify-between gap-3">
+        <p className={cn("text-[11px] font-bold uppercase tracking-[0.14em]", tone === "dark" ? "text-paper/50" : "text-faint")}>{label}</p>
+        {Icon ? (
+          <span
+            className={cn(
+              "inline-flex h-9 w-9 items-center justify-center rounded-xl",
+              tone === "dark" ? "bg-white/10 text-gold" : tone === "brand" ? "bg-paper/80 text-brand" : tone === "sage" ? "bg-paper/80 text-sage" : "bg-cream text-muted",
+            )}
+          >
+            <Icon className="h-4 w-4" aria-hidden />
+          </span>
+        ) : null}
+      </div>
+      <p className="mt-3 font-display text-[2rem] font-semibold leading-none tracking-[-0.03em] sm:text-[2.2rem]">{value}</p>
+      {hint ? (
+        <p className={cn("mt-2.5 text-xs leading-relaxed", tone === "dark" ? "text-paper/50" : "text-muted")}>{hint}</p>
+      ) : null}
+      {footer}
+    </>
+  );
+
+  if (href) {
+    return (
+      <Link
+        href={href}
+        className={cn(
+          "group relative block rounded-[1.6rem] border p-4 shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 sm:p-5",
+          tones[tone],
+        )}
+      >
+        {body}
+      </Link>
+    );
+  }
+
+  return <div className={cn("relative rounded-[1.6rem] border p-4 shadow-card sm:p-5", tones[tone])}>{body}</div>;
+}
+
+export function SectionHeading({
+  title,
+  subtitle,
+  action,
+  count,
+  className,
+}: {
+  title: string;
+  subtitle?: string;
+  action?: ReactNode;
+  count?: number;
+  className?: string;
+}) {
+  return (
+    <div className={cn("mb-4 flex items-end justify-between gap-3", className)}>
+      <div className="min-w-0">
+        <div className="flex items-center gap-2.5">
+          <h2 className="font-display text-[1.4rem] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[1.55rem]">{title}</h2>
+          {typeof count === "number" ? (
+            <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-cream-deep px-1.5 text-[11px] font-bold text-muted">
+              {count}
+            </span>
+          ) : null}
+        </div>
+        {subtitle ? <p className="mt-1 text-[13px] leading-relaxed text-muted">{subtitle}</p> : null}
+      </div>
+      {action ? <div className="shrink-0">{action}</div> : null}
+    </div>
+  );
+}
+
+export function PendingBadge({ count }: { count: number }) {
+  if (count <= 0) return null;
+  return (
+    <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-2.5 py-1 text-[11px] font-semibold text-brand-dark">
+      <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-brand" aria-hidden />
+      {pluralize(count, "needs review", "need review")}
+    </span>
+  );
+}

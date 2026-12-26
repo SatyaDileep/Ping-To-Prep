@@ -1,0 +1,75 @@
+import { BUSINESS } from "./config";
+import { formatDeliveryLabel, formatINR } from "./format";
+import type { Order, OrderStatus } from "./types";
+
+export type WhatsAppMessageKind =
+  | "approved"
+  | "in_progress"
+  | "dispatched"
+  | "completed"
+  | "reminder";
+
+export function normalizeWhatsAppPhone(phone: string) {
+  let digits = phone.replace(/\D/g, "");
+  if (digits.length === 10) digits = `91${digits}`;
+  else if (digits.length === 11 && digits.startsWith("0")) digits = `91${digits.slice(1)}`;
+  else if (digits.length === 12 && digits.startsWith("91")) {
+    // already has country code
+  } else if (digits.length === 13 && digits.startsWith("091")) digits = digits.slice(1);
+  return digits;
+}
+
+function itemPhrase(order: Order) {
+  const lines = order.items_json ?? [];
+  if (lines.length === 0) return "your order";
+  const first = lines[0];
+  const lead = `${first.name} (${first.variant_label})${first.quantity > 1 ? ` × ${first.quantity}` : ""}`;
+  if (lines.length === 1) return lead;
+  return `${lead} + ${lines.length - 1} more item${lines.length - 1 > 1 ? "s" : ""}`;
+}
+
+export function defaultMessageKind(status: OrderStatus): WhatsAppMessageKind {
+  switch (status) {
+    case "approved":
+      return "approved";
+    case "in_progress":
+      return "in_progress";
+    case "dispatched":
+      return "dispatched";
+    case "completed":
+      return "completed";
+    default:
+      return "reminder";
+  }
+}
+
+export function buildWhatsAppMessage(order: Order, kind: WhatsAppMessageKind) {
+  const name = order.customer_name.trim().split(/\s+/)[0] || "there";
+  const items = itemPhrase(order);
+  const when = formatDeliveryLabel(order.delivery_datetime);
+  const total = formatINR(order.total_price);
+  const signature = `— ${BUSINESS.ownerFirstName}, ${BUSINESS.name}`;
+
+  switch (kind) {
+    case "approved":
+      return `Hi ${name}, your order for ${items} on ${when} is confirmed! Total: ${total}. ${signature}`;
+    case "in_progress":
+      return `Hi ${name}, a little update from the kitchen — your order for ${items} is being made now. We'll message you as soon as it's ready. ${signature}`;
+    case "dispatched":
+      return `Hi ${name}, good news — your order for ${items} is ready to go today! Total: ${total}. ${signature}`;
+    case "completed":
+      return `Hi ${name}, hope you're enjoying your ${items}! Thank you for ordering from ${BUSINESS.name} — we'd love to hear how it was. ${signature}`;
+    case "reminder":
+      return `Hi ${name}, a quick reminder about your order for ${items}, planned for ${when}. ${signature}`;
+  }
+}
+
+export function buildWhatsAppUrl(order: Order, kind: WhatsAppMessageKind) {
+  const phone = normalizeWhatsAppPhone(order.customer_phone);
+  const message = buildWhatsAppMessage(order, kind);
+  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+}
+
+export function whatsappShareUrl(text: string) {
+  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+}
