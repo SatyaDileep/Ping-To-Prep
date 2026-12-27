@@ -57,9 +57,9 @@ export function InstallAppButton({
   async function handleInstall() {
     const outcome = await promptInstall();
     if (outcome === "accepted") {
-      toast.success("Proof is installing — look for it on your home screen.");
+      toast.success(`${BUSINESS.name} is installing — look for it on your home screen.`);
     } else if (outcome === "unavailable") {
-      toast("Use your browser menu → Add to Home screen to install Proof.", {
+      toast("Use your browser menu → Add to Home screen to install the app.", {
         description: "On Chrome, tap ⋮ and choose “Install app” or “Add to Home screen”.",
       });
     }
@@ -73,7 +73,7 @@ export function InstallAppButton({
         className={buttonStyles({ variant: "secondary", size: "md", className })}
       >
         <Smartphone className="h-4 w-4" aria-hidden />
-        {canInstall ? "Install Proof" : "How to install"}
+        {canInstall ? "Install app" : "How to install"}
       </button>
     );
   }
@@ -212,7 +212,7 @@ export function ShopFooter({ year }: { year: number }) {
     <footer className="mt-20 border-t border-line/70 pb-28 pt-10 md:pb-10">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 sm:px-6 md:flex-row md:items-end md:justify-between lg:px-8">
         <div className="max-w-sm">
-          <ProofLockup markClassName="h-8 w-8" wordClassName="text-[1.35rem]" />
+          <ProofLockup markClassName="h-8 w-8" wordClassName="text-[1.2rem]" />
           <p className="mt-3 text-sm leading-relaxed text-muted">
             The calm way to run a home bakery — orders, menu, stock and margins, all in one place.
           </p>

@@ -16,7 +16,7 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
-import { AdminMetric, AdminPageHeader, SectionHeading } from "@/components/admin/shell";
+import { AdminPageHeader, SectionHeading } from "@/components/admin/shell";
 import {
   Button,
   ConfirmDialog,
@@ -131,7 +131,10 @@ function VariantSummary({ item }: { item: MenuItem }) {
             <div className="min-w-0 flex-1">
               <p className="font-semibold leading-snug text-ink">{variant.label}</p>
               <p className="mt-0.5 text-[11px] tabular-nums text-muted">
-                cost {formatINR(cost)} · profit {formatINR(variant.selling_price - cost)}
+                Cost {formatINR(cost)} ·{" "}
+                <span className={cn("font-semibold", variant.selling_price - cost >= 0 ? "text-sage" : "text-[#a33a2c]")}>
+                  est. profit {formatINR(variant.selling_price - cost)}
+                </span>
               </p>
             </div>
             <div className="flex shrink-0 items-center gap-2">
@@ -799,8 +802,8 @@ export function MenuManager() {
     <>
       <AdminPageHeader
         eyebrow="Menu & pricing"
-        title="Your menu, priced with eyes open."
-        subtitle="Every bake, size and margin in one place. Toggle availability as things sell out — the storefront updates instantly, and costs never leave your studio."
+        title="Menu & pricing"
+        subtitle="Set the price and estimated cost for each bake. Profit shows right here, so other screens stay calm."
         actions={
           <Button
             size="md"
@@ -813,23 +816,24 @@ export function MenuManager() {
         }
       />
 
-      <div className="mt-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <AdminMetric label="On the menu" value={String(stats.liveCount)} hint={pluralize(archivedItems.length, "archived item")} icon={BookOpen} />
-        <AdminMetric label="Orderable now" value={String(stats.availableCount)} hint="Live on the storefront" tone="sage" icon={ChefHat} />
-        <AdminMetric
-          label="Sold out"
-          value={String(stats.soldOutCount)}
-          hint={stats.soldOutCount > 0 ? "Still visible, not orderable" : "Everything is available"}
-          tone={stats.soldOutCount > 0 ? "brand" : "paper"}
-          icon={Sparkles}
-        />
-        <AdminMetric
-          label="Avg. first-size margin"
-          value={`${stats.avgMargin.toFixed(0)}%`}
-          hint="Selling price minus base cost"
-          tone="dark"
-          icon={Percent}
-        />
+      <div className="mt-5 flex flex-wrap items-center gap-2 text-xs font-semibold">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-soft px-3 py-1.5 text-sage">
+          <ChefHat className="h-3.5 w-3.5" aria-hidden />
+          {stats.availableCount} orderable
+        </span>
+        {stats.soldOutCount > 0 ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1.5 text-brand-dark">
+            <Sparkles className="h-3.5 w-3.5" aria-hidden />
+            {stats.soldOutCount} sold out
+          </span>
+        ) : null}
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-cream px-3 py-1.5 text-muted">
+          {pluralize(activeItems.length, "item")} on the menu{archivedItems.length > 0 ? ` · ${archivedItems.length} archived` : ""}
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-espresso px-3 py-1.5 text-gold">
+          <Percent className="h-3.5 w-3.5" aria-hidden />
+          Avg. margin {stats.avgMargin.toFixed(0)}%
+        </span>
       </div>
 
       {activeItems.length > 0 ? (

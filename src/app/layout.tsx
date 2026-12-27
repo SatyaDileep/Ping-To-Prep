@@ -17,11 +17,11 @@ export const metadata: Metadata = {
   },
   description:
     "Browse the live menu, request a bake and follow your order. A calmer way to order from a small-batch home bakery.",
-  applicationName: "Proof",
+  applicationName: BUSINESS.name,
   manifest: "/manifest.webmanifest",
   appleWebApp: {
     capable: true,
-    title: "Proof",
+    title: BUSINESS.name,
     statusBarStyle: "default",
   },
   formatDetection: { telephone: false },

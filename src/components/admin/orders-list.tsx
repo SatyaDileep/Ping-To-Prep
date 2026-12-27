@@ -25,6 +25,7 @@ import { AdminPageHeader } from "@/components/admin/shell";
 import { WhatsAppButton, WhatsAppIcon } from "@/components/admin/whatsapp-button";
 import { Avatar, Button, EmptyState, StatusPill, buttonStyles } from "@/components/ui";
 import { cn, firstName, formatDeliveryLabel, formatINR, formatRelative, pluralize, shortOrderId } from "@/lib/format";
+import { DELIVERY_PRIORITY_META, deliveryPriority } from "@/lib/admin-format";
 import { SOURCE_META } from "@/lib/status";
 import { useStore } from "@/lib/store";
 import type { Order, OrderStatus } from "@/lib/types";
@@ -194,23 +195,13 @@ export function OrdersList() {
     <>
       <AdminPageHeader
         eyebrow="Order board"
-        title="Every order, from chat to box."
-        subtitle="Website requests, WhatsApp screenshots and quick entries in one queue. Approve, bake, dispatch — then send the update on WhatsApp."
+        title="All orders"
+        subtitle="Pick up the next step for each order: approve, bake, dispatch, done."
         actions={
-          <>
-            <Link
-              href="/admin/orders/new?mode=ocr"
-              className={buttonStyles({ variant: "secondary", size: "md", className: "rounded-full" })}
-            >
-              <MessageCircle className="h-4 w-4 text-sage" aria-hidden />
-              <span className="hidden sm:inline">Import screenshot</span>
-              <span className="sm:hidden">Screenshot</span>
-            </Link>
-            <Link href="/admin/orders/new" className={buttonStyles({ size: "md", className: "rounded-full px-5" })}>
-              <Plus className="h-4 w-4" aria-hidden />
-              New order
-            </Link>
-          </>
+          <Link href="/admin/orders/new" className={buttonStyles({ size: "md", className: "rounded-full px-5" })}>
+            <Plus className="h-4 w-4" aria-hidden />
+            New order
+          </Link>
         }
       />
 
@@ -329,8 +320,9 @@ export function OrdersList() {
         <div className="mt-6 space-y-4">
           {visible.map((order) => {
             const busy = busyId === order.id;
-            const profit = order.total_price - (order.estimated_cost + order.extra_cost);
-            const margin = order.total_price > 0 ? (profit / order.total_price) * 100 : 0;
+            const isActive = order.status === "pending" || order.status === "approved" || order.status === "in_progress" || order.status === "dispatched";
+            const priority = deliveryPriority(order.delivery_datetime);
+            const priorityMeta = DELIVERY_PRIORITY_META[priority];
             return (
               <article
                 key={order.id}
@@ -341,6 +333,12 @@ export function OrdersList() {
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
                       <StatusPill status={order.status} />
+                      {isActive && (priority === "today" || priority === "tomorrow" || priority === "overdue") ? (
+                        <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold", priorityMeta.className)}>
+                          <span className={cn("h-1.5 w-1.5 rounded-full", priorityMeta.dotClassName)} aria-hidden />
+                          {priorityMeta.label}
+                        </span>
+                      ) : null}
                       <SourceChip order={order} />
                       <span className="rounded-full bg-cream px-2.5 py-1 text-[11px] font-semibold tabular-nums text-faint">
                         #{shortOrderId(order.id)}
@@ -408,20 +406,10 @@ export function OrdersList() {
 
                   {/* Side: money & actions */}
                   <div className="flex shrink-0 flex-col gap-3 border-t border-line/70 pt-4 xl:w-[220px] xl:border-l xl:border-t-0 xl:pl-5 xl:pt-0">
-                    <div className="flex items-end justify-between gap-3 xl:block">
-                      <div className="xl:text-right">
-                        <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-faint">Order total</p>
-                        <p className="mt-1 font-display text-[1.6rem] font-semibold leading-none tabular-nums text-ink xl:mt-1.5">
-                          {formatINR(order.total_price)}
-                        </p>
-                      </div>
-                      <p
-                        className={cn(
-                          "rounded-full px-2.5 py-1 text-[11px] font-semibold xl:mt-2.5 xl:inline-flex",
-                          profit >= 0 ? "bg-sage-soft text-sage" : "bg-[#fbe4e1] text-[#a33a2c]",
-                        )}
-                      >
-                        {formatINR(profit)} est. profit · {margin.toFixed(0)}%
+                    <div className="xl:text-right">
+                      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-faint">Order total</p>
+                      <p className="mt-1 font-display text-[1.6rem] font-semibold leading-none tabular-nums text-ink xl:mt-1.5">
+                        {formatINR(order.total_price)}
                       </p>
                     </div>
 

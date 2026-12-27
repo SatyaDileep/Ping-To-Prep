@@ -11,7 +11,6 @@ import {
   ChefHat,
   Clock,
   Copy,
-  Info,
   Lock,
   MessageCircle,
   Phone,
@@ -21,7 +20,6 @@ import {
   Sparkles,
   SquarePen,
   Trash2,
-  TrendingUp,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminPageHeader } from "@/components/admin/shell";
@@ -305,15 +303,6 @@ function EditOrderSheet({ order, onClose }: { order: Order; onClose: () => void 
   );
 }
 
-function CostRow({ label, value, muted }: { label: string; value: string; muted?: boolean }) {
-  return (
-    <div className="flex items-center justify-between gap-6 py-1.5 text-[13px]">
-      <span className={muted ? "text-muted" : "text-muted"}>{label}</span>
-      <span className="font-medium tabular-nums text-ink">{value}</span>
-    </div>
-  );
-}
-
 export function OrderDetail({ orderId }: { orderId: string }) {
   const router = useRouter();
   const { orders, menu, updateOrder, deleteOrder } = useStore();
@@ -353,9 +342,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
   const subtotal = order.items_json.reduce((sum, item) => sum + item.unit_price * item.quantity, 0);
   const itemCost = order.estimated_cost;
   const totalCost = itemCost + order.extra_cost;
-  const totalAdjustment = order.total_price - subtotal;
   const profit = order.total_price - totalCost;
-  const margin = order.total_price > 0 ? (profit / order.total_price) * 100 : 0;
 
   const effectiveKind = messageKind ?? defaultMessageKind(order.status);
   const messagePreview = buildWhatsAppMessage(order, effectiveKind);
@@ -490,7 +477,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
           <StatusPill status={order.status} />
         </div>
 
-        <div className="mt-5 grid grid-cols-5 gap-1 sm:gap-2">
+        <ol className="mt-5">
           {ORDER_FLOW.map((step, index) => {
             const isFlowStatus = currentIndex >= 0;
             const reached = isFlowStatus && index <= currentIndex;
@@ -498,29 +485,30 @@ export function OrderDetail({ orderId }: { orderId: string }) {
             const isLast = index === ORDER_FLOW.length - 1;
             const isCurrent = order.status === step;
             return (
-              <button
-                key={step}
-                type="button"
-                disabled={Boolean(busyStatus) || isCurrent}
-                onClick={() => void changeStatus(step, { announce: step === "approved" || step === "in_progress" || step === "dispatched" || step === "completed" })}
-                aria-label={`Set status to ${ORDER_STATUS_META[step].label}`}
-                aria-current={isCurrent ? "step" : undefined}
-                title={isCurrent ? undefined : `Move to: ${ORDER_STATUS_META[step].label}`}
-                className="group relative flex flex-col items-center gap-2 rounded-2xl px-1 pb-2 pt-1 text-center transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:cursor-default"
-              >
+              <li key={step} className="relative flex gap-3.5 pb-5 last:pb-0">
                 {!isLast ? (
                   <span
                     className={cn(
-                      "absolute right-[calc(-50%+21px)] top-[25px] h-[2px] rounded-full transition-colors duration-500 sm:right-[calc(-50%+24px)]",
-                      "left-[calc(50%+21px)] sm:left-[calc(50%+24px)]",
-                      isFlowStatus && index < currentIndex ? "bg-brand" : isClosed ? "bg-line-strong/60" : "bg-line-strong/70",
+                      "absolute left-[17px] top-[38px] h-[calc(100%-34px)] w-[2px] rounded-full transition-colors duration-500",
+                      isFlowStatus && index < currentIndex ? "bg-brand" : "bg-line-strong/60",
                     )}
                     aria-hidden
                   />
                 ) : null}
-                <span
+                <button
+                  type="button"
+                  disabled={Boolean(busyStatus) || isCurrent}
+                  onClick={() =>
+                    void changeStatus(step, {
+                      announce:
+                        step === "approved" || step === "in_progress" || step === "dispatched" || step === "completed",
+                    })
+                  }
+                  aria-label={`Set status to ${ORDER_STATUS_META[step].label}`}
+                  aria-current={isCurrent ? "step" : undefined}
+                  title={isCurrent ? undefined : `Move to: ${ORDER_STATUS_META[step].label}`}
                   className={cn(
-                    "relative z-10 inline-flex h-10 w-10 items-center justify-center rounded-full text-[13px] font-bold transition-all duration-300",
+                    "relative z-10 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-bold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:cursor-default",
                     active
                       ? isLast
                         ? "bg-sage text-white shadow-[0_0_0_5px_rgba(63,108,85,0.16)]"
@@ -529,24 +517,34 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                         ? "bg-sage text-white"
                         : isCurrent
                           ? "bg-espresso text-paper"
-                          : "border-2 border-line-strong bg-paper text-faint group-enabled:group-hover:border-brand/50 group-enabled:group-hover:text-brand",
-                  )}
-                  aria-hidden
-                >
-                  {reached && !active ? <Check className="h-4 w-4" strokeWidth={3} /> : isClosed && isCurrent ? "×" : index + 1}
-                </span>
-                <span
-                  className={cn(
-                    "text-[10.5px] font-semibold leading-tight sm:text-xs",
-                    active ? "text-ink" : reached ? "text-sage" : isCurrent ? "text-ink" : "text-faint",
+                          : "border-2 border-line-strong bg-paper text-faint enabled:hover:border-brand/50 enabled:hover:text-brand",
                   )}
                 >
-                  {STEP_LABELS[step]}
-                </span>
-              </button>
+                  {reached && !active ? (
+                    <Check className="h-4 w-4" strokeWidth={3} aria-hidden />
+                  ) : isClosed && isCurrent ? (
+                    "×"
+                  ) : (
+                    index + 1
+                  )}
+                </button>
+                <div className="min-w-0 flex-1 pt-1">
+                  <p
+                    className={cn(
+                      "text-sm font-semibold leading-tight",
+                      active || isCurrent ? "text-ink" : reached ? "text-sage" : "text-muted",
+                    )}
+                  >
+                    {STEP_LABELS[step]}
+                  </p>
+                  {active || isCurrent ? (
+                    <p className="mt-1 text-xs leading-relaxed text-muted">{ORDER_STATUS_META[step].description}</p>
+                  ) : null}
+                </div>
+              </li>
             );
           })}
-        </div>
+        </ol>
 
         <div
           className={cn(
@@ -668,12 +666,6 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                           {item.notes}
                         </p>
                       ) : null}
-                      <p className="mt-1.5 text-[11px] text-faint">
-                        Est. cost {formatINR(item.unit_cost)} each · profit{" "}
-                        <span className={cn("font-semibold", item.unit_price - item.unit_cost >= 0 ? "text-sage" : "text-[#a33a2c]")}>
-                          {formatINR((item.unit_price - item.unit_cost) * item.quantity)}
-                        </span>
-                      </p>
                     </div>
                     <span className="shrink-0 text-right font-display text-[1.15rem] font-semibold tabular-nums text-ink">
                       {formatINR(item.unit_price * item.quantity)}
@@ -683,47 +675,31 @@ export function OrderDetail({ orderId }: { orderId: string }) {
               })}
             </ul>
 
-            <div className="mt-2 rounded-2xl bg-paper-warm p-4 ring-1 ring-line/70 sm:p-5">
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-faint">Money breakdown</p>
-              <div className="mt-2.5 divide-y divide-line/60">
-                <CostRow label="Items subtotal" value={formatINR(subtotal)} />
-                {Math.abs(totalAdjustment) > 0.5 ? (
-                  <CostRow
-                    label="Agreed total adjustment"
-                    value={`${totalAdjustment > 0 ? "+" : "−"}${formatINR(Math.abs(totalAdjustment))}`}
-                  />
-                ) : null}
-                <CostRow label="Estimated item costs" value={formatINR(itemCost)} />
-                {order.extra_cost > 0 ? <CostRow label="Extra costs (topper, packaging, delivery)" value={formatINR(order.extra_cost)} /> : null}
-                <CostRow label="Total estimated costs" value={formatINR(totalCost)} />
-              </div>
-
-              <div className="mt-3.5 flex items-end justify-between gap-4 border-t border-line pt-3.5">
+            <div className="mt-3 flex flex-wrap items-end justify-between gap-4 rounded-2xl bg-paper-warm px-4 py-3.5 ring-1 ring-line/70">
+              <dl className="flex flex-wrap gap-x-6 gap-y-1.5 text-[13px]">
                 <div>
-                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-faint">Estimated profit</p>
-                  <p className={cn("mt-1 font-display text-[1.85rem] font-semibold leading-none", profit >= 0 ? "text-sage" : "text-[#a33a2c]")}>
+                  <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-faint">Subtotal</dt>
+                  <dd className="mt-0.5 font-semibold tabular-nums text-ink">{formatINR(subtotal)}</dd>
+                </div>
+                {order.extra_cost > 0 ? (
+                  <div>
+                    <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-faint">Extra cost</dt>
+                    <dd className="mt-0.5 font-semibold tabular-nums text-ink">{formatINR(order.extra_cost)}</dd>
+                  </div>
+                ) : null}
+                <div>
+                  <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-faint">Est. profit</dt>
+                  <dd className={cn("mt-0.5 font-semibold tabular-nums", profit >= 0 ? "text-sage" : "text-[#a33a2c]")}>
                     {formatINR(profit)}
-                  </p>
+                  </dd>
                 </div>
-                <div className="text-right">
-                  <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-faint">Order total</p>
-                  <p className="mt-1 font-display text-[1.85rem] font-semibold leading-none text-ink">{formatINR(order.total_price)}</p>
-                </div>
+              </dl>
+              <div className="text-right">
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-faint">Order total</p>
+                <p className="mt-0.5 font-display text-[1.7rem] font-semibold leading-none tabular-nums text-ink">
+                  {formatINR(order.total_price)}
+                </p>
               </div>
-              <p
-                className={cn(
-                  "mt-3 inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold",
-                  margin >= 0 ? "bg-sage-soft text-sage" : "bg-[#fbe4e1] text-[#a33a2c]",
-                )}
-              >
-                <TrendingUp className="h-3.5 w-3.5" aria-hidden />
-                {order.total_price > 0 ? `${margin.toFixed(0)}% estimated margin` : "No price set"}
-              </p>
-              <p className="mt-3 flex items-start gap-1.5 text-[11px] leading-relaxed text-faint">
-                <Info className="mt-0.5 h-3 w-3 shrink-0" aria-hidden />
-                Item costs come from each menu variant at the time of ordering. Extra costs are added manually. Log real
-                spending in Money so your ledger stays honest.
-              </p>
             </div>
           </section>
 

@@ -4,22 +4,19 @@ import { useMemo, useState } from "react";
 import {
   ArrowLeft,
   CalendarDays,
-  Check,
+  ChevronDown,
   Clock,
   IndianRupee,
   Minus,
   Phone,
   Plus,
-  ReceiptText,
   Save,
-  Sparkles,
   Trash2,
-  TrendingUp,
   User,
 } from "lucide-react";
 import { toast } from "sonner";
-import { Button, Field, Input, Segmented, Select, Textarea } from "@/components/ui";
-import { cn, combineLocalDateTime, formatINR, pluralize, toDateInput } from "@/lib/format";
+import { Button, Field, Input, Select, Textarea } from "@/components/ui";
+import { cn, combineLocalDateTime, formatINR, formatTime, pluralize, toDateInput } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { Order, OrderItem, OrderSource } from "@/lib/types";
 
@@ -55,9 +52,9 @@ export interface OrderFormProps {
   saveLabel?: string;
 }
 
-function tomorrowInput() {
+function dateInput(offsetDays: number) {
   const date = new Date();
-  date.setDate(date.getDate() + 1);
+  date.setDate(date.getDate() + offsetDays);
   return toDateInput(date);
 }
 
@@ -71,15 +68,12 @@ function validPhone(phone: string) {
   return digits.length >= 10 && digits.length <= 13;
 }
 
-let lineKeySeed = 0;
-
-/** Only called from event handlers (add line), never during render. */
-function newLineKey() {
-  lineKeySeed += 1;
-  return `form-line-${Date.now().toString(36)}-${lineKeySeed}`;
-}
-
-function primaryVariant(item: { variants: Array<{ label: string; selling_price: number; base_estimated_cost?: number }>; variant_label: string; selling_price: number; base_estimated_cost?: number }) {
+function primaryVariant(item: {
+  variants: Array<{ label: string; selling_price: number; base_estimated_cost?: number }>;
+  variant_label: string;
+  selling_price: number;
+  base_estimated_cost?: number;
+}) {
   return (
     item.variants[0] ?? {
       label: item.variant_label,
@@ -87,6 +81,14 @@ function primaryVariant(item: { variants: Array<{ label: string; selling_price: 
       base_estimated_cost: item.base_estimated_cost ?? 0,
     }
   );
+}
+
+let lineKeySeed = 0;
+
+/** Only called from event handlers (add line), never during render. */
+function newLineKey() {
+  lineKeySeed += 1;
+  return `form-line-${Date.now().toString(36)}-${lineKeySeed}`;
 }
 
 function QuantityStepper({
@@ -99,17 +101,17 @@ function QuantityStepper({
   label: string;
 }) {
   return (
-    <div className="flex h-12 items-center justify-between rounded-2xl border border-line bg-paper px-1.5">
+    <div className="flex h-11 items-center justify-between rounded-xl border border-line bg-paper px-1">
       <button
         type="button"
         onClick={() => onChange(Math.max(1, value - 1))}
         disabled={value <= 1}
         aria-label={`Decrease ${label} quantity`}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-muted transition hover:bg-cream hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-40"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted transition hover:bg-cream hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-40"
       >
         <Minus className="h-3.5 w-3.5" aria-hidden />
       </button>
-      <span className="min-w-8 text-center text-[15px] font-semibold tabular-nums text-ink" aria-live="polite">
+      <span className="min-w-7 text-center text-[15px] font-semibold tabular-nums text-ink" aria-live="polite">
         {value}
       </span>
       <button
@@ -117,11 +119,37 @@ function QuantityStepper({
         onClick={() => onChange(Math.min(100, value + 1))}
         disabled={value >= 100}
         aria-label={`Increase ${label} quantity`}
-        className="inline-flex h-9 w-9 items-center justify-center rounded-xl text-muted transition hover:bg-cream hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-40"
+        className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-muted transition hover:bg-cream hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-40"
       >
         <Plus className="h-3.5 w-3.5" aria-hidden />
       </button>
     </div>
+  );
+}
+
+function DateChip({
+  active,
+  label,
+  onClick,
+}: {
+  active: boolean;
+  label: string;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-pressed={active}
+      className={cn(
+        "inline-flex h-10 items-center rounded-full border px-4 text-[13px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
+        active
+          ? "border-espresso bg-espresso text-paper"
+          : "border-line bg-paper text-muted hover:border-line-strong hover:text-ink",
+      )}
+    >
+      {label}
+    </button>
   );
 }
 
@@ -135,53 +163,40 @@ export function OrderForm({
   saveLabel = "Save order",
 }: OrderFormProps) {
   const { menu, createOrder } = useStore();
-  const menuItems = useMemo(() => menu.filter((item) => !item.is_archived), [menu]);
+  const menuItems = useMemo(
+    () => menu.filter((item) => !item.is_archived && item.is_available),
+    [menu],
+  );
+  const todayKey = useMemo(() => dateInput(0), []);
+  const tomorrowKey = useMemo(() => dateInput(1), []);
 
   const [lines, setLines] = useState<FormLine[]>(() => {
     if (initial?.lines) {
       return initial.lines.map((line, index) => ({ ...line, key: line.key || `initial-${index}` }));
     }
-    const first = menuItems.find((item) => item.is_available) ?? menuItems[0];
-    if (!first) return [];
-    const variant = primaryVariant(first);
-    return [
-      {
-        key: "initial-0",
-        menu_item_id: first.id,
-        name: first.name,
-        variant_label: variant.label,
-        quantity: 1,
-        unit_price: variant.selling_price,
-        unit_cost: variant.base_estimated_cost ?? 0,
-      },
-    ];
+    return [];
   });
 
   const [name, setName] = useState(initial?.customer_name ?? "");
   const [phone, setPhone] = useState(initial?.customer_phone ?? "");
-  const [date, setDate] = useState(initial?.date ?? tomorrowInput());
+  const [date, setDate] = useState(initial?.date ?? tomorrowKey);
   const [time, setTime] = useState(initial?.time ?? "17:00");
   const [notes, setNotes] = useState(initial?.notes ?? "");
   const [extraText, setExtraText] = useState(String(initial?.extraCost ?? 0));
-  const [totalTouched, setTotalTouched] = useState(initial?.totalOverride !== null && initial?.totalOverride !== undefined);
   const [totalText, setTotalText] = useState(
     initial?.totalOverride !== null && initial?.totalOverride !== undefined ? String(initial.totalOverride) : "",
   );
-  const [status, setStatus] = useState<"pending" | "approved">(initial?.status ?? defaultStatus);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
-
-  const todayInput = useMemo(() => toDateInput(new Date()), []);
+  const [adjustOpen, setAdjustOpen] = useState(false);
 
   const subtotal = lines.reduce((sum, line) => sum + Math.max(0, line.unit_price) * Math.max(1, line.quantity), 0);
   const itemCost = lines.reduce((sum, line) => sum + Math.max(0, line.unit_cost) * Math.max(1, line.quantity), 0);
   const extraCost = Math.max(0, toNumber(extraText));
-  const parsedOverride = totalTouched && totalText.trim() !== "" ? toNumber(totalText) : null;
-  const orderTotal = totalTouched && parsedOverride !== null ? parsedOverride : subtotal;
-  const totalEstimatedCost = itemCost + extraCost;
-  const estimatedProfit = orderTotal - totalEstimatedCost;
-  const margin = orderTotal > 0 ? (estimatedProfit / orderTotal) * 100 : 0;
-  const totalDiffers = totalTouched && parsedOverride !== null && parsedOverride !== subtotal;
+  const totalTouched = totalText.trim() !== "";
+  const orderTotal = totalTouched ? Math.max(0, toNumber(totalText)) : subtotal;
+  const itemCount = lines.reduce((sum, line) => sum + Math.max(1, line.quantity), 0);
+  const status = initial?.status ?? defaultStatus;
 
   function clearError(key: string) {
     setErrors((current) => {
@@ -194,30 +209,35 @@ export function OrderForm({
 
   function updateLine(key: string, patch: Partial<FormLine>) {
     setLines((current) => current.map((line) => (line.key === key ? { ...line, ...patch } : line)));
-    clearError(`line-${key}`);
+    clearError(`line-${key}-name`);
+    clearError(`line-${key}-price`);
   }
 
-  function selectMenuItem(key: string, value: string) {
-    if (value === "__custom") {
-      updateLine(key, {
-        menu_item_id: null,
-        name: "",
-        variant_label: "",
-        unit_price: 0,
-        unit_cost: 0,
-      });
-      return;
-    }
-    const item = menuItems.find((entry) => entry.id === value);
+  /** Tapping a bake adds one unit. Tapping again bumps the quantity. */
+  function addMenuItem(itemId: string) {
+    const item = menuItems.find((entry) => entry.id === itemId);
     if (!item) return;
     const variant = primaryVariant(item);
-    updateLine(key, {
-      menu_item_id: item.id,
-      name: item.name,
-      variant_label: variant.label,
-      unit_price: variant.selling_price,
-      unit_cost: variant.base_estimated_cost ?? item.base_estimated_cost ?? 0,
-    });
+    const existing = lines.find(
+      (line) => line.menu_item_id === item.id && line.variant_label === variant.label,
+    );
+    if (existing) {
+      updateLine(existing.key, { quantity: Math.min(100, existing.quantity + 1) });
+      return;
+    }
+    setLines((current) => [
+      ...current,
+      {
+        key: newLineKey(),
+        menu_item_id: item.id,
+        name: item.name,
+        variant_label: variant.label,
+        quantity: 1,
+        unit_price: variant.selling_price,
+        unit_cost: variant.base_estimated_cost ?? item.base_estimated_cost ?? 0,
+      },
+    ]);
+    clearError("lines");
   }
 
   function selectVariant(key: string, label: string) {
@@ -233,31 +253,12 @@ export function OrderForm({
     });
   }
 
-  function addLine(kind: "menu" | "custom") {
-    const key = newLineKey();
-    if (kind === "menu") {
-      const first = menuItems.find((item) => item.is_available) ?? menuItems[0];
-      if (first) {
-        const variant = primaryVariant(first);
-        setLines((current) => [
-          ...current,
-          {
-            key,
-            menu_item_id: first.id,
-            name: first.name,
-            variant_label: variant.label,
-            quantity: 1,
-            unit_price: variant.selling_price,
-            unit_cost: variant.base_estimated_cost ?? 0,
-          },
-        ]);
-        return;
-      }
-    }
+  function addCustomLine() {
     setLines((current) => [
       ...current,
-      { key, menu_item_id: null, name: "", variant_label: "", quantity: 1, unit_price: 0, unit_cost: 0 },
+      { key: newLineKey(), menu_item_id: null, name: "", variant_label: "", quantity: 1, unit_price: 0, unit_cost: 0 },
     ]);
+    clearError("lines");
   }
 
   function removeLine(key: string) {
@@ -266,53 +267,30 @@ export function OrderForm({
 
   function validate() {
     const next: Record<string, string> = {};
+    if (lines.length === 0) next.lines = "Tap at least one bake to add it to the order.";
+    lines.forEach((line) => {
+      if (line.name.trim().length < 1) next[`line-${line.key}-name`] = "Name this item.";
+      if (line.unit_price <= 0) next[`line-${line.key}-price`] = "Add a price above ₹0.";
+    });
     if (name.trim().length < 2) next.name = "Add the customer's name.";
     if (!validPhone(phone)) next.phone = "Enter a WhatsApp number with 10–13 digits.";
     if (!date) next.date = "Pick a delivery date.";
     if (!time) next.time = "Pick a delivery time.";
-    if (date && time) {
-      const delivery = new Date(combineLocalDateTime(date, time));
-      if (Number.isNaN(delivery.getTime())) next.date = "That date doesn't look right.";
-    }
-    if (lines.length === 0) next.lines = "Add at least one item to the order.";
-    lines.forEach((line, index) => {
-      if (line.name.trim().length < 1) next[`line-${line.key}-name`] = "Name this item.";
-      if (line.unit_price < 0) next[`line-${line.key}-price`] = "Price can't be negative.";
-      if (line.unit_cost < 0) next[`line-${line.key}-cost`] = "Cost can't be negative.";
-      if (line.menu_item_id && !line.variant_label) {
-        next[`line-${line.key}-variant`] = `Choose a size for item ${index + 1}.`;
-      }
-    });
-    if (totalTouched && (totalText.trim() === "" || !Number.isFinite(Number(totalText)) || Number(totalText) < 0)) {
-      next.total = "Enter a valid order total, or reset it to the items subtotal.";
+    if (totalTouched && (!Number.isFinite(Number(totalText)) || Number(totalText) <= 0)) {
+      next.total = "Enter a valid total, or clear it to use the items total.";
     } else if (orderTotal <= 0) {
-      next.total = "Set a price or order total above ₹0.";
+      next.total = "Add a bake with a price to set the order total.";
     }
     if (extraText.trim() !== "" && (!Number.isFinite(Number(extraText)) || Number(extraText) < 0)) {
-      next.extra = "Extra costs can't be negative.";
+      next.extra = "Extra cost can't be negative.";
     }
     if (notes.length > 800) next.notes = "Please keep notes under 800 characters.";
 
     setErrors(next);
     const firstKey = Object.keys(next)[0];
     if (firstKey) {
-      toast.error("A few details need a second look.", { description: next[firstKey] });
-      const fieldId =
-        firstKey === "name"
-          ? "order-name"
-          : firstKey === "phone"
-            ? "order-phone"
-            : firstKey === "date"
-              ? "order-date"
-              : firstKey === "time"
-                ? "order-time"
-                : firstKey === "notes"
-                  ? "order-notes"
-                  : firstKey === "total"
-                    ? "order-total"
-                    : firstKey === "extra"
-                      ? "order-extra"
-                      : null;
+      toast.error("Almost there — one detail needs a look.", { description: next[firstKey] });
+      const fieldId = firstKey === "name" ? "order-name" : firstKey === "phone" ? "order-phone" : null;
       if (fieldId) window.setTimeout(() => document.getElementById(fieldId)?.focus(), 40);
     }
     return Object.keys(next).length === 0;
@@ -331,7 +309,6 @@ export function OrderForm({
         unit_price: Math.max(0, line.unit_price),
         unit_cost: Math.max(0, line.unit_cost),
       }));
-      const roundedTotal = Math.round(orderTotal * 100) / 100;
       const order = await createOrder({
         order_source: source,
         customer_user_id: null,
@@ -340,16 +317,13 @@ export function OrderForm({
         delivery_datetime: combineLocalDateTime(date, time),
         status,
         items_json: items,
-        total_price: roundedTotal,
+        total_price: Math.round(orderTotal * 100) / 100,
         estimated_cost: Math.round(itemCost * 100) / 100,
         extra_cost: Math.round(extraCost * 100) / 100,
         notes: notes.trim(),
       });
       toast.success(`${name.trim().split(/\s+/)[0]}'s order is on the board.`, {
-        description:
-          status === "pending"
-            ? "Saved as pending — approve it when you're ready to confirm on WhatsApp."
-            : "Approved and queued. Notify the customer on WhatsApp from the order page.",
+        description: "You can start baking it from Today.",
       });
       onSaved(order);
     } catch (error) {
@@ -359,85 +333,254 @@ export function OrderForm({
     }
   }
 
-  const sourceHint =
-    source === "whatsapp_ocr"
-      ? "Pre-filled from a chat screenshot — check every field before saving."
-      : "Add the order details below. Only you can see costs and profit.";
+  const deliveryIso = combineLocalDateTime(date, time);
+  const deliveryValid = date && time && !Number.isNaN(new Date(deliveryIso).getTime());
+  const priorityColor =
+    date === todayKey ? "text-[#a33a2c]" : date === tomorrowKey ? "text-amber" : "text-muted";
 
   return (
-    <div className="space-y-5">
-      {initial?.lines && initial.lines.length === 0 ? (
-        <div className="flex items-start gap-3 rounded-2xl border border-[#f0d9a9] bg-[#fbf3e3] px-4 py-3 text-[13px] leading-relaxed text-[#745213]">
-          <Sparkles className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-          <p>No items were detected in the screenshot. Add them below — nothing has been saved yet.</p>
-        </div>
-      ) : null}
-
-      {/* Customer & delivery */}
+    <div className="space-y-4">
+      {/* 1 — Items */}
       <section className="rounded-[1.6rem] border border-line/80 bg-paper p-4 shadow-card sm:p-6">
-        <div className="mb-4 flex items-center gap-2.5">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-soft text-brand">
-            <User className="h-4 w-4" aria-hidden />
-          </span>
+        <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-[1.3rem] font-semibold leading-none text-ink">Who is it for?</h2>
-            <p className="mt-1 text-xs text-muted">{sourceHint}</p>
+            <h2 className="font-display text-[1.35rem] font-semibold leading-none text-ink">Add bakes</h2>
+            <p className="mt-1.5 text-xs text-muted">Tap a bake to add it. Tap again for more.</p>
           </div>
+          {lines.length > 0 ? (
+            <span className="rounded-full bg-cream px-3 py-1.5 text-xs font-semibold tabular-nums text-muted">
+              {formatINR(subtotal)}
+            </span>
+          ) : null}
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Customer name" htmlFor="order-name" error={errors.name}>
-            <div className="relative">
-              <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden />
-              <Input
-                id="order-name"
-                value={name}
-                onChange={(event) => {
-                  setName(event.target.value);
-                  clearError("name");
-                }}
-                placeholder="e.g. Nisha Patel"
-                autoComplete="off"
-                className="pl-10"
-                invalid={Boolean(errors.name)}
-              />
-            </div>
-          </Field>
+        {menuItems.length === 0 ? (
+          <p className="mt-4 rounded-2xl bg-paper-warm px-4 py-3 text-[13px] text-muted ring-1 ring-line/60">
+            No bakes are available on the menu right now. Add a custom item below.
+          </p>
+        ) : (
+          <div className="mt-4 flex flex-wrap gap-2">
+            {menuItems.map((item) => {
+              const variant = primaryVariant(item);
+              const count = lines
+                .filter((line) => line.menu_item_id === item.id)
+                .reduce((sum, line) => sum + line.quantity, 0);
+              const active = count > 0;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => addMenuItem(item.id)}
+                  aria-pressed={active}
+                  className={cn(
+                    "group inline-flex items-center gap-2 rounded-2xl border px-3 py-2 text-left text-[13px] font-semibold transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 active:scale-[0.97]",
+                    active
+                      ? "border-brand bg-brand-soft text-brand-dark shadow-sm"
+                      : "border-line bg-paper text-ink hover:border-brand/40 hover:bg-paper-warm",
+                  )}
+                >
+                  <span className="min-w-0">
+                    <span className="block max-w-[190px] truncate leading-tight">{item.name}</span>
+                    <span className={cn("mt-0.5 block text-[11px] font-medium", active ? "text-brand-dark/75" : "text-muted")}>
+                      {formatINR(variant.selling_price)} · {variant.label}
+                    </span>
+                  </span>
+                  {active ? (
+                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-[11px] font-bold text-white">
+                      {count}
+                    </span>
+                  ) : (
+                    <Plus className="h-3.5 w-3.5 text-faint transition group-hover:text-brand" aria-hidden />
+                  )}
+                </button>
+              );
+            })}
+          </div>
+        )}
 
-          <Field label="WhatsApp number" htmlFor="order-phone" error={errors.phone} hint={errors.phone ? undefined : "Used for one-tap WhatsApp updates."}>
-            <div className="relative">
-              <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden />
-              <Input
-                id="order-phone"
-                value={phone}
-                onChange={(event) => {
-                  setPhone(event.target.value);
-                  clearError("phone");
-                }}
-                placeholder="+91 98450 12345"
-                inputMode="tel"
-                autoComplete="off"
-                className="pl-10"
-                invalid={Boolean(errors.phone)}
-              />
-            </div>
-          </Field>
+        {errors.lines ? (
+          <p className="mt-3 rounded-xl bg-[#fbe4e1] px-3.5 py-2.5 text-xs font-medium text-[#a33a2c]" role="alert">
+            {errors.lines}
+          </p>
+        ) : null}
 
+        {lines.length > 0 ? (
+          <ul className="mt-4 space-y-2.5">
+            {lines.map((line) => {
+              const menuItem = line.menu_item_id
+                ? menuItems.find((item) => item.id === line.menu_item_id)
+                : null;
+              const variants =
+                menuItem && menuItem.variants.length > 0 ? menuItem.variants : menuItem ? [primaryVariant(menuItem)] : [];
+              const nameError = errors[`line-${line.key}-name`];
+              const priceError = errors[`line-${line.key}-price`];
+              return (
+                <li
+                  key={line.key}
+                  className="animate-rise rounded-2xl border border-line/80 bg-paper-warm/70 p-3"
+                >
+                  {menuItem ? (
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <div className="min-w-0 flex-1 basis-40">
+                        <p className="truncate text-[14px] font-semibold text-ink">
+                          {menuItem.name}
+                          <span className="ml-1.5 text-xs font-medium text-muted">{formatINR(line.unit_price)}</span>
+                        </p>
+                        {variants.length > 1 ? (
+                          <Select
+                            value={line.variant_label}
+                            onChange={(event) => selectVariant(line.key, event.target.value)}
+                            aria-label={`Size for ${menuItem.name}`}
+                            className="mt-1.5 h-9 rounded-xl text-[13px]"
+                          >
+                            {variants.map((variant) => (
+                              <option key={variant.label} value={variant.label}>
+                                {variant.label} — {formatINR(variant.selling_price)}
+                              </option>
+                            ))}
+                          </Select>
+                        ) : (
+                          <p className="mt-0.5 text-xs text-muted">{line.variant_label}</p>
+                        )}
+                      </div>
+                      <div className="w-[128px] shrink-0">
+                        <QuantityStepper
+                          value={line.quantity}
+                          onChange={(next) => updateLine(line.key, { quantity: next })}
+                          label={menuItem.name}
+                        />
+                      </div>
+                      <p className="w-[72px] shrink-0 text-right text-[14px] font-semibold tabular-nums text-ink">
+                        {formatINR(line.unit_price * line.quantity)}
+                      </p>
+                      <button
+                        type="button"
+                        onClick={() => removeLine(line.key)}
+                        aria-label={`Remove ${menuItem.name}`}
+                        className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-faint transition hover:bg-[#fbe4e1] hover:text-[#a33a2c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                      >
+                        <Trash2 className="h-4 w-4" aria-hidden />
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="space-y-2.5">
+                      <div className="grid gap-2.5 sm:grid-cols-[minmax(0,1fr)_120px]">
+                        <Field label="Custom item" error={nameError}>
+                          <Input
+                            value={line.name}
+                            onChange={(event) => updateLine(line.key, { name: event.target.value })}
+                            placeholder="e.g. Custom birthday cake"
+                            invalid={Boolean(nameError)}
+                            aria-label="Custom item name"
+                          />
+                        </Field>
+                        <Field label="Price (₹)" error={priceError}>
+                          <div className="relative">
+                            <IndianRupee className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-faint" aria-hidden />
+                            <Input
+                              type="number"
+                              min={0}
+                              step="any"
+                              inputMode="decimal"
+                              value={line.unit_price || ""}
+                              onFocus={(event) => event.target.select()}
+                              onChange={(event) =>
+                                updateLine(line.key, { unit_price: Math.max(0, toNumber(event.target.value)) })
+                              }
+                              placeholder="0"
+                              className="pl-8"
+                              invalid={Boolean(priceError)}
+                              aria-label="Custom item price"
+                            />
+                          </div>
+                        </Field>
+                      </div>
+                      <div className="flex items-center gap-2.5">
+                        <Input
+                          value={line.variant_label}
+                          onChange={(event) => updateLine(line.key, { variant_label: event.target.value })}
+                          placeholder="Detail (optional) — e.g. 1 kg, eggless"
+                          className="h-11 flex-1 rounded-xl text-[13px]"
+                          aria-label="Custom item detail"
+                        />
+                        <div className="w-[128px] shrink-0">
+                          <QuantityStepper
+                            value={line.quantity}
+                            onChange={(next) => updateLine(line.key, { quantity: next })}
+                            label="Custom"
+                          />
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeLine(line.key)}
+                          aria-label="Remove custom item"
+                          className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-faint transition hover:bg-[#fbe4e1] hover:text-[#a33a2c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                        >
+                          <Trash2 className="h-4 w-4" aria-hidden />
+                        </button>
+                      </div>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        ) : null}
+
+        <button
+          type="button"
+          onClick={addCustomLine}
+          className="mt-3 inline-flex items-center gap-1.5 rounded-full px-2 py-1.5 text-[13px] font-semibold text-muted transition hover:bg-cream hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+        >
+          <Plus className="h-3.5 w-3.5" aria-hidden />
+          Add a custom item
+        </button>
+      </section>
+
+      {/* 2 — Delivery */}
+      <section className="rounded-[1.6rem] border border-line/80 bg-paper p-4 shadow-card sm:p-6">
+        <h2 className="font-display text-[1.35rem] font-semibold leading-none text-ink">When is it needed?</h2>
+        <p className="mt-1.5 text-xs text-muted">
+          {deliveryValid ? (
+            <>
+              Dispatch by{" "}
+              <span className={cn("font-semibold", priorityColor)}>
+                {date === todayKey ? "today" : date === tomorrowKey ? "tomorrow" : toDateInput(deliveryIso)},{" "}
+                {formatTime(deliveryIso)}
+              </span>
+              .{" "}
+              {date === todayKey
+                ? "High priority — today."
+                : date === tomorrowKey
+                  ? "Prepare today, dispatch tomorrow."
+                  : ""}
+            </>
+          ) : (
+            "Pick a day and time for pickup or delivery."
+          )}
+        </p>
+
+        <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
           <Field label="Delivery date" htmlFor="order-date" error={errors.date}>
-            <div className="relative">
-              <CalendarDays className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden />
-              <Input
-                id="order-date"
-                type="date"
-                min={source === "web_request" ? todayInput : undefined}
-                value={date}
-                onChange={(event) => {
-                  setDate(event.target.value);
-                  clearError("date");
-                }}
-                className="pl-10"
-                invalid={Boolean(errors.date)}
-              />
+            <div className="space-y-2">
+              <div className="flex flex-wrap gap-2">
+                <DateChip active={date === todayKey} label="Today" onClick={() => setDate(todayKey)} />
+                <DateChip active={date === tomorrowKey} label="Tomorrow" onClick={() => setDate(tomorrowKey)} />
+              </div>
+              <div className="relative">
+                <CalendarDays className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden />
+                <Input
+                  id="order-date"
+                  type="date"
+                  value={date}
+                  onChange={(event) => {
+                    setDate(event.target.value);
+                    clearError("date");
+                  }}
+                  className="pl-10"
+                  invalid={Boolean(errors.date)}
+                />
+              </div>
             </div>
           </Field>
 
@@ -460,312 +603,50 @@ export function OrderForm({
         </div>
       </section>
 
-      {/* Items */}
+      {/* 3 — Customer */}
       <section className="rounded-[1.6rem] border border-line/80 bg-paper p-4 shadow-card sm:p-6">
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-soft text-amber">
-              <ReceiptText className="h-4 w-4" aria-hidden />
-            </span>
-            <div>
-              <h2 className="font-display text-[1.3rem] font-semibold leading-none text-ink">
-                What are they ordering?
-              </h2>
-              <p className="mt-1 text-xs text-muted">
-                {pluralize(lines.length, "item")} · menu items keep their size and cost in sync.
-              </p>
-            </div>
-          </div>
-          <span className="rounded-full bg-cream px-3 py-1.5 text-xs font-semibold tabular-nums text-muted">
-            Subtotal {formatINR(subtotal)}
-          </span>
-        </div>
-
-        {errors.lines ? (
-          <p className="mb-3 rounded-xl bg-[#fbe4e1] px-3.5 py-2.5 text-xs font-medium text-[#a33a2c]" role="alert">
-            {errors.lines}
-          </p>
-        ) : null}
-
-        {lines.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-line-strong bg-paper-warm/60 px-4 py-7 text-center">
-            <p className="font-display text-lg font-semibold text-ink">No items yet</p>
-            <p className="mt-1 text-[13px] text-muted">Pick a bake from the menu, or add something custom.</p>
-          </div>
-        ) : (
-          <ul className="space-y-3">
-            {lines.map((line, index) => {
-              const menuItem = line.menu_item_id ? menuItems.find((item) => item.id === line.menu_item_id) : null;
-              const variants = menuItem
-                ? menuItem.variants.length > 0
-                  ? menuItem.variants
-                  : [primaryVariant(menuItem)]
-                : [];
-              const lineTotal = Math.max(0, line.unit_price) * Math.max(1, line.quantity);
-              const lineProfit = (line.unit_price - line.unit_cost) * Math.max(1, line.quantity);
-              const nameError = errors[`line-${line.key}-name`];
-              const priceError = errors[`line-${line.key}-price`];
-              const costError = errors[`line-${line.key}-cost`];
-              const variantError = errors[`line-${line.key}-variant`];
-
-              return (
-                <li key={line.key} className="animate-rise rounded-[1.35rem] border border-line/80 bg-paper-warm/70 p-3.5 sm:p-4">
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-faint">
-                      <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-paper text-[11px] font-bold text-muted ring-1 ring-line">
-                        {index + 1}
-                      </span>
-                      {line.menu_item_id ? "From the menu" : "Custom item"}
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => removeLine(line.key)}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-faint transition hover:bg-[#fbe4e1] hover:text-[#a33a2c] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-                      aria-label={`Remove item ${index + 1}${line.name ? `: ${line.name}` : ""}`}
-                    >
-                      <Trash2 className="h-4 w-4" aria-hidden />
-                    </button>
-                  </div>
-
-                  <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
-                    <Field label="Menu item">
-                      <Select
-                        value={line.menu_item_id ?? "__custom"}
-                        onChange={(event) => selectMenuItem(line.key, event.target.value)}
-                        aria-label={`Menu item for line ${index + 1}`}
-                      >
-                        <option value="__custom">Custom item…</option>
-                        {menuItems.map((item) => (
-                          <option key={item.id} value={item.id}>
-                            {item.name}
-                            {!item.is_available ? " (sold out)" : ""}
-                          </option>
-                        ))}
-                        {menuItem && !menuItems.some((item) => item.id === menuItem.id) ? (
-                          <option value={menuItem.id}>{menuItem.name} (archived)</option>
-                        ) : null}
-                      </Select>
-                    </Field>
-
-                    {menuItem ? (
-                      variants.length > 1 ? (
-                        <Field label="Size / variant" error={variantError}>
-                          <Select
-                            value={line.variant_label}
-                            onChange={(event) => selectVariant(line.key, event.target.value)}
-                            aria-label={`Variant for line ${index + 1}`}
-                            invalid={Boolean(variantError)}
-                          >
-                            {variants.map((variant) => (
-                              <option key={variant.label} value={variant.label}>
-                                {variant.label} — {formatINR(variant.selling_price)}
-                              </option>
-                            ))}
-                            {!variants.some((variant) => variant.label === line.variant_label) ? (
-                              <option value={line.variant_label}>{line.variant_label}</option>
-                            ) : null}
-                          </Select>
-                        </Field>
-                      ) : (
-                        <Field label="Size / variant">
-                          <div className="flex h-12 items-center rounded-2xl border border-line bg-cream/60 px-4 text-sm text-muted">
-                            {line.variant_label || "Standard"}
-                          </div>
-                        </Field>
-                      )
-                    ) : (
-                      <Field label="Item name" error={nameError}>
-                        <Input
-                          value={line.name}
-                          onChange={(event) => updateLine(line.key, { name: event.target.value })}
-                          placeholder="e.g. Custom birthday cake"
-                          invalid={Boolean(nameError)}
-                          aria-label={`Custom item name for line ${index + 1}`}
-                        />
-                      </Field>
-                    )}
-                  </div>
-
-                  {!menuItem ? (
-                    <div className="mt-3">
-                      <Field label="Size, weight or detail" optional>
-                        <Input
-                          value={line.variant_label}
-                          onChange={(event) => updateLine(line.key, { variant_label: event.target.value })}
-                          placeholder="e.g. 1 kg, eggless — becomes the variant label"
-                          aria-label={`Custom variant for line ${index + 1}`}
-                        />
-                      </Field>
-                    </div>
-                  ) : null}
-
-                  <div className="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_136px]">
-                    <Field label="Unit price (₹)" error={priceError}>
-                      <div className="relative">
-                        <IndianRupee className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-faint" aria-hidden />
-                        <Input
-                          type="number"
-                          min={0}
-                          step="any"
-                          inputMode="decimal"
-                          value={line.unit_price}
-                          onFocus={(event) => event.target.select()}
-                          onChange={(event) => updateLine(line.key, { unit_price: Math.max(0, toNumber(event.target.value)) })}
-                          className="pl-9"
-                          invalid={Boolean(priceError)}
-                          aria-label={`Unit price for line ${index + 1}`}
-                        />
-                      </div>
-                    </Field>
-
-                    {menuItem ? (
-                      <Field label="Unit cost (est.)">
-                        <div className="flex h-12 items-center justify-between gap-2 rounded-2xl border border-line bg-cream/60 px-4 text-sm">
-                          <span className="font-semibold text-ink">{formatINR(line.unit_cost)}</span>
-                          <span className="hidden text-[11px] text-faint sm:inline">from menu</span>
-                        </div>
-                      </Field>
-                    ) : (
-                      <Field label="Unit cost (est.)" error={costError}>
-                        <div className="relative">
-                          <IndianRupee className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-faint" aria-hidden />
-                          <Input
-                            type="number"
-                            min={0}
-                            step="any"
-                            inputMode="decimal"
-                            value={line.unit_cost}
-                            onFocus={(event) => event.target.select()}
-                            onChange={(event) => updateLine(line.key, { unit_cost: Math.max(0, toNumber(event.target.value)) })}
-                            className="pl-9"
-                            invalid={Boolean(costError)}
-                            aria-label={`Unit cost for line ${index + 1}`}
-                          />
-                        </div>
-                      </Field>
-                    )}
-
-                    <Field label="Quantity">
-                      <QuantityStepper
-                        value={line.quantity}
-                        onChange={(next) => updateLine(line.key, { quantity: next })}
-                        label={line.name || `item ${index + 1}`}
-                      />
-                    </Field>
-                  </div>
-
-                  <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-t border-line/70 pt-2.5 text-xs">
-                    <span className="text-muted">
-                      Line total <span className="font-semibold text-ink">{formatINR(lineTotal)}</span>
-                    </span>
-                    <span className={cn("font-medium", lineProfit >= 0 ? "text-sage" : "text-[#a33a2c]")}>
-                      Est. profit {formatINR(lineProfit)} · {line.quantity > 0 ? formatINR(line.unit_price - line.unit_cost) : formatINR(0)} per unit
-                    </span>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        )}
-
-        <div className="mt-4 flex flex-wrap gap-2.5">
-          <Button variant="secondary" size="md" onClick={() => addLine("menu")} className="rounded-full">
-            <Plus className="h-4 w-4" aria-hidden />
-            Add from menu
-          </Button>
-          <Button variant="ghost" size="md" onClick={() => addLine("custom")} className="rounded-full">
-            <Plus className="h-4 w-4" aria-hidden />
-            Add custom item
-          </Button>
-        </div>
-      </section>
-
-      {/* Notes & pricing */}
-      <section className="rounded-[1.6rem] border border-line/80 bg-paper p-4 shadow-card sm:p-6">
-        <div className="mb-4 flex items-center gap-2.5">
-          <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-sage-soft text-sage">
-            <TrendingUp className="h-4 w-4" aria-hidden />
-          </span>
-          <div>
-            <h2 className="font-display text-[1.3rem] font-semibold leading-none text-ink">Notes, extras & total</h2>
-            <p className="mt-1 text-xs text-muted">Cake message, delivery details, and any agreed price adjustments.</p>
-          </div>
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Extra costs (₹)" htmlFor="order-extra" optional error={errors.extra} hint={errors.extra ? undefined : "Topper, packaging, delivery — added to estimated cost."}>
+        <h2 className="font-display text-[1.35rem] font-semibold leading-none text-ink">Who is it for?</h2>
+        <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
+          <Field label="Customer name" htmlFor="order-name" error={errors.name}>
             <div className="relative">
-              <IndianRupee className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden />
+              <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden />
               <Input
-                id="order-extra"
-                type="number"
-                min={0}
-                step="any"
-                inputMode="decimal"
-                value={extraText}
-                onFocus={(event) => event.target.select()}
+                id="order-name"
+                value={name}
                 onChange={(event) => {
-                  setExtraText(event.target.value);
-                  clearError("extra");
+                  setName(event.target.value);
+                  clearError("name");
                 }}
-                placeholder="0"
+                placeholder="e.g. Nisha Patel"
+                autoComplete="off"
                 className="pl-10"
-                invalid={Boolean(errors.extra)}
+                invalid={Boolean(errors.name)}
               />
             </div>
           </Field>
 
-          <Field
-            label="Order total (₹)"
-            htmlFor="order-total"
-            error={errors.total}
-            hint={
-              totalDiffers
-                ? `Custom total — items add up to ${formatINR(subtotal)}.`
-                : "Following the items subtotal. Type a number to override."
-            }
-          >
+          <Field label="WhatsApp number" htmlFor="order-phone" error={errors.phone}>
             <div className="relative">
-              <IndianRupee className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden />
+              <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden />
               <Input
-                id="order-total"
-                type="number"
-                min={0}
-                step="any"
-                inputMode="decimal"
-                value={totalTouched ? totalText : String(subtotal)}
-                onFocus={(event) => event.target.select()}
+                id="order-phone"
+                value={phone}
                 onChange={(event) => {
-                  setTotalTouched(true);
-                  setTotalText(event.target.value.replace(/-/g, ""));
-                  clearError("total");
+                  setPhone(event.target.value);
+                  clearError("phone");
                 }}
-                className={cn("pl-10 pr-20", totalDiffers && "border-brand/45 bg-brand-soft/30")}
-                invalid={Boolean(errors.total)}
+                placeholder="+91 98450 12345"
+                inputMode="tel"
+                autoComplete="off"
+                className="pl-10"
+                invalid={Boolean(errors.phone)}
               />
-              {totalTouched ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    setTotalTouched(false);
-                    setTotalText("");
-                    clearError("total");
-                  }}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-full bg-paper px-2.5 py-1.5 text-[11px] font-semibold text-brand ring-1 ring-line transition hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-                >
-                  Reset
-                </button>
-              ) : (
-                <span className="pointer-events-none absolute right-3.5 top-1/2 -translate-y-1/2 text-[10px] font-bold uppercase tracking-[0.1em] text-faint">
-                  Auto
-                </span>
-              )}
             </div>
           </Field>
         </div>
 
-        <div className="mt-4">
-          <Field label="Kitchen notes" htmlFor="order-notes" optional error={errors.notes} hint={errors.notes ? undefined : "Cake message, allergies, pickup or delivery instructions."}>
+        <div className="mt-3.5">
+          <Field label="Notes" htmlFor="order-notes" optional error={errors.notes}>
             <Textarea
               id="order-notes"
               value={notes}
@@ -773,116 +654,122 @@ export function OrderForm({
                 setNotes(event.target.value);
                 clearError("notes");
               }}
-              placeholder="e.g. 'Happy Birthday, Riya' on the cake. Less sugar. Deliver to Indiranagar by 5 pm."
+              placeholder="Cake message, allergies, pickup or delivery instructions…"
               maxLength={850}
               invalid={Boolean(errors.notes)}
-              className="min-h-[92px]"
+              className="min-h-[80px]"
             />
           </Field>
         </div>
       </section>
 
-      {/* Owner-only summary */}
-      <section className="relative overflow-hidden rounded-[1.6rem] bg-espresso p-5 text-paper shadow-lift sm:p-6">
-        <div className="pointer-events-none absolute -right-16 -top-20 h-48 w-48 rounded-full bg-brand/25 blur-3xl" aria-hidden />
-        <div className="relative">
-          <div className="flex items-center justify-between gap-3">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-gold">Order summary · owner only</p>
-            <span
-              className={cn(
-                "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-semibold",
-                margin >= 0 ? "bg-sage/25 text-[#b6dbc3]" : "bg-[#b23c2d]/25 text-[#f3b8b0]",
-              )}
-            >
-              <TrendingUp className="h-3 w-3" aria-hidden />
-              {orderTotal > 0 ? `${margin.toFixed(0)}% margin` : "No price yet"}
+      {/* Optional price tweaks */}
+      <section className="rounded-[1.6rem] border border-line/80 bg-paper shadow-card">
+        <button
+          type="button"
+          onClick={() => setAdjustOpen((open) => !open)}
+          aria-expanded={adjustOpen}
+          className="flex w-full items-center justify-between gap-3 px-4 py-3.5 text-left sm:px-6"
+        >
+          <span>
+            <span className="block text-[13px] font-semibold text-ink">Adjust price or add extra cost</span>
+            <span className="mt-0.5 block text-xs text-muted">
+              {totalTouched ? `Total set to ${formatINR(orderTotal)}` : `Total follows the bakes · ${formatINR(subtotal)}`}
+              {extraCost > 0 ? ` · extra cost ${formatINR(extraCost)}` : ""}
             </span>
+          </span>
+          <ChevronDown
+            className={cn("h-4 w-4 shrink-0 text-muted transition-transform duration-200", adjustOpen && "rotate-180")}
+            aria-hidden
+          />
+        </button>
+        {adjustOpen ? (
+          <div className="grid animate-fade-in gap-3.5 border-t border-line/70 px-4 py-4 sm:grid-cols-2 sm:px-6">
+            <Field
+              label="Order total (₹)"
+              htmlFor="order-total"
+              error={errors.total}
+              hint={totalTouched ? `Bakes add up to ${formatINR(subtotal)}.` : "Leave empty to use the bakes total."}
+            >
+              <div className="relative">
+                <IndianRupee className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden />
+                <Input
+                  id="order-total"
+                  type="number"
+                  min={0}
+                  step="any"
+                  inputMode="decimal"
+                  value={totalText}
+                  onFocus={(event) => event.target.select()}
+                  onChange={(event) => {
+                    setTotalText(event.target.value.replace(/-/g, ""));
+                    clearError("total");
+                  }}
+                  placeholder={String(subtotal)}
+                  className="pl-10"
+                  invalid={Boolean(errors.total)}
+                />
+              </div>
+            </Field>
+            <Field
+              label="Extra cost (₹)"
+              htmlFor="order-extra"
+              error={errors.extra}
+              optional
+              hint="Topper, packaging or delivery. Used in your profit view."
+            >
+              <div className="relative">
+                <IndianRupee className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden />
+                <Input
+                  id="order-extra"
+                  type="number"
+                  min={0}
+                  step="any"
+                  inputMode="decimal"
+                  value={extraText}
+                  onFocus={(event) => event.target.select()}
+                  onChange={(event) => {
+                    setExtraText(event.target.value.replace(/-/g, ""));
+                    clearError("extra");
+                  }}
+                  placeholder="0"
+                  className="pl-10"
+                  invalid={Boolean(errors.extra)}
+                />
+              </div>
+            </Field>
           </div>
-
-          <div className="mt-4 grid gap-5 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-end">
-            <dl className="space-y-2 text-[13px]">
-              <div className="flex items-center justify-between gap-6">
-                <dt className="text-paper/55">Items subtotal</dt>
-                <dd className="font-medium tabular-nums text-paper/90">{formatINR(subtotal)}</dd>
-              </div>
-              {totalDiffers ? (
-                <div className="flex items-center justify-between gap-6">
-                  <dt className="text-paper/55">Custom total adjustment</dt>
-                  <dd className="font-medium tabular-nums text-paper/90">
-                    {formatINR((parsedOverride ?? subtotal) - subtotal)}
-                  </dd>
-                </div>
-              ) : null}
-              <div className="flex items-center justify-between gap-6">
-                <dt className="text-paper/55">Estimated item costs</dt>
-                <dd className="font-medium tabular-nums text-paper/90">{formatINR(itemCost)}</dd>
-              </div>
-              <div className="flex items-center justify-between gap-6">
-                <dt className="text-paper/55">Extra costs</dt>
-                <dd className="font-medium tabular-nums text-paper/90">{formatINR(extraCost)}</dd>
-              </div>
-              <div className="flex items-center justify-between gap-6 border-t border-white/10 pt-2.5">
-                <dt className="font-semibold text-paper/80">Estimated profit</dt>
-                <dd
-                  className={cn(
-                    "font-display text-xl font-semibold tabular-nums",
-                    estimatedProfit >= 0 ? "text-[#b6dbc3]" : "text-[#f3b8b0]",
-                  )}
-                >
-                  {formatINR(estimatedProfit)}
-                </dd>
-              </div>
-            </dl>
-
-            <div className="rounded-2xl bg-white/[0.06] px-4 py-3.5 ring-1 ring-white/10 sm:min-w-[170px] sm:text-right">
-              <p className="text-[10px] font-bold uppercase tracking-[0.16em] text-paper/45">Order total</p>
-              <p className="mt-1.5 font-display text-[2.1rem] font-semibold leading-none tracking-[-0.03em]">
-                {formatINR(orderTotal)}
-              </p>
-            </div>
-          </div>
-        </div>
+        ) : null}
       </section>
 
       {/* Save bar */}
-      <section className="rounded-[1.6rem] border border-line/80 bg-paper p-4 shadow-card sm:p-5">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-          <div>
-            <p className="text-[13px] font-semibold text-ink">How should this land on your board?</p>
-            <p className="mt-1 text-xs leading-relaxed text-muted">
-              {status === "pending"
-                ? "Pending — you'll review it again before confirming on WhatsApp."
-                : "Approved — it joins the baking queue straight away."}
+      <section className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 rounded-[1.6rem] border border-line/80 bg-paper/95 p-4 shadow-lift backdrop-blur sm:p-5 lg:bottom-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="min-w-0">
+            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-faint">Order total</p>
+            <p className="mt-1 flex items-baseline gap-2">
+              <span className="font-display text-[1.8rem] font-semibold leading-none tabular-nums text-ink">
+                {formatINR(orderTotal)}
+              </span>
+              <span className="text-xs text-muted">
+                {pluralize(itemCount, "bake")}
+                {deliveryValid ? ` · ${date === todayKey ? "today" : date === tomorrowKey ? "tomorrow" : toDateInput(deliveryIso)}` : ""}
+              </span>
             </p>
-            <div className="mt-3">
-              <Segmented
-                value={status}
-                onChange={setStatus}
-                options={[
-                  { value: "pending", label: "Pending review", icon: Clock },
-                  { value: "approved", label: "Approved & queued", icon: Check },
-                ]}
-              />
-            </div>
           </div>
-
-          <div className="flex flex-col-reverse gap-2.5 sm:flex-row lg:items-center">
+          <div className="flex items-center gap-2.5">
             {onCancel ? (
               <Button variant="secondary" size="lg" onClick={onCancel} disabled={saving} className="rounded-2xl">
                 <ArrowLeft className="h-4 w-4" aria-hidden />
                 {cancelLabel}
               </Button>
             ) : null}
-            <Button size="lg" loading={saving} onClick={() => void handleSave()} className="rounded-2xl px-6 sm:min-w-[190px]">
+            <Button size="lg" loading={saving} onClick={() => void handleSave()} className="flex-1 rounded-2xl px-6 sm:flex-none sm:min-w-[170px]">
               {!saving ? <Save className="h-4 w-4" aria-hidden /> : null}
               {saving ? "Saving…" : saveLabel}
             </Button>
           </div>
         </div>
-        <p className="mt-3 flex items-start gap-2 text-[11px] leading-relaxed text-faint">
-          <Sparkles className="mt-0.5 h-3 w-3 shrink-0 text-brand/60" aria-hidden />
-          Only you can see estimated costs and profit. Customers never receive these fields.
-        </p>
       </section>
     </div>
   );

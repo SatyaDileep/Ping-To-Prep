@@ -11,11 +11,20 @@ export const BUSINESS = {
   tagline: "Small-batch bakes, made for your moments.",
 } as const;
 
+/**
+ * Simple owner login for the demo. These defaults work without any backend.
+ * Override them with NEXT_PUBLIC_OWNER_EMAIL / NEXT_PUBLIC_OWNER_PASSWORD if needed.
+ */
+export const OWNER_LOGIN = {
+  email: env(process.env.NEXT_PUBLIC_OWNER_EMAIL, "uma@umasbakehub.in"),
+  password: env(process.env.NEXT_PUBLIC_OWNER_PASSWORD, "uma123"),
+} as const;
+
 export const DEMO_USERS = {
   admin: {
     id: "demo-owner",
     name: BUSINESS.ownerName,
-    email: "maya@mayasbakehouse.in",
+    email: OWNER_LOGIN.email,
     role: "admin",
     avatar_url: null,
   },

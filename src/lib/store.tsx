@@ -10,7 +10,7 @@ import {
   type ReactNode,
 } from "react";
 import type { Session } from "@supabase/supabase-js";
-import { DEMO_DATA_KEY, DEMO_ROLE_KEY, DEMO_USERS } from "./config";
+import { DEMO_DATA_KEY, DEMO_ROLE_KEY, DEMO_USERS, OWNER_LOGIN } from "./config";
 import { createDemoData } from "./demo-data";
 import { isSupabaseConfigured } from "./supabase/config";
 import { getSupabaseBrowserClient } from "./supabase/browser";
@@ -60,6 +60,7 @@ interface StoreValue {
   ingredients: Ingredient[];
   expenses: Expense[];
   signInDemo: (role: DemoRole) => void;
+  signInOwner: (email: string, password: string) => Promise<void>;
   signInWithGoogle: (next?: string) => Promise<void>;
   signOut: () => Promise<void>;
   refresh: () => Promise<void>;
@@ -387,6 +388,27 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     setReady(false);
     setDemoRole(role);
   }, []);
+
+  const signInOwner = useCallback(
+    async (email: string, password: string) => {
+      if (mode === "demo") {
+        const emailOk = email.trim().toLowerCase() === OWNER_LOGIN.email.toLowerCase();
+        if (!emailOk || password !== OWNER_LOGIN.password) {
+          throw new Error("Those owner details don't match. Check the email and password.");
+        }
+        signInDemo("admin");
+        return;
+      }
+      if (!supabase) throw new Error("Sign-in is not configured.");
+      const { data, error } = await supabase.auth.signInWithPassword({
+        email: email.trim(),
+        password,
+      });
+      if (error) throw new Error(error.message);
+      if (!data.session) throw new Error("We couldn't start your session. Please try again.");
+    },
+    [signInDemo, supabase],
+  );
 
   const signInWithGoogle = useCallback(
     async (next = "/") => {
@@ -788,6 +810,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ingredients,
       expenses,
       signInDemo,
+      signInOwner,
       signInWithGoogle,
       signOut,
       refresh,
@@ -815,6 +838,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       ingredients,
       expenses,
       signInDemo,
+      signInOwner,
       signInWithGoogle,
       signOut,
       refresh,

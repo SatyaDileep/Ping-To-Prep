@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { PublicHeader } from "@/components/shop/chrome";
+import { Reveal, ScrollProgress } from "@/components/reveal";
 import { Button, EmptyState, Skeleton, buttonStyles } from "@/components/ui";
 import { useCart } from "@/lib/cart";
 import { BUSINESS } from "@/lib/config";
@@ -256,6 +257,7 @@ export function Storefront() {
   return (
     <>
       <PublicHeader />
+      <ScrollProgress />
       <main>
         {/* Hero */}
         <section className="relative overflow-hidden">
@@ -320,7 +322,7 @@ export function Storefront() {
         {/* Menu */}
         <section id="menu" className="scroll-mt-24">
           <div className="mx-auto max-w-6xl px-4 pb-4 pt-12 sm:px-6 sm:pt-16 lg:px-8">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <Reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand">The menu</p>
                 <h2 className="mt-2.5 max-w-xl font-display text-[2.1rem] font-semibold leading-[1.04] text-ink sm:text-[2.6rem]">
@@ -332,7 +334,7 @@ export function Storefront() {
                   ? `${visibleMenu.length} bakes on the menu${lastUpdated ? ` · updated ${new Date(lastUpdated).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : ""}`
                   : "The menu is being freshly prepared."}
               </p>
-            </div>
+            </Reveal>
 
             <div className="no-scrollbar -mx-4 mt-7 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="tablist" aria-label="Menu categories">
               {categories.map((entry) => {
@@ -389,7 +391,7 @@ export function Storefront() {
         {/* How it works */}
         <section id="how" className="mt-20 scroll-mt-20 bg-espresso py-14 text-paper sm:py-16">
           <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+            <Reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold">How ordering works</p>
                 <h2 className="mt-2.5 max-w-2xl font-display text-[2.1rem] font-semibold leading-[1.05] text-paper sm:text-[2.65rem]">
@@ -400,7 +402,7 @@ export function Storefront() {
                 Back to the menu
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </a>
-            </div>
+            </Reveal>
 
             <div className="mt-10 grid gap-8 md:grid-cols-3 md:gap-6 lg:gap-10">
               {[
@@ -425,16 +427,18 @@ export function Storefront() {
               ].map((item) => {
                 const Icon = item.icon;
                 return (
-                  <div key={item.step} className="relative">
-                    <div className="flex items-center justify-between">
-                      <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/[0.07] text-gold ring-1 ring-white/10">
-                        <Icon className="h-5 w-5" aria-hidden />
-                      </span>
-                      <span className="font-display text-4xl font-light text-white/20">{item.step}</span>
+                  <Reveal key={item.step} delay={(Number(item.step) - 1) * 90}>
+                    <div className="relative">
+                      <div className="flex items-center justify-between">
+                        <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/[0.07] text-gold ring-1 ring-white/10">
+                          <Icon className="h-5 w-5" aria-hidden />
+                        </span>
+                        <span className="font-display text-4xl font-light text-white/20">{item.step}</span>
+                      </div>
+                      <h3 className="mt-5 font-display text-[1.45rem] font-semibold text-paper">{item.title}</h3>
+                      <p className="mt-2 max-w-xs text-sm leading-relaxed text-paper/60">{item.body}</p>
                     </div>
-                    <h3 className="mt-5 font-display text-[1.45rem] font-semibold text-paper">{item.title}</h3>
-                    <p className="mt-2 max-w-xs text-sm leading-relaxed text-paper/60">{item.body}</p>
-                  </div>
+                  </Reveal>
                 );
               })}
             </div>

@@ -3,17 +3,17 @@ import { cn } from "@/lib/format";
 
 export function BrandMark({ className }: { className?: string }) {
   return (
-    <svg viewBox="0 0 40 40" className={cn("h-9 w-9 shrink-0", className)} role="img" aria-label="Proof">
+    <svg viewBox="0 0 40 40" className={cn("h-9 w-9 shrink-0", className)} role="img" aria-label={BUSINESS.name}>
       <rect width="40" height="40" rx="12" fill="#C84B2C" />
       <path
-        d="M13.6 29.2V11.4h7.6c4.2 0 7.2 2.6 7.2 6.5s-3 6.5-7.2 6.5h-7.6"
+        d="M13.2 10.8v10.4c0 4.3 2.9 7.2 6.8 7.2s6.8-2.9 6.8-7.2V10.8"
         fill="none"
         stroke="#FFFDF9"
         strokeWidth="3.3"
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-      <circle cx="29.4" cy="28.7" r="2.2" fill="#D7A349" />
+      <circle cx="29.6" cy="29.2" r="2.2" fill="#D7A349" />
     </svg>
   );
 }
@@ -34,12 +34,12 @@ export function ProofLockup({
       <BrandMark className={markClassName} />
       <span
         className={cn(
-          "font-display text-[1.55rem] font-semibold leading-none tracking-[-0.035em]",
+          "font-display text-[1.35rem] font-semibold leading-none tracking-[-0.035em]",
           tone === "paper" ? "text-paper" : "text-ink",
           wordClassName,
         )}
       >
-        Proof
+        {BUSINESS.name}
       </span>
     </span>
   );

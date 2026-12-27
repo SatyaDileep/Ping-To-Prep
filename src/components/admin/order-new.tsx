@@ -273,6 +273,11 @@ export function OrderNew() {
   const [entryMode, setEntryMode] = useState<EntryMode>(() =>
     searchParams.get("mode") === "ocr" ? "ocr" : "manual",
   );
+  const dateParam = searchParams.get("date");
+  const manualInitial = useMemo<OrderFormInitial | undefined>(() => {
+    if (dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam)) return { date: dateParam };
+    return undefined;
+  }, [dateParam]);
   const [phase, setPhase] = useState<OcrPhase>("idle");
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
   const [samplePreview, setSamplePreview] = useState(false);
@@ -437,8 +442,8 @@ export function OrderNew() {
     <div className="mx-auto max-w-4xl">
       <AdminPageHeader
         eyebrow="New order"
-        title="Capture an order while the chat is fresh."
-        subtitle="Type it in yourself, or drop in a WhatsApp screenshot and let Proof pre-fill the form. Nothing is saved until you confirm."
+        title="New order"
+        subtitle="Tap the bakes, add the customer, save. It takes about 15 seconds."
         actions={
           <Link
             href="/admin/orders"
@@ -450,93 +455,31 @@ export function OrderNew() {
         }
       />
 
-      {/* Entry mode selector */}
-      <div className="mt-6 grid gap-3 sm:grid-cols-2" role="tablist" aria-label="How do you want to add the order?">
-        <button
-          type="button"
-          role="tab"
-          aria-selected={entryMode === "manual"}
-          disabled={phase === "scanning"}
-          onClick={() => setEntryMode("manual")}
-          className={cn(
-            "flex items-start gap-3.5 rounded-[1.5rem] border p-4 text-left transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-60",
-            entryMode === "manual"
-              ? "border-espresso bg-paper shadow-card ring-1 ring-espresso"
-              : "border-line/80 bg-paper/60 hover:border-line-strong hover:bg-paper",
-          )}
-        >
-          <span
-            className={cn(
-              "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition",
-              entryMode === "manual" ? "bg-espresso text-gold" : "bg-cream text-muted",
-            )}
+      {/* Entry method */}
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
+        <p className="text-[13px] text-muted">
+          {entryMode === "manual" ? "Typing it in? Great — tap the bakes below." : "Drop a chat screenshot and let AI pre-fill the order."}
+        </p>
+        {entryMode === "manual" ? (
+          <button
+            type="button"
+            onClick={() => setEntryMode("ocr")}
+            className={buttonStyles({ variant: "secondary", size: "sm", className: "rounded-full" })}
           >
-            <Keyboard className="h-5 w-5" aria-hidden />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-2 font-display text-[1.2rem] font-semibold leading-tight text-ink">
-              Quick entry
-              <span className="rounded-full bg-sage-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-sage">
-                Fastest
-              </span>
-            </span>
-            <span className="mt-1 block text-xs leading-relaxed text-muted">
-              Type an order from a call or chat. Saves straight to your board.
-            </span>
-          </span>
-          <span
-            className={cn(
-              "mt-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition",
-              entryMode === "manual" ? "border-espresso bg-espresso text-paper" : "border-line-strong text-transparent",
-            )}
-            aria-hidden
+            <MessageCircle className="h-3.5 w-3.5 text-sage" aria-hidden />
+            Read from a screenshot
+          </button>
+        ) : (
+          <button
+            type="button"
+            onClick={openManual}
+            disabled={phase === "scanning"}
+            className={buttonStyles({ variant: "secondary", size: "sm", className: "rounded-full" })}
           >
-            <Check className="h-3 w-3" strokeWidth={3} />
-          </span>
-        </button>
-
-        <button
-          type="button"
-          role="tab"
-          aria-selected={entryMode === "ocr"}
-          disabled={phase === "scanning"}
-          onClick={() => setEntryMode("ocr")}
-          className={cn(
-            "flex items-start gap-3.5 rounded-[1.5rem] border p-4 text-left transition duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-60",
-            entryMode === "ocr"
-              ? "border-espresso bg-paper shadow-card ring-1 ring-espresso"
-              : "border-line/80 bg-paper/60 hover:border-line-strong hover:bg-paper",
-          )}
-        >
-          <span
-            className={cn(
-              "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl transition",
-              entryMode === "ocr" ? "bg-brand text-white" : "bg-cream text-muted",
-            )}
-          >
-            <MessageCircle className="h-5 w-5" aria-hidden />
-          </span>
-          <span className="min-w-0 flex-1">
-            <span className="flex flex-wrap items-center gap-2 font-display text-[1.2rem] font-semibold leading-tight text-ink">
-              WhatsApp screenshot
-              <span className="rounded-full bg-brand-soft px-2 py-0.5 text-[10px] font-bold uppercase tracking-[0.1em] text-brand-dark">
-                AI pre-fill
-              </span>
-            </span>
-            <span className="mt-1 block text-xs leading-relaxed text-muted">
-              Drop a chat screenshot. Proof fills the form for you to check &amp; confirm.
-            </span>
-          </span>
-          <span
-            className={cn(
-              "mt-1 inline-flex h-5 w-5 shrink-0 items-center justify-center rounded-full border-2 transition",
-              entryMode === "ocr" ? "border-espresso bg-espresso text-paper" : "border-line-strong text-transparent",
-            )}
-            aria-hidden
-          >
-            <Check className="h-3 w-3" strokeWidth={3} />
-          </span>
-        </button>
+            <Keyboard className="h-3.5 w-3.5" aria-hidden />
+            Type it manually instead
+          </button>
+        )}
       </div>
 
       {entryMode === "manual" ? (
@@ -545,9 +488,10 @@ export function OrderNew() {
             key="manual"
             source="manual"
             defaultStatus="approved"
-            onSaved={(order) => router.push(`/admin/orders/${order.id}`)}
-            onCancel={() => router.push("/admin/orders")}
-            cancelLabel="Back to orders"
+            initial={manualInitial}
+            onSaved={() => router.push("/admin")}
+            onCancel={() => router.push("/admin")}
+            cancelLabel="Back"
             saveLabel="Save order"
           />
         </div>

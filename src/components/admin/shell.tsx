@@ -54,7 +54,7 @@ function AdminSplash({ label = "Opening the studio…" }: { label?: string }) {
   return (
     <div className="flex min-h-dvh flex-col items-center justify-center bg-cream px-6 text-center">
       <BrandMark className="h-12 w-12 animate-pulse" />
-      <p className="mt-5 font-display text-2xl font-semibold text-ink">Proof</p>
+      <p className="mt-5 font-display text-2xl font-semibold text-ink">{BUSINESS.name}</p>
       <p className="mt-2 flex items-center gap-2 text-sm text-muted">
         <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden />
         {label}
@@ -204,10 +204,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <div className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-brand/20 blur-3xl" aria-hidden />
         <div className="relative flex items-center justify-between px-1">
           <Link href="/admin" className="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50">
-            <ProofLockup tone="paper" markClassName="h-9 w-9" wordClassName="text-[1.6rem]" />
+            <ProofLockup tone="paper" markClassName="h-9 w-9" wordClassName="whitespace-nowrap text-[1.18rem]" />
           </Link>
-          <span className="rounded-full bg-white/[0.07] px-2.5 py-1 text-[9.5px] font-bold uppercase tracking-[0.14em] text-paper/55 ring-1 ring-white/10">
-            Owner studio
+          <span className="ml-auto shrink-0 rounded-full bg-white/[0.07] px-2 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-paper/55 ring-1 ring-white/10">
+            Studio
           </span>
         </div>
 
@@ -293,16 +293,16 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </button>
           </div>
           <p className="px-3 text-[10px] text-paper/25">
-            Protected by Supabase RLS
+            {BUSINESS.name} · Owner studio
           </p>
         </div>
       </aside>
 
       {/* Mobile top bar */}
       <header className="sticky top-0 z-40 flex h-[60px] items-center justify-between border-b border-line/70 bg-cream/90 px-4 backdrop-blur-xl lg:hidden">
-        <Link href="/admin" className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" aria-label="Owner studio home">
-          <ProofLockup markClassName="h-8 w-8" wordClassName="text-[1.4rem]" />
-        </Link>
+                  <Link href="/admin" className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" aria-label="Owner studio home">
+            <ProofLockup markClassName="h-8 w-8" wordClassName="text-[1.2rem]" />
+          </Link>
         <div className="flex items-center gap-1.5">
           <Link
             href="/"
