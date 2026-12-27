@@ -48,7 +48,7 @@ export function buildWhatsAppMessage(order: Order, kind: WhatsAppMessageKind) {
   const items = itemPhrase(order);
   const when = formatDeliveryLabel(order.delivery_datetime);
   const total = formatINR(order.total_price);
-  const signature = `— ${BUSINESS.ownerFirstName}, ${BUSINESS.name}`;
+  const signature = `— ${BUSINESS.name}`;
 
   switch (kind) {
     case "approved":

@@ -20,7 +20,7 @@ export default function OfflinePage() {
       <div className="relative w-full max-w-md rounded-[2.2rem] border border-line/80 bg-paper p-7 text-center shadow-lift sm:p-9">
         <div className="flex items-center justify-center gap-2.5">
           <BrandMark className="h-10 w-10" />
-          <span className="font-display text-[1.6rem] font-semibold leading-none tracking-[-0.035em] text-ink">Proof</span>
+          <span className="font-display text-[1.6rem] font-semibold leading-none tracking-[-0.035em] text-ink">{BUSINESS.name}</span>
         </div>
 
         <span className="mx-auto mt-7 inline-flex h-16 w-16 items-center justify-center rounded-[1.4rem] bg-brand-soft text-brand">

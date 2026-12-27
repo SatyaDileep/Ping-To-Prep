@@ -109,7 +109,7 @@ export function LoginView() {
 
         <div className="relative z-10 max-w-xl p-10 xl:p-14">
           <p className="animate-rise text-[11px] font-bold uppercase tracking-[0.22em] text-gold">
-            {BUSINESS.ownerName}&apos;s owner studio
+            {BUSINESS.ownerName}&apos;s home bakery
           </p>
           <h2 className="mt-4 animate-rise font-display text-[3.1rem] font-semibold leading-[0.98] tracking-[-0.03em] xl:text-[3.7rem]">
             Every order, from chat
@@ -142,7 +142,7 @@ export function LoginView() {
 
         <div className="relative z-10 flex items-center gap-3 p-10 text-xs text-paper/40 xl:p-14">
           <Lock className="h-4 w-4 text-sage" aria-hidden />
-          Owner studio for {BUSINESS.ownerName} · {BUSINESS.city}
+          {BUSINESS.name} · {BUSINESS.city}
         </div>
       </aside>
 
@@ -192,7 +192,7 @@ export function LoginView() {
                 <div className="mt-5 space-y-2.5">
                   {user.role === "admin" ? (
                     <Link href={next} className={buttonStyles({ size: "lg", className: "w-full rounded-2xl" })}>
-                      Open owner studio
+                      Open dashboard
                       <ArrowRight className="h-4 w-4" aria-hidden />
                     </Link>
                   ) : (
@@ -224,7 +224,7 @@ export function LoginView() {
                   Welcome back, {BUSINESS.ownerFirstName}.
                 </h1>
                 <p className="mt-3 text-[15px] leading-relaxed text-muted">
-                  Step into {BUSINESS.name}&apos;s studio to create orders and see what needs baking today.
+                  Sign in to create orders and see what needs baking today.
                 </p>
 
                 {errorMessage ? (
@@ -284,7 +284,7 @@ export function LoginView() {
                       ) : (
                         <ChefHat className="h-4 w-4 text-gold" aria-hidden />
                       )}
-                      {busy === "owner" ? "Opening the studio…" : "Open owner studio"}
+                      {busy === "owner" ? "Signing in…" : "Sign in"}
                     </span>
                     <ArrowRight className="h-4 w-4 text-gold" aria-hidden />
                   </button>
@@ -311,7 +311,7 @@ export function LoginView() {
                   >
                     <Avatar name={DEMO_USERS.customer.name} size="md" tone="berry" />
                     <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold leading-tight text-ink">Preview as a customer</span>
+                      <span className="block text-sm font-semibold leading-tight text-ink">Sign in as a customer</span>
                       <span className="mt-0.5 block text-xs text-muted">Browse the menu and send an order request</span>
                     </span>
                     <ArrowRight className="h-4 w-4 text-muted transition group-hover:translate-x-0.5 group-hover:text-brand" aria-hidden />

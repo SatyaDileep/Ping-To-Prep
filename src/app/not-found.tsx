@@ -13,7 +13,7 @@ export default function NotFound() {
       <div className="relative w-full max-w-lg rounded-[2.2rem] border border-line/80 bg-paper p-7 text-center shadow-lift sm:p-10">
         <div className="flex items-center justify-center gap-2.5">
           <BrandMark className="h-10 w-10" />
-          <span className="font-display text-[1.6rem] font-semibold leading-none tracking-[-0.035em] text-ink">Proof</span>
+          <span className="font-display text-[1.6rem] font-semibold leading-none tracking-[-0.035em] text-ink">{BUSINESS.name}</span>
         </div>
 
         <p className="mt-8 font-display text-[5rem] font-semibold leading-none tracking-[-0.05em] text-brand/25" aria-hidden>
@@ -24,8 +24,7 @@ export default function NotFound() {
           This page isn&apos;t on the menu.
         </h1>
         <p className="mx-auto mt-3 max-w-sm text-sm leading-relaxed text-muted">
-          The link may be old, or the page may have moved. Everything you need — today&apos;s bakes, your orders and the
-          owner studio — is a tap away.
+          The link may be old, or the page may have moved. Today&apos;s bakes and your orders are a tap away.
         </p>
 
         <div className="mt-7 flex flex-col gap-2.5 sm:flex-row sm:justify-center">

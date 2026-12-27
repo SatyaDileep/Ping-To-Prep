@@ -38,5 +38,5 @@ export const DEMO_USERS = {
 } as const;
 
 export const DEMO_ROLE_KEY = "proof:demo-role";
-export const DEMO_DATA_KEY = "proof:demo-data:v2";
+export const DEMO_DATA_KEY = "proof:demo-data:v3";
 export const CART_KEY = "proof:cart:v1";

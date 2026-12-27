@@ -4,8 +4,8 @@ import { BUSINESS } from "@/lib/config";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: `${BUSINESS.name} — Orders & Costs by Proof`,
-    short_name: "Proof",
+    name: BUSINESS.name,
+    short_name: BUSINESS.name,
     description:
       "Order fresh bakes from a home bakery, or run the whole shop — orders, menu, stock and margins — from your phone.",
     start_url: "/",
@@ -54,7 +54,7 @@ export default function manifest(): MetadataRoute.Manifest {
       {
         name: "New order",
         short_name: "Add order",
-        description: "Owner studio — add a quick order",
+        description: "Add a quick order",
         url: "/admin/orders/new",
         icons: [{ src: "/icons/icon-192.png", sizes: "192x192", type: "image/png" }],
       },

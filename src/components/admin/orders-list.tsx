@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
@@ -11,43 +10,42 @@ import {
   ChefHat,
   ChevronRight,
   ClipboardList,
-  Clock,
-  MessageCircle,
   Plus,
   Quote,
   Search,
   Send,
-  Sparkles,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminPageHeader } from "@/components/admin/shell";
 import { WhatsAppButton, WhatsAppIcon } from "@/components/admin/whatsapp-button";
 import { Avatar, Button, EmptyState, StatusPill, buttonStyles } from "@/components/ui";
-import { cn, firstName, formatDeliveryLabel, formatINR, formatRelative, pluralize, shortOrderId } from "@/lib/format";
+import { cn, firstName, formatDeliveryLabel, formatINR, pluralize, shortOrderId } from "@/lib/format";
 import { DELIVERY_PRIORITY_META, deliveryPriority } from "@/lib/admin-format";
-import { SOURCE_META } from "@/lib/status";
 import { useStore } from "@/lib/store";
 import type { Order, OrderStatus } from "@/lib/types";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
-type TabId = "all" | "pending" | "upcoming" | "dispatched" | "completed" | "closed";
+type TabId = "open" | "pending" | "completed" | "closed" | "all";
 
 const TABS: Array<{ id: TabId; label: string; match: (order: Order) => boolean }> = [
-  { id: "all", label: "All", match: () => true },
-  { id: "pending", label: "Pending", match: (order) => order.status === "pending" },
   {
-    id: "upcoming",
-    label: "Upcoming",
-    match: (order) => order.status === "approved" || order.status === "in_progress",
+    id: "open",
+    label: "Open",
+    match: (order) =>
+      order.status === "pending" ||
+      order.status === "approved" ||
+      order.status === "in_progress" ||
+      order.status === "dispatched",
   },
-  { id: "dispatched", label: "Dispatched", match: (order) => order.status === "dispatched" },
+  { id: "pending", label: "Pending", match: (order) => order.status === "pending" },
   { id: "completed", label: "Completed", match: (order) => order.status === "completed" },
   {
     id: "closed",
     label: "Closed",
     match: (order) => order.status === "rejected" || order.status === "cancelled",
   },
+  { id: "all", label: "All", match: () => true },
 ];
 
 const PRIORITY: Record<OrderStatus, number> = {
@@ -74,44 +72,22 @@ function sortOrders(orders: Order[]) {
   });
 }
 
-function SourceChip({ order }: { order: Order }) {
-  const meta = SOURCE_META[order.order_source];
-  return (
-    <span className="inline-flex items-center gap-1.5 rounded-full bg-cream px-2.5 py-1 text-[11px] font-semibold text-muted">
-      {order.order_source === "whatsapp_ocr" ? (
-        <MessageCircle className="h-3 w-3 text-sage" aria-hidden />
-      ) : order.order_source === "web_request" ? (
-        <Sparkles className="h-3 w-3 text-brand" aria-hidden />
-      ) : (
-        <Clock className="h-3 w-3 text-amber" aria-hidden />
-      )}
-      {meta.shortLabel}
-    </span>
-  );
-}
-
 export function OrdersList() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { orders, menu, updateOrder } = useStore();
+  const { orders, updateOrder } = useStore();
 
   const tabParam = searchParams.get("tab");
   const [tab, setTab] = useState<TabId>(() =>
-    TABS.some((entry) => entry.id === tabParam) ? (tabParam as TabId) : "all",
+    TABS.some((entry) => entry.id === tabParam) ? (tabParam as TabId) : "open",
   );
   const [query, setQuery] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
 
   useEffect(() => {
     const next = searchParams.get("tab");
-    setTab(TABS.some((entry) => entry.id === next) ? (next as TabId) : "all");
+    setTab(TABS.some((entry) => entry.id === next) ? (next as TabId) : "open");
   }, [searchParams]);
-
-  const imageByMenuId = useMemo(() => {
-    const map = new Map<string, string | null>();
-    menu.forEach((item) => map.set(item.id, item.image_url));
-    return map;
-  }, [menu]);
 
   const sorted = useMemo(() => sortOrders(orders), [orders]);
   const counts = useMemo(() => {
@@ -148,7 +124,7 @@ export function OrdersList() {
 
   function changeTab(next: TabId) {
     setTab(next);
-    const url = next === "all" ? "/admin/orders" : `/admin/orders?tab=${next}`;
+    const url = next === "open" ? "/admin/orders" : `/admin/orders?tab=${next}`;
     router.replace(url, { scroll: false });
   }
 
@@ -196,7 +172,7 @@ export function OrdersList() {
       <AdminPageHeader
         eyebrow="Order board"
         title="All orders"
-        subtitle="Pick up the next step for each order: approve, bake, dispatch, done."
+        subtitle="One list for every order. Move each order to its next step."
         actions={
           <Link href="/admin/orders/new" className={buttonStyles({ size: "md", className: "rounded-full px-5" })}>
             <Plus className="h-4 w-4" aria-hidden />
@@ -269,30 +245,28 @@ export function OrdersList() {
           title={
             normalizedQuery
               ? `No orders match “${query.trim()}”`
-              : tab === "pending"
-                ? "Inbox zero on requests."
-                : tab === "upcoming"
-                  ? "Nothing on the baking queue yet."
-                  : tab === "dispatched"
-                    ? "Nothing out for delivery right now."
-                    : tab === "completed"
-                      ? "No completed orders yet."
-                      : tab === "closed"
-                        ? "No cancelled or rejected orders."
-                        : "No orders yet."
+              : tab === "open"
+                ? "No open orders right now."
+                : tab === "pending"
+                  ? "No pending requests."
+                  : tab === "completed"
+                    ? "No completed orders yet."
+                    : tab === "closed"
+                      ? "No closed orders."
+                      : "No orders yet."
           }
           description={
             normalizedQuery
               ? tab === "all"
                 ? "Try a shorter search, or check the spelling."
                 : `Nothing in “${activeTab.label}” matches that. Search all orders instead?`
-              : tab === "pending"
-                ? "New website requests and pending entries land here the moment they're created."
-                : tab === "upcoming"
-                  ? "Approve a pending request, or add a phone or WhatsApp order to start the queue."
+              : tab === "open"
+                ? "New orders show here until they are completed or closed."
+                : tab === "pending"
+                  ? "New website requests and pending entries land here."
                   : tab === "closed"
-                    ? "Cancelled and rejected orders settle here so your active board stays clean."
-                    : "Add a quick order or import a WhatsApp screenshot to get started."
+                    ? "Cancelled and rejected orders stay here."
+                    : "Add a quick order to get started."
           }
           action={
             normalizedQuery && tab !== "all" ? (
@@ -308,7 +282,7 @@ export function OrdersList() {
                 Search all orders
                 <ArrowRight className="h-4 w-4" aria-hidden />
               </Button>
-            ) : tab === "upcoming" || tab === "pending" || tab === "completed" ? (
+            ) : tab === "open" || tab === "pending" || tab === "completed" ? (
               <Link href="/admin/orders/new" className={buttonStyles({ size: "md", className: "rounded-full px-5" })}>
                 <Plus className="h-4 w-4" aria-hidden />
                 Add an order
@@ -326,167 +300,132 @@ export function OrdersList() {
             return (
               <article
                 key={order.id}
-                className="animate-rise overflow-hidden rounded-[1.6rem] border border-line/80 bg-paper shadow-card transition duration-200 hover:shadow-lift"
+                className="animate-rise overflow-hidden rounded-[1.5rem] border border-line/80 bg-paper shadow-card transition duration-200 hover:shadow-lift"
               >
-                <div className="flex flex-col gap-4 p-4 sm:p-5 xl:flex-row xl:items-stretch">
-                  {/* Main */}
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <StatusPill status={order.status} />
-                      {isActive && (priority === "today" || priority === "tomorrow" || priority === "overdue") ? (
-                        <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold", priorityMeta.className)}>
-                          <span className={cn("h-1.5 w-1.5 rounded-full", priorityMeta.dotClassName)} aria-hidden />
-                          {priorityMeta.label}
-                        </span>
-                      ) : null}
-                      <SourceChip order={order} />
-                      <span className="rounded-full bg-cream px-2.5 py-1 text-[11px] font-semibold tabular-nums text-faint">
-                        #{shortOrderId(order.id)}
+                <div className="p-4 sm:p-5">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <StatusPill status={order.status} />
+                    {isActive && (priority === "today" || priority === "tomorrow" || priority === "overdue") ? (
+                      <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold", priorityMeta.className)}>
+                        <span className={cn("h-1.5 w-1.5 rounded-full", priorityMeta.dotClassName)} aria-hidden />
+                        {priorityMeta.label}
                       </span>
-                      <span className="ml-auto hidden text-[11px] text-faint sm:inline">
-                        {formatRelative(order.created_at)}
-                      </span>
-                    </div>
-
-                    <div className="mt-3.5 flex items-start gap-3">
-                      <Avatar name={order.customer_name} size="md" tone={order.status === "pending" ? "warm" : "sage"} />
-                      <div className="min-w-0 flex-1">
-                        <Link
-                          href={`/admin/orders/${order.id}`}
-                          className="font-display text-[1.25rem] font-semibold leading-tight text-ink transition hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-                        >
-                          {order.customer_name}
-                        </Link>
-                        <p className="mt-0.5 text-xs text-muted">
-                          {order.customer_phone || "No phone saved"}
-                          {order.order_source === "web_request" ? " · requested on the website" : ""}
-                        </p>
-                      </div>
-                    </div>
-
-                    <ul className="mt-4 space-y-2">
-                      {order.items_json.map((item, index) => {
-                        const image = item.menu_item_id ? imageByMenuId.get(item.menu_item_id) : null;
-                        return (
-                          <li key={`${item.name}-${index}`} className="flex items-center gap-3">
-                            <div className="relative h-9 w-9 shrink-0 overflow-hidden rounded-xl bg-cream-deep">
-                              {image ? (
-                                <Image src={image} alt="" fill sizes="36px" className="object-cover" />
-                              ) : (
-                                <span className="flex h-full w-full items-center justify-center font-display text-sm text-brand/50">
-                                  {item.name.charAt(0)}
-                                </span>
-                              )}
-                            </div>
-                            <p className="min-w-0 flex-1 truncate text-[13px] text-ink">
-                              <span className="font-semibold">{item.name}</span>
-                              <span className="text-muted"> · {item.variant_label} × {item.quantity}</span>
-                            </p>
-                            <span className="shrink-0 text-[13px] font-medium tabular-nums text-muted">
-                              {formatINR(item.unit_price * item.quantity)}
-                            </span>
-                          </li>
-                        );
-                      })}
-                    </ul>
-
-                    <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-cream px-2.5 py-1.5 text-xs font-semibold text-ink">
-                        <CalendarDays className="h-3.5 w-3.5 text-brand" aria-hidden />
-                        {formatDeliveryLabel(order.delivery_datetime)}
-                      </span>
-                      {order.notes ? (
-                        <span className="inline-flex min-w-0 flex-1 items-start gap-1.5 text-xs leading-relaxed text-muted">
-                          <Quote className="mt-0.5 h-3 w-3 shrink-0 text-brand/60" aria-hidden />
-                          <span className="line-clamp-2">{order.notes}</span>
-                        </span>
-                      ) : null}
-                    </div>
+                    ) : null}
                   </div>
 
-                  {/* Side: money & actions */}
-                  <div className="flex shrink-0 flex-col gap-3 border-t border-line/70 pt-4 xl:w-[220px] xl:border-l xl:border-t-0 xl:pl-5 xl:pt-0">
-                    <div className="xl:text-right">
-                      <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-faint">Order total</p>
-                      <p className="mt-1 font-display text-[1.6rem] font-semibold leading-none tabular-nums text-ink xl:mt-1.5">
-                        {formatINR(order.total_price)}
-                      </p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2 xl:mt-auto xl:flex-col xl:items-stretch">
-                      {order.status === "pending" ? (
-                        <Button
-                          size="md"
-                          className="flex-1 rounded-2xl xl:flex-none"
-                          loading={busy}
-                          onClick={() => void changeStatus(order, "approved", true)}
-                        >
-                          {!busy ? <Check className="h-4 w-4" aria-hidden /> : null}
-                          {busy ? "Approving…" : "Approve order"}
-                        </Button>
-                      ) : null}
-
-                      {order.status === "approved" ? (
-                        <>
-                          <Button
-                            size="md"
-                            className="flex-1 rounded-2xl xl:flex-none"
-                            loading={busy}
-                            onClick={() => void changeStatus(order, "in_progress", true)}
-                          >
-                            {!busy ? <ChefHat className="h-4 w-4" aria-hidden /> : null}
-                            {busy ? "Updating…" : "Start baking"}
-                          </Button>
-                          <WhatsAppButton order={order} kind="approved" label="Notify" size="md" variant="secondary" className="flex-1 rounded-2xl xl:flex-none" />
-                        </>
-                      ) : null}
-
-                      {order.status === "in_progress" ? (
-                        <>
-                          <Button
-                            size="md"
-                            className="flex-1 rounded-2xl xl:flex-none"
-                            loading={busy}
-                            onClick={() => void changeStatus(order, "dispatched", true)}
-                          >
-                            {!busy ? <Send className="h-4 w-4" aria-hidden /> : null}
-                            {busy ? "Updating…" : "Mark dispatched"}
-                          </Button>
-                          <WhatsAppButton order={order} kind="in_progress" label="Notify" size="md" variant="secondary" className="flex-1 rounded-2xl xl:flex-none" />
-                        </>
-                      ) : null}
-
-                      {order.status === "dispatched" ? (
-                        <>
-                          <Button
-                            size="md"
-                            className="flex-1 rounded-2xl xl:flex-none"
-                            loading={busy}
-                            onClick={() => void changeStatus(order, "completed", true)}
-                          >
-                            {!busy ? <Check className="h-4 w-4" aria-hidden /> : null}
-                            {busy ? "Updating…" : "Mark completed"}
-                          </Button>
-                          <WhatsAppButton order={order} kind="dispatched" label="Notify" size="md" variant="secondary" className="flex-1 rounded-2xl xl:flex-none" />
-                        </>
-                      ) : null}
-
-                      {order.status === "completed" ? (
-                        <WhatsAppButton order={order} kind="completed" label="Send thanks" size="md" variant="secondary" className="flex-1 rounded-2xl xl:flex-none" />
-                      ) : null}
-
+                  <div className="mt-3.5 flex items-start gap-3">
+                    <Avatar name={order.customer_name} size="md" tone={order.status === "pending" ? "warm" : "sage"} />
+                    <div className="min-w-0 flex-1">
                       <Link
                         href={`/admin/orders/${order.id}`}
-                        className={buttonStyles({
-                          variant: "ghost",
-                          size: "md",
-                          className: "flex-1 rounded-2xl text-muted xl:flex-none",
-                        })}
+                        className="font-display text-[1.25rem] font-semibold leading-tight text-ink transition hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                       >
-                        {order.status === "pending" ? "Review details" : "Open order"}
-                        <ChevronRight className="h-4 w-4" aria-hidden />
+                        {order.customer_name}
                       </Link>
+                      <p className="mt-0.5 text-xs text-muted">{order.customer_phone || "No phone saved"}</p>
                     </div>
+                    <p className="shrink-0 font-display text-[1.3rem] font-semibold leading-none tabular-nums text-ink">
+                      {formatINR(order.total_price)}
+                    </p>
+                  </div>
+
+                  <p className="mt-3 rounded-2xl bg-paper-warm px-3.5 py-2.5 text-[13px] leading-relaxed text-ink ring-1 ring-line/60">
+                    {order.items_json.map((item, index) => (
+                      <span key={`${item.name}-${index}`}>
+                        {index > 0 ? <span className="text-faint"> · </span> : null}
+                        <span className="font-semibold">{item.name}</span>
+                        <span className="text-muted"> · {item.variant_label} × {item.quantity}</span>
+                      </span>
+                    ))}
+                  </p>
+
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full bg-cream px-2.5 py-1.5 text-xs font-semibold text-ink">
+                      <CalendarDays className="h-3.5 w-3.5 text-brand" aria-hidden />
+                      {formatDeliveryLabel(order.delivery_datetime)}
+                    </span>
+                  </div>
+
+                  {order.notes ? (
+                    <p className="mt-3 flex items-start gap-2 rounded-2xl bg-amber-soft/45 px-3.5 py-2.5 text-[13px] leading-relaxed text-ink ring-1 ring-line/50">
+                      <Quote className="mt-1 h-3.5 w-3.5 shrink-0 text-brand/70" aria-hidden />
+                      <span>{order.notes}</span>
+                    </p>
+                  ) : null}
+
+                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line/70 pt-3.5">
+                    {order.status === "pending" ? (
+                      <Button
+                        size="md"
+                        className="flex-1 rounded-full sm:flex-none sm:px-5"
+                        loading={busy}
+                        onClick={() => void changeStatus(order, "approved", true)}
+                      >
+                        {!busy ? <Check className="h-4 w-4" aria-hidden /> : null}
+                        {busy ? "Approving…" : "Approve"}
+                      </Button>
+                    ) : null}
+
+                    {order.status === "approved" ? (
+                      <>
+                        <Button
+                          size="md"
+                          className="flex-1 rounded-full sm:flex-none sm:px-5"
+                          loading={busy}
+                          onClick={() => void changeStatus(order, "in_progress", true)}
+                        >
+                          {!busy ? <ChefHat className="h-4 w-4" aria-hidden /> : null}
+                          {busy ? "Updating…" : "Start baking"}
+                        </Button>
+                        <WhatsAppButton order={order} kind="approved" label="Notify" size="md" variant="secondary" className="flex-1 rounded-full sm:flex-none" />
+                      </>
+                    ) : null}
+
+                    {order.status === "in_progress" ? (
+                      <>
+                        <Button
+                          size="md"
+                          className="flex-1 rounded-full sm:flex-none sm:px-5"
+                          loading={busy}
+                          onClick={() => void changeStatus(order, "dispatched", true)}
+                        >
+                          {!busy ? <Send className="h-4 w-4" aria-hidden /> : null}
+                          {busy ? "Updating…" : "Mark dispatched"}
+                        </Button>
+                        <WhatsAppButton order={order} kind="in_progress" label="Notify" size="md" variant="secondary" className="flex-1 rounded-full sm:flex-none" />
+                      </>
+                    ) : null}
+
+                    {order.status === "dispatched" ? (
+                      <>
+                        <Button
+                          size="md"
+                          className="flex-1 rounded-full sm:flex-none sm:px-5"
+                          loading={busy}
+                          onClick={() => void changeStatus(order, "completed", true)}
+                        >
+                          {!busy ? <Check className="h-4 w-4" aria-hidden /> : null}
+                          {busy ? "Updating…" : "Mark completed"}
+                        </Button>
+                        <WhatsAppButton order={order} kind="dispatched" label="Notify" size="md" variant="secondary" className="flex-1 rounded-full sm:flex-none" />
+                      </>
+                    ) : null}
+
+                    {order.status === "completed" ? (
+                      <WhatsAppButton order={order} kind="completed" label="Send thanks" size="md" variant="secondary" className="rounded-full" />
+                    ) : null}
+
+                    <Link
+                      href={`/admin/orders/${order.id}`}
+                      className={buttonStyles({
+                        variant: "ghost",
+                        size: "md",
+                        className: "ml-auto rounded-full text-muted",
+                      })}
+                    >
+                      Open order
+                      <ChevronRight className="h-4 w-4" aria-hidden />
+                    </Link>
                   </div>
                 </div>
               </article>
@@ -500,7 +439,7 @@ export function OrdersList() {
           <WhatsAppIcon className="h-3.5 w-3.5 text-sage" />
           Showing {pluralize(visible.length, "order")}
           {activeTab.id !== "all" ? ` in ${activeTab.label}` : ""}
-          {normalizedQuery ? " matching your search" : ""} · newest updates first
+          {normalizedQuery ? " matching your search" : ""}
         </p>
       ) : null}
     </>

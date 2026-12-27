@@ -222,7 +222,7 @@ function ScanningPanel({
           Reading your screenshot…
         </h2>
         <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
-          Proof is pulling out the customer, bakes, date and agreed total. You&apos;ll get an editable form — never an
+We are pulling out the customer, bakes, date and agreed total. You&apos;ll get an editable form — never an
           auto-saved order.
         </p>
         <ul className="mt-6 space-y-2.5" aria-live="polite">
@@ -544,7 +544,7 @@ export function OrderNew() {
                   {dragActive ? "Drop it right here." : "Drop a WhatsApp screenshot."}
                 </h2>
                 <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
-                  Proof reads the chat and pre-fills an editable order — customer, bakes, date and agreed total.
+                  We read the chat and pre-fill an editable order — customer, bakes, date and agreed total.
                 </p>
 
                 <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
@@ -575,7 +575,7 @@ export function OrderNew() {
                     "Include the chat header so the customer's name comes through.",
                     "Capture the messages where the items, date and price are agreed.",
                     "Crop out unrelated chats and status bars for a faster read.",
-                    "One order per screenshot — Proof handles up to 10 items.",
+                    "One order per screenshot — up to 10 items.",
                   ].map((tip) => (
                     <li key={tip} className="flex items-start gap-2.5 text-[13px] leading-relaxed text-muted">
                       <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-sage-soft text-sage">

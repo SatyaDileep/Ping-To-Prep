@@ -8,7 +8,6 @@ import {
   CheckCircle2,
   ClipboardList,
   Copy,
-  PackageOpen,
   Plus,
   Search,
   ShoppingBasket,
@@ -17,7 +16,7 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { AdminMetric, AdminPageHeader, SectionHeading } from "@/components/admin/shell";
+import { AdminPageHeader, SectionHeading } from "@/components/admin/shell";
 import {
   Button,
   ConfirmDialog,
@@ -29,7 +28,7 @@ import {
   buttonStyles,
 } from "@/components/ui";
 import { BUSINESS } from "@/lib/config";
-import { cn, formatINR, formatRelative, pluralize } from "@/lib/format";
+import { cn, formatINR, pluralize } from "@/lib/format";
 import { INGREDIENT_STATUS_META } from "@/lib/status";
 import { useStore } from "@/lib/store";
 import type { Ingredient, IngredientInput, IngredientStatus } from "@/lib/types";
@@ -158,8 +157,8 @@ function IngredientSheet({
         if (!saving) onClose();
       }}
       eyebrow={ingredient ? "Edit ingredient" : "New ingredient"}
-      title={ingredient ? ingredient.name : "Add to your pantry list"}
-      description="A simple count you can trust at a glance — update it as you shop or bake."
+      title={ingredient ? ingredient.name : "Add an ingredient"}
+      description="Update it as you shop or bake."
       size="md"
       footer={
         <div className="flex gap-3">
@@ -190,7 +189,7 @@ function IngredientSheet({
         </Field>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Quantity on hand" htmlFor="ing-quantity" error={errors.quantity} hint="Any format works: 500 g, 2 packs, 6 pcs.">
+          <Field label="Quantity on hand" htmlFor="ing-quantity" error={errors.quantity} hint="e.g. 500 g, 2 packs, 6 pcs">
             <Input
               id="ing-quantity"
               value={quantityText}
@@ -203,7 +202,7 @@ function IngredientSheet({
               invalid={Boolean(errors.quantity)}
             />
           </Field>
-          <Field label="Last price paid (₹)" htmlFor="ing-cost" error={errors.cost} hint="Used to estimate your restock budget.">
+          <Field label="Last price paid (₹)" htmlFor="ing-cost" error={errors.cost} hint="Used for the restock budget.">
             <Input
               id="ing-cost"
               type="number"
@@ -233,10 +232,10 @@ function IngredientSheet({
             />
             <p className="mt-2 text-xs leading-relaxed text-muted">
               {status === "in_stock"
-                ? "Plenty on hand — it stays off your shopping list."
+                ? "Stays off your shopping list."
                 : status === "low"
-                  ? "Running low — it appears under “Running low” in your shopping list."
-                  : "Out of stock — it appears at the top of your shopping list."}
+                  ? "Shows on your shopping list as low."
+                  : "Shows at the top of your shopping list."}
             </p>
           </div>
         </Field>
@@ -383,22 +382,11 @@ export function InventoryManager() {
           <div className="min-w-0 flex-1">
             <p className="truncate font-display text-[1.12rem] font-semibold leading-tight text-ink">{item.name}</p>
             <p className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-muted">
-              <span className={cn("font-semibold", item.status === "out" ? "text-[#a33a2c]" : item.status === "low" ? "text-[#9a6415]" : "text-sage")}>
-                {meta.label}
-              </span>
-              {item.quantity_text ? (
-                <>
-                  <span className="text-faint" aria-hidden>·</span>
-                  <span className="font-medium text-ink">{item.quantity_text}</span>
-                </>
+              {item.quantity_text ? <span className="font-medium text-ink">{item.quantity_text}</span> : null}
+              {item.quantity_text && item.last_cost > 0 ? (
+                <span className="text-faint" aria-hidden>·</span>
               ) : null}
-              {item.last_cost > 0 ? (
-                <>
-                  <span className="text-faint" aria-hidden>·</span>
-                  <span>Last paid {formatINR(item.last_cost)}</span>
-                </>
-              ) : null}
-              <span className="hidden text-faint lg:inline">· updated {formatRelative(item.updated_at)}</span>
+              {item.last_cost > 0 ? <span>Last paid {formatINR(item.last_cost)}</span> : null}
             </p>
           </div>
         </div>
@@ -440,9 +428,9 @@ export function InventoryManager() {
   return (
     <>
       <AdminPageHeader
-        eyebrow="Kitchen stock"
-        title="Know what's in the pantry before you promise a cake."
-        subtitle="A lightweight stock count made for a home kitchen. Mark things low or out as you bake, then send yourself a tidy shopping list on WhatsApp."
+        eyebrow="Stock"
+        title="Stock"
+        subtitle="What's in your kitchen. Mark items low or out, then share a shopping list."
         actions={
           <Button
             size="md"
@@ -455,17 +443,25 @@ export function InventoryManager() {
         }
       />
 
-      <div className="mt-6 grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <AdminMetric label="In stock" value={String(inStockItems.length)} hint="Ready for the next bake" tone="sage" icon={CheckCircle2} />
-        <AdminMetric label="Running low" value={String(lowItems.length)} hint="Add to the next shop" tone={lowItems.length > 0 ? "paper" : "paper"} icon={Boxes} />
-        <AdminMetric label="Out of stock" value={String(outItems.length)} hint={outItems.length > 0 ? "Blocks some bakes — restock first" : "Nothing is completely out"} tone={outItems.length > 0 ? "brand" : "paper"} icon={PackageOpen} />
-        <AdminMetric
-          label="Est. restock budget"
-          value={formatINR(restockBudget)}
-          hint="Sum of last prices paid for low & out items"
-          tone="dark"
-          icon={ShoppingBasket}
-        />
+      <div className="mt-5 flex flex-wrap items-center gap-2 text-xs font-semibold">
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-soft px-3 py-1.5 text-sage">
+          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
+          {inStockItems.length} in stock
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-soft px-3 py-1.5 text-amber">
+          <Boxes className="h-3.5 w-3.5" aria-hidden />
+          {lowItems.length} low
+        </span>
+        <span className={cn(
+          "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5",
+          outItems.length > 0 ? "bg-brand-soft text-brand-dark" : "bg-cream text-muted",
+        )}>
+          <ShoppingBasket className="h-3.5 w-3.5" aria-hidden />
+          {outItems.length} out
+        </span>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-espresso px-3 py-1.5 text-gold">
+          Restock budget {formatINR(restockBudget)}
+        </span>
       </div>
 
       {/* Tabs + search */}
@@ -542,7 +538,7 @@ export function InventoryManager() {
               icon={Boxes}
               className="mt-6"
               title="Your pantry list is empty."
-              description="Add the ingredients you bake with most — chocolate, flour, butter, cream — and mark them low or out as you go."
+              description="Add what you bake with most and mark it low or out as you go."
               action={
                 <Button size="md" className="rounded-full px-5" onClick={() => setEditing({ ingredient: null, key: Date.now() })}>
                   <Plus className="h-4 w-4" aria-hidden />
@@ -567,7 +563,7 @@ export function InventoryManager() {
             <section className="mt-5 overflow-hidden rounded-[1.6rem] border border-line/80 bg-paper shadow-card">
               <div className="hidden items-center justify-between border-b border-line/70 bg-paper-warm/70 px-5 py-2.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-faint md:flex">
                 <span>Ingredient</span>
-                <span className="pr-[92px]">Tap a status to update · edit or delete</span>
+                <span className="pr-[92px]">Status</span>
               </div>
               <ul className="divide-y divide-line/70">
                 {visibleAll.map((item) => (
@@ -578,7 +574,7 @@ export function InventoryManager() {
           )}
           {visibleAll.length > 0 ? (
             <p className="mt-4 text-center text-xs text-faint">
-              {pluralize(ingredients.length, "ingredient")} tracked · statuses save instantly
+              {pluralize(ingredients.length, "ingredient")} tracked
               {normalizedQuery ? ` · showing ${visibleAll.length}` : ""}
             </p>
           ) : null}
@@ -620,10 +616,9 @@ export function InventoryManager() {
                       {pluralize(neededCount, "thing")} to pick up.
                     </h2>
                     <p className="mt-2 max-w-lg text-[13px] leading-relaxed text-paper/60">
-                      {outItems.length > 0 ? `${pluralize(outItems.length, "item")} out of stock` : "Nothing fully out of stock"}
-                      {lowItems.length > 0 ? ` · ${pluralize(lowItems.length, "item")} running low` : ""}. Estimated restock
-                      budget <span className="font-semibold text-paper/90">{formatINR(restockBudget)}</span> based on the last
-                      prices you paid.
+                      {outItems.length > 0 ? `${pluralize(outItems.length, "item")} out` : "Nothing out"}
+                      {lowItems.length > 0 ? ` · ${pluralize(lowItems.length, "item")} low` : ""} · Restock budget{" "}
+                      <span className="font-semibold text-paper/90">{formatINR(restockBudget)}</span>
                     </p>
                   </div>
                   <div className="flex shrink-0 flex-col gap-2.5 sm:flex-row lg:flex-col xl:flex-row">
@@ -667,7 +662,7 @@ export function InventoryManager() {
                       <SectionHeading
                         title="Out of stock"
                         count={normalizedQuery ? visibleShopping.filter((item) => item.status === "out").length : outItems.length}
-                        subtitle="Pick these up first — some bakes may be waiting on them."
+                        subtitle="Pick these up first."
                       />
                       <div className="overflow-hidden rounded-[1.6rem] border border-line/80 bg-paper shadow-card">
                         <ul className="divide-y divide-line/70">
@@ -686,7 +681,7 @@ export function InventoryManager() {
                       <SectionHeading
                         title="Running low"
                         count={normalizedQuery ? visibleShopping.filter((item) => item.status === "low").length : lowItems.length}
-                        subtitle="Top these up on your next shop so you're never caught short."
+                        subtitle="Top these up on your next shop."
                       />
                       <div className="overflow-hidden rounded-[1.6rem] border border-line/80 bg-paper shadow-card">
                         <ul className="divide-y divide-line/70">
@@ -702,7 +697,7 @@ export function InventoryManager() {
 
                   <p className="flex items-center justify-center gap-1.5 text-center text-xs text-faint">
                     <ClipboardList className="h-3.5 w-3.5" aria-hidden />
-                    Tap <span className="font-semibold text-sage">In stock</span> once you&apos;ve bought something — it leaves this list right away.
+                    Tap <span className="font-semibold text-sage">In stock</span> after you buy an item. It leaves this list.
                   </p>
                 </div>
               )}

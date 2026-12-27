@@ -1,4 +1,4 @@
-import { EXPENSE_CATEGORY_META, ORDER_STATUS_META, SOURCE_META } from "./status";
+import { EXPENSE_CATEGORY_META, ORDER_STATUS_META } from "./status";
 import type { Expense, Order } from "./types";
 
 function csvCell(value: string | number | null | undefined) {
@@ -14,7 +14,6 @@ export function ordersToCsv(orders: Order[]) {
     "Delivery",
     "Customer",
     "Phone",
-    "Source",
     "Status",
     "Items",
     "Total price",
@@ -35,7 +34,6 @@ export function ordersToCsv(orders: Order[]) {
       order.delivery_datetime,
       order.customer_name,
       order.customer_phone,
-      SOURCE_META[order.order_source].label,
       ORDER_STATUS_META[order.status].label,
       items,
       order.total_price,

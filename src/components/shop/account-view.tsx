@@ -8,7 +8,6 @@ import {
   ChefHat,
   ClipboardList,
   LogOut,
-  RotateCcw,
   ShieldCheck,
   Smartphone,
   Sparkles,
@@ -17,7 +16,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { PublicHeader, InstallAppButton } from "@/components/shop/chrome";
-import { Avatar, Button, ConfirmDialog, EmptyState, Skeleton, buttonStyles } from "@/components/ui";
+import { Avatar, Button, EmptyState, Skeleton, buttonStyles } from "@/components/ui";
 import { BUSINESS } from "@/lib/config";
 import { pluralize } from "@/lib/format";
 import { usePwa } from "@/lib/pwa";
@@ -25,11 +24,9 @@ import { useStore } from "@/lib/store";
 
 export function AccountView() {
   const router = useRouter();
-  const { mode, user, ready, authLoading, orders, signInDemo, signOut, resetDemo } = useStore();
+  const { user, ready, authLoading, orders, signOut } = useStore();
   const { isStandalone, canInstall } = usePwa();
   const [switching, setSwitching] = useState(false);
-  const [resetOpen, setResetOpen] = useState(false);
-  const [resetting, setResetting] = useState(false);
 
   async function handleSignOut() {
     setSwitching(true);
@@ -43,25 +40,6 @@ export function AccountView() {
     }
   }
 
-  function handleSwitch(role: "admin" | "customer") {
-    signInDemo(role);
-    toast.success(role === "admin" ? "You're now exploring as the owner." : "You're now exploring as a customer.");
-    router.push(role === "admin" ? "/admin" : "/orders");
-  }
-
-  async function handleReset() {
-    setResetting(true);
-    try {
-      await resetDemo();
-      toast.success("Sample data restored.");
-      setResetOpen(false);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Couldn't reset the data.");
-    } finally {
-      setResetting(false);
-    }
-  }
-
   return (
     <>
       <PublicHeader />
@@ -71,7 +49,7 @@ export function AccountView() {
           Your corner of the bakery.
         </h1>
         <p className="mt-3 max-w-lg text-sm leading-relaxed text-muted sm:text-[15px]">
-          Manage how you sign in, install Proof on your phone, and jump back into your orders.
+          Manage how you sign in, install the app on your phone, and see your orders.
         </p>
 
         {authLoading || !ready ? (
@@ -99,7 +77,7 @@ export function AccountView() {
                     <Smartphone className="h-5 w-5" aria-hidden />
                   </span>
                   <div>
-                    <h2 className="font-display text-xl font-semibold text-ink">Take Proof with you</h2>
+                    <h2 className="font-display text-xl font-semibold text-ink">Install the app</h2>
                     <p className="mt-1 text-sm leading-relaxed text-muted">
                       Install it on your home screen for a full-screen, app-like experience.
                     </p>
@@ -128,7 +106,7 @@ export function AccountView() {
                     <p className="mt-1 truncate text-sm text-muted">{user.email}</p>
                     <p className="mt-2 text-xs leading-relaxed text-muted">
                       {user.role === "admin"
-                        ? `${BUSINESS.name} · owner studio access`
+                        ? `${BUSINESS.name} · Owner access`
                         : `${pluralize(orders.length, "order")} in your history with ${BUSINESS.name}`}
                     </p>
                   </div>
@@ -137,7 +115,7 @@ export function AccountView() {
                   {user.role === "admin" ? (
                     <Link href="/admin" className={buttonStyles({ size: "md", className: "w-full rounded-2xl" })}>
                       <Store className="h-4 w-4" aria-hidden />
-                      Owner studio
+                      Dashboard
                     </Link>
                   ) : (
                     <Link href="/orders" className={buttonStyles({ size: "md", className: "w-full rounded-2xl" })}>
@@ -161,12 +139,12 @@ export function AccountView() {
                   </span>
                   <div>
                     <h2 className="font-display text-xl font-semibold leading-tight text-ink">
-                      {isStandalone ? "Proof is installed" : "Take Proof with you"}
+                      {isStandalone ? "App is installed" : "Install the app"}
                     </h2>
                     <p className="mt-1.5 text-[13px] leading-relaxed text-muted">
                       {isStandalone
                         ? "You're using the installed app — faster launches, full-screen browsing and an app icon on your home screen."
-                        : "Add Proof to your home screen for one-tap launches, full-screen browsing and a faster start on mobile data."}
+                        : `Add ${BUSINESS.name} to your home screen for one-tap launches, full-screen browsing and a faster start.`}
                     </p>
                   </div>
                 </div>
@@ -201,11 +179,11 @@ export function AccountView() {
                 </div>
                 <div className="mt-4 divide-y divide-line/70 overflow-hidden rounded-2xl bg-paper-warm/70 ring-1 ring-line/60">
                   <Link href="/" className="flex items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-ink transition hover:bg-paper">
-                    Browse the live menu
+                    Browse the menu
                     <ArrowRight className="h-4 w-4 text-faint" aria-hidden />
                   </Link>
                   <Link href="/orders" className="flex items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-ink transition hover:bg-paper">
-                    My orders & live status
+                    My orders
                     <ArrowRight className="h-4 w-4 text-faint" aria-hidden />
                   </Link>
                   {user.role === "admin" ? (
@@ -218,53 +196,10 @@ export function AccountView() {
               </section>
             </div>
 
-            {mode === "demo" ? (
-              <section className="rounded-[2rem] border border-dashed border-line-strong bg-paper-warm/70 p-5 sm:p-6">
-                <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                  <div>
-                    <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-faint">Preview controls</p>
-                    <h2 className="mt-1.5 font-display text-xl font-semibold text-ink">Try the other side of the counter.</h2>
-                    <p className="mt-1.5 max-w-lg text-[13px] leading-relaxed text-muted">
-                      Switch between the owner studio and the customer view instantly.
-                    </p>
-                  </div>
-                  <div className="flex flex-wrap gap-2.5">
-                    {user.role === "admin" ? (
-                      <Button variant="secondary" size="md" className="rounded-full" onClick={() => handleSwitch("customer")}>
-                        <User className="h-4 w-4" aria-hidden />
-                        Switch to customer
-                      </Button>
-                    ) : (
-                      <Button variant="dark" size="md" className="rounded-full" onClick={() => handleSwitch("admin")}>
-                        <ChefHat className="h-4 w-4 text-gold" aria-hidden />
-                        Switch to owner
-                      </Button>
-                    )}
-                    {user.role === "admin" ? (
-                      <Button variant="ghost" size="md" className="rounded-full" onClick={() => setResetOpen(true)}>
-                        <RotateCcw className="h-4 w-4" aria-hidden />
-                        Reset sample data
-                      </Button>
-                    ) : null}
-                  </div>
-                </div>
-              </section>
-            ) : null}
           </div>
         )}
       </main>
 
-      <ConfirmDialog
-        open={resetOpen}
-        onClose={() => setResetOpen(false)}
-        onConfirm={handleReset}
-        loading={resetting}
-        tone="primary"
-        title="Reset the sample data?"
-        description="Menu items, orders, stock and expenses will return to their original state. Your cart and sign-in choice stay as they are."
-        confirmLabel="Reset sample data"
-        cancelLabel="Keep my changes"
-      />
     </>
   );
 }

@@ -35,13 +35,13 @@ import type { MenuItem, MenuItemInput } from "@/lib/types";
 const CATEGORY_OPTIONS = ["Cakes", "Bakes", "Confections", "Breads", "Cookies", "Savoury"];
 
 const IMAGE_PRESETS: Array<{ src: string; label: string }> = [
-  { src: "/images/menu/chocolate-cake.jpg", label: "Chocolate cake" },
-  { src: "/images/menu/cheesecake.jpg", label: "Cheesecake" },
-  { src: "/images/menu/croissants.jpg", label: "Croissants" },
+  { src: "/images/menu/egg-blondie.png", label: "Egg blondie" },
+  { src: "/images/menu/eggless-blondie.png", label: "Eggless blondie" },
+  { src: "/images/menu/egg-cakey-brownie.png", label: "Cakey brownie" },
+  { src: "/images/menu/eggless-cakey-brownie.png", label: "Eggless cakey brownie" },
+  { src: "/images/menu/eggless-fudgy-brownie.png", label: "Eggless fudgy brownie" },
+  { src: "/images/menu/egg-fudgy-brownie.png", label: "Fudgy brownie" },
   { src: "/images/menu/brownies.jpg", label: "Brownies" },
-  { src: "/images/menu/cupcakes.jpg", label: "Cupcakes" },
-  { src: "/images/menu/macarons.jpg", label: "Macarons" },
-  { src: "/images/menu/chai-loaf.jpg", label: "Tea loaf" },
   { src: "/images/menu/hero-cake.jpg", label: "Celebration cake" },
 ];
 
@@ -109,7 +109,7 @@ function draftFromItem(item: MenuItem | null): MenuDraft {
   };
 }
 
-function VariantSummary({ item }: { item: MenuItem }) {
+function VariantSummary({ item, showProfit }: { item: MenuItem; showProfit: boolean }) {
   const variants =
     item.variants.length > 0
       ? item.variants
@@ -130,27 +130,31 @@ function VariantSummary({ item }: { item: MenuItem }) {
           <li key={variant.label} className="flex items-center gap-3 px-3.5 py-2.5 text-[12.5px]">
             <div className="min-w-0 flex-1">
               <p className="font-semibold leading-snug text-ink">{variant.label}</p>
-              <p className="mt-0.5 text-[11px] tabular-nums text-muted">
-                Cost {formatINR(cost)} ·{" "}
-                <span className={cn("font-semibold", variant.selling_price - cost >= 0 ? "text-sage" : "text-[#a33a2c]")}>
-                  est. profit {formatINR(variant.selling_price - cost)}
-                </span>
-              </p>
+              {showProfit ? (
+                <p className="mt-0.5 text-[11px] tabular-nums text-muted">
+                  Cost {formatINR(cost)} ·{" "}
+                  <span className={cn("font-semibold", variant.selling_price - cost >= 0 ? "text-sage" : "text-[#a33a2c]")}>
+                    est. profit {formatINR(variant.selling_price - cost)}
+                  </span>
+                </p>
+              ) : null}
             </div>
             <div className="flex shrink-0 items-center gap-2">
               <span className="font-semibold tabular-nums text-ink">{formatINR(variant.selling_price)}</span>
-              <span
-                className={cn(
-                  "rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums",
-                  margin >= 55
-                    ? "bg-sage-soft text-sage"
-                    : margin >= 35
-                      ? "bg-amber-soft text-amber"
-                      : "bg-[#fbe4e1] text-[#a33a2c]",
-                )}
-              >
-                {margin.toFixed(0)}%
-              </span>
+              {showProfit ? (
+                <span
+                  className={cn(
+                    "rounded-full px-2 py-0.5 text-[11px] font-bold tabular-nums",
+                    margin >= 55
+                      ? "bg-sage-soft text-sage"
+                      : margin >= 35
+                        ? "bg-amber-soft text-amber"
+                        : "bg-[#fbe4e1] text-[#a33a2c]",
+                  )}
+                >
+                  {margin.toFixed(0)}%
+                </span>
+              ) : null}
             </div>
           </li>
         );
@@ -161,12 +165,14 @@ function VariantSummary({ item }: { item: MenuItem }) {
 
 function MenuItemCard({
   item,
+  showProfit,
   onEdit,
   onArchive,
   onToggle,
   busy,
 }: {
   item: MenuItem;
+  showProfit: boolean;
   onEdit: (item: MenuItem) => void;
   onArchive: (item: MenuItem) => void;
   onToggle: (item: MenuItem, next: boolean) => void;
@@ -197,9 +203,6 @@ function MenuItemCard({
         />
         <div className="absolute inset-0 bg-gradient-to-t from-espresso/55 via-transparent to-transparent" aria-hidden />
         <div className="absolute left-3.5 top-3.5 flex flex-wrap items-center gap-1.5">
-          <span className="rounded-full bg-paper/95 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-ink shadow-sm backdrop-blur">
-            {item.category}
-          </span>
           {archived ? (
             <span className="rounded-full bg-espresso/85 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-paper">
               Archived
@@ -218,26 +221,26 @@ function MenuItemCard({
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
-            <h3 className="font-display text-[1.3rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
+            <h3 className="line-clamp-2 min-h-[3rem] font-display text-[1.3rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
               {item.name}
             </h3>
-            <p className="mt-1.5 line-clamp-2 text-[13px] leading-relaxed text-muted">{item.description}</p>
+            <p className="mt-1.5 line-clamp-2 min-h-[42px] text-[13px] leading-relaxed text-muted">{item.description}</p>
           </div>
         </div>
 
-        <VariantSummary item={item} />
+        <VariantSummary item={item} showProfit={showProfit} />
 
         <div className="mt-auto flex items-center justify-between gap-3 pt-4">
           {!archived ? (
-            <label className="flex items-center gap-2.5 text-[12.5px] font-semibold text-ink">
+            <label className="flex items-center gap-2 text-[12.5px] font-semibold text-ink">
               <Switch
                 checked={item.is_available}
                 onChange={(next) => onToggle(item, next)}
                 label={`${item.is_available ? "Mark" : "Bring back"} ${item.name} ${item.is_available ? "sold out" : "in stock"}`}
                 disabled={busy}
               />
-              <span className={cn(item.is_available ? "text-sage" : "text-muted")}>
-                {item.is_available ? "Available today" : "Hidden from ordering"}
+              <span className={cn("whitespace-nowrap", item.is_available ? "text-sage" : "text-muted")}>
+                {item.is_available ? "Available" : "Sold out"}
               </span>
             </label>
           ) : (
@@ -283,10 +286,12 @@ function MenuItemCard({
 
 function MenuItemSheet({
   item,
+  showProfit,
   onClose,
   onSaved,
 }: {
   item: MenuItem | null;
+  showProfit: boolean;
   onClose: () => void;
   onSaved: (name: string, isNew: boolean) => void;
 }) {
@@ -422,7 +427,7 @@ function MenuItemSheet({
       }}
       eyebrow={item ? "Edit menu item" : "New menu item"}
       title={item ? item.name : "Add a bake to your menu"}
-      description="Pricing and cost stay owner-only. Customers only ever see the name, description, photo and selling price."
+      description="Customers see the name, photo, description and price. Cost stays private."
       size="xl"
       footer={
         <div className="flex gap-3">
@@ -458,12 +463,14 @@ function MenuItemSheet({
                 : " · Set a price"}
             </p>
           </div>
-          <div className="hidden shrink-0 rounded-2xl bg-espresso px-3.5 py-2.5 text-right text-paper sm:block">
-            <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-paper/50">Avg margin</p>
-            <p className={cn("mt-1 font-display text-xl font-semibold leading-none", avgMargin >= 0 ? "text-gold" : "text-[#f3b8b0]")}>
-              {avgMargin.toFixed(0)}%
-            </p>
-          </div>
+          {showProfit ? (
+            <div className="hidden shrink-0 rounded-2xl bg-espresso px-3.5 py-2.5 text-right text-paper sm:block">
+              <p className="text-[9.5px] font-bold uppercase tracking-[0.14em] text-paper/50">Avg margin</p>
+              <p className={cn("mt-1 font-display text-xl font-semibold leading-none", avgMargin >= 0 ? "text-gold" : "text-[#f3b8b0]")}>
+                {avgMargin.toFixed(0)}%
+              </p>
+            </div>
+          ) : null}
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
@@ -608,16 +615,18 @@ function MenuItemSheet({
                       />
                     </Field>
                     <div className="flex items-center justify-between gap-2 sm:flex-col sm:items-end sm:pt-[26px]">
-                      <span
-                        className={cn(
-                          "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold tabular-nums",
-                          stats.margin >= 0 ? "bg-sage-soft text-sage" : "bg-[#fbe4e1] text-[#a33a2c]",
-                        )}
-                        title="Estimated profit margin at this selling price"
-                      >
-                        <Percent className="h-3 w-3" aria-hidden />
-                        {stats.margin.toFixed(0)}% margin
-                      </span>
+                      {showProfit ? (
+                        <span
+                          className={cn(
+                            "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold tabular-nums",
+                            stats.margin >= 0 ? "bg-sage-soft text-sage" : "bg-[#fbe4e1] text-[#a33a2c]",
+                          )}
+                          title="Estimated profit margin at this selling price"
+                        >
+                          <Percent className="h-3 w-3" aria-hidden />
+                          {stats.margin.toFixed(0)}% margin
+                        </span>
+                      ) : null}
                       <Button
                         variant="ghost"
                         size="iconSm"
@@ -631,7 +640,7 @@ function MenuItemSheet({
                       </Button>
                     </div>
                   </div>
-                  {stats.price > 0 ? (
+                  {showProfit && stats.price > 0 ? (
                     <p className="mt-2 text-[11px] text-faint">
                       Profit per unit{" "}
                       <span className={cn("font-semibold", stats.price - stats.cost >= 0 ? "text-sage" : "text-[#a33a2c]")}>
@@ -729,6 +738,7 @@ export function MenuManager() {
   const [archiveTarget, setArchiveTarget] = useState<MenuItem | null>(null);
   const [archiving, setArchiving] = useState(false);
   const [category, setCategory] = useState<string>("all");
+  const [showProfit, setShowProfit] = useState(false);
 
   const activeItems = useMemo(() => menu.filter((item) => !item.is_archived), [menu]);
   const archivedItems = useMemo(() => menu.filter((item) => item.is_archived), [menu]);
@@ -801,9 +811,9 @@ export function MenuManager() {
   return (
     <>
       <AdminPageHeader
-        eyebrow="Menu & pricing"
+          eyebrow="Menu"
         title="Menu & pricing"
-        subtitle="Set the price and estimated cost for each bake. Profit shows right here, so other screens stay calm."
+        subtitle="Set the price and cost for each bake."
         actions={
           <Button
             size="md"
@@ -830,10 +840,16 @@ export function MenuManager() {
         <span className="inline-flex items-center gap-1.5 rounded-full bg-cream px-3 py-1.5 text-muted">
           {pluralize(activeItems.length, "item")} on the menu{archivedItems.length > 0 ? ` · ${archivedItems.length} archived` : ""}
         </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-espresso px-3 py-1.5 text-gold">
-          <Percent className="h-3.5 w-3.5" aria-hidden />
-          Avg. margin {stats.avgMargin.toFixed(0)}%
-        </span>
+        {showProfit ? (
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-espresso px-3 py-1.5 text-gold">
+            <Percent className="h-3.5 w-3.5" aria-hidden />
+            Avg. margin {stats.avgMargin.toFixed(0)}%
+          </span>
+        ) : null}
+        <label className="ml-auto inline-flex cursor-pointer items-center gap-2 rounded-full border border-line bg-paper px-3 py-1.5 text-muted">
+          <Switch checked={showProfit} onChange={setShowProfit} label="Show estimated profit and cost" />
+          Show profit
+        </label>
       </div>
 
       {activeItems.length > 0 ? (
@@ -901,6 +917,7 @@ export function MenuManager() {
             <MenuItemCard
               key={item.id}
               item={item}
+              showProfit={showProfit}
               busy={busyId === item.id || archiving}
               onEdit={(entry) => setEditing({ item: entry, key: Date.now() })}
               onArchive={(entry) => setArchiveTarget(entry)}
@@ -961,6 +978,7 @@ export function MenuManager() {
         <MenuItemSheet
           key={editing.key}
           item={editing.item}
+          showProfit={showProfit}
           onClose={() => setEditing(null)}
           onSaved={(name, isNew) => {
             setEditing(null);

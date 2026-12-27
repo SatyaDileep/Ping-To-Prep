@@ -11,7 +11,6 @@ import {
   Check,
   Coins,
   FileDown,
-  Info,
   Link2,
   Plus,
   ReceiptText,
@@ -210,9 +209,9 @@ function ExpenseSheet({
       onClose={() => {
         if (!saving) onClose();
       }}
-      eyebrow={expense ? "Edit expense" : "Log an expense"}
+      eyebrow={expense ? "Edit expense" : "New expense"}
       title={expense ? expense.title : "What did you spend on?"}
-      description="Real cash that left your pocket — stock, packaging, delivery or anything else."
+      description="Cash you spent on stock, packaging or delivery."
       size="lg"
       footer={
         <div className="flex gap-3">
@@ -272,9 +271,7 @@ function ExpenseSheet({
               }))}
               className="w-full sm:w-auto"
             />
-            <p className="mt-2 text-xs leading-relaxed text-muted">
-              Categories help you see where your cash goes — ingredients, packaging, delivery, or other.
-            </p>
+            <p className="mt-2 text-xs leading-relaxed text-muted">Used to group your spending.</p>
           </div>
         </Field>
 
@@ -297,7 +294,7 @@ function ExpenseSheet({
             </div>
           </Field>
 
-          <Field label="Link to an order" htmlFor="expense-order" optional hint="Great for delivery or special topper costs.">
+          <Field label="Link to an order" htmlFor="expense-order" optional>
             <Select
               id="expense-order"
               value={linkedOrderId}
@@ -315,7 +312,7 @@ function ExpenseSheet({
           </Field>
         </div>
 
-        <Field label="Link to an ingredient" htmlFor="expense-ingredient" optional hint="Keep a running idea of what each staple cost you last.">
+        <Field label="Link to an ingredient" htmlFor="expense-ingredient" optional>
           <Select id="expense-ingredient" value={ingredientId} onChange={(event) => setIngredientId(event.target.value)}>
             <option value="">Not linked to an ingredient</option>
             {ingredientOptions.map((ingredient) => (
@@ -327,7 +324,7 @@ function ExpenseSheet({
           </Select>
         </Field>
 
-        <Field label="Notes" htmlFor="expense-notes" optional error={errors.notes} hint="Where you bought it, brand, quantity, anything worth remembering at tax time.">
+        <Field label="Notes" htmlFor="expense-notes" optional error={errors.notes}>
           <Textarea
             id="expense-notes"
             value={notes}
@@ -341,14 +338,6 @@ function ExpenseSheet({
             className="min-h-[88px]"
           />
         </Field>
-
-        <div className="flex items-start gap-2.5 rounded-2xl bg-paper-warm px-3.5 py-3 text-xs leading-relaxed text-muted ring-1 ring-line/70">
-          <Info className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />
-          <p>
-            <span className="font-semibold text-ink">No double counting.</span> Logged expenses record cash you actually
-            spent. Estimated order costs are tracked separately per order, so your estimated profit is never reduced twice.
-          </p>
-        </div>
       </div>
     </Sheet>
   );
@@ -482,9 +471,9 @@ export function FinanceDashboard() {
   return (
     <>
       <AdminPageHeader
-        eyebrow="Money & insights"
-        title="The honest numbers behind every bake."
-        subtitle="Revenue from dispatched and completed orders, compared with their estimated costs — plus a separate ledger of what you actually spent."
+        eyebrow="Money"
+        title="Money"
+        subtitle="Sales, profit and spending for the selected period."
         actions={
           <>
             <Button variant="secondary" size="md" className="rounded-full" onClick={handleOrdersCsv}>
@@ -525,21 +514,21 @@ export function FinanceDashboard() {
           hint={
             summary.orderCount > 0
               ? `Avg order ${formatINR(summary.averageOrderValue)} · ${pluralize(summary.orderCount, "order")}`
-              : "No dispatched or completed orders in this period yet."
+              : "No completed orders yet."
           }
           tone="dark"
           icon={Wallet}
         />
         <AdminMetric
-          label="Estimated order costs"
+          label="Estimated costs"
           value={formatINR(summary.estimatedOrderCosts)}
-          hint="Menu base costs + extra costs for the orders above."
+          hint="Menu costs plus extra costs."
           icon={ReceiptText}
         />
         <AdminMetric
           label="Estimated profit"
           value={formatINR(summary.estimatedProfit)}
-          hint="Revenue minus estimated order costs. Before logged expenses."
+          hint="Revenue minus estimated costs."
           tone="sage"
           icon={TrendingUp}
           footer={
@@ -556,7 +545,7 @@ export function FinanceDashboard() {
         <AdminMetric
           label="Logged expenses"
           value={formatINR(summary.loggedExpenses)}
-          hint={`${pluralize(summary.expenseCount, "real cash expense")} in this period — tracked separately, not double-counted.`}
+          hint={`${pluralize(summary.expenseCount, "expense")} you logged.`}
           tone="brand"
           icon={Coins}
         />
@@ -567,11 +556,10 @@ export function FinanceDashboard() {
         <section className="min-w-0 rounded-[1.7rem] border border-line/80 bg-paper p-4 shadow-card sm:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand">Money flow</p>
-              <h2 className="mt-1.5 font-display text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[1.7rem]">
-                Revenue, profit &amp; cash out.
+              <h2 className="font-display text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[1.7rem]">
+                Revenue, profit and spending
               </h2>
-              <p className="mt-1.5 text-[13px] text-muted">{range.label} · grouped so you can compare at a glance.</p>
+              <p className="mt-1.5 text-[13px] text-muted">{range.label}</p>
             </div>
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-semibold text-muted sm:flex-col sm:items-end sm:gap-1.5">
               <span className="inline-flex items-center gap-1.5">
@@ -630,19 +618,16 @@ export function FinanceDashboard() {
             </div>
           )}
 
-          <p className="mt-4 flex items-start gap-2 border-t border-line/70 pt-3.5 text-[11.5px] leading-relaxed text-faint">
-            <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden />
-            Revenue is recognised on the delivery date for orders marked dispatched or completed. Logged expenses are real
-            cash spent in the period and are shown separately — never subtracted from estimated profit a second time.
+          <p className="mt-4 border-t border-line/70 pt-3.5 text-[11.5px] leading-relaxed text-faint">
+            Revenue counts once an order is dispatched or completed.
           </p>
         </section>
 
         <div className="min-w-0 space-y-5">
           {/* Category split */}
           <section className="rounded-[1.7rem] border border-line/80 bg-paper p-5 shadow-card">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand">Cash out</p>
-            <h2 className="mt-1.5 font-display text-[1.4rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
-              Where your money went.
+            <h2 className="font-display text-[1.4rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
+              Spending by category
             </h2>
             {summary.loggedExpenses > 0 ? (
               <>
@@ -683,7 +668,7 @@ export function FinanceDashboard() {
               <div className="mt-4 rounded-2xl border border-dashed border-line-strong bg-paper-warm/60 px-4 py-6 text-center">
                 <p className="text-sm font-semibold text-ink">No spending logged yet.</p>
                 <p className="mt-1 text-xs leading-relaxed text-muted">
-                  When you buy flour, boxes or pay for delivery, log it here to see your real cash out by category.
+                  Log what you buy to see spending by category.
                 </p>
                 <Button
                   variant="secondary"
@@ -701,12 +686,9 @@ export function FinanceDashboard() {
           {/* Profit by order */}
           <section className="overflow-hidden rounded-[1.7rem] border border-line/80 bg-paper shadow-card">
             <div className="flex items-center justify-between gap-3 px-5 pt-5">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-brand">Per order</p>
-                <h2 className="mt-1.5 font-display text-[1.4rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
-                  Profit by order.
-                </h2>
-              </div>
+              <h2 className="font-display text-[1.4rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
+                Profit by order
+              </h2>
               <Link
                 href="/admin/orders?tab=completed"
                 className="inline-flex items-center gap-1 rounded-full px-2.5 py-1.5 text-xs font-semibold text-brand transition hover:bg-brand-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
@@ -718,8 +700,7 @@ export function FinanceDashboard() {
 
             {sortedRevenueOrders.length === 0 ? (
               <p className="px-5 pb-5 pt-4 text-[13px] leading-relaxed text-muted">
-                No revenue orders in this period yet. Once an order is dispatched or completed, its profit breakdown appears
-                here.
+                No completed orders in this period yet.
               </p>
             ) : (
               <ul className="mt-4 divide-y divide-line/70">
@@ -757,7 +738,7 @@ export function FinanceDashboard() {
             )}
             {sortedRevenueOrders.length > 6 ? (
               <p className="border-t border-line/70 px-5 py-3 text-[11.5px] text-faint">
-                Showing the 6 most recent of {sortedRevenueOrders.length} revenue orders. Export orders CSV for all of them.
+                Showing the 6 most recent of {sortedRevenueOrders.length} orders.
               </p>
             ) : null}
           </section>
@@ -769,7 +750,7 @@ export function FinanceDashboard() {
         <SectionHeading
           title="Expense log"
           count={sortedExpenses.length}
-          subtitle={`Real cash spending in ${range.label.toLowerCase()}. Add purchases as they happen so nothing gets forgotten.`}
+          subtitle={`Cash you spent in ${range.label.toLowerCase()}.`}
           action={
             <Button
               variant="secondary"
@@ -788,7 +769,7 @@ export function FinanceDashboard() {
           <EmptyState
             icon={Coins}
             title="Nothing logged in this period."
-            description="Record what you spend on ingredients, packaging and delivery. It stays separate from estimated order costs, giving you the full picture without double counting."
+            description="Log what you spend on ingredients, packaging and delivery."
             action={
               <Button size="md" className="rounded-full px-5" onClick={() => setEditing({ expense: null, key: Date.now() })}>
                 <Plus className="h-4 w-4" aria-hidden />

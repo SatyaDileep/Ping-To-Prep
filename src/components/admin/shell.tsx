@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -70,7 +70,7 @@ function AccessGate({ kind }: { kind: "signed_out" | "forbidden" }) {
 
   async function handleDemoOwner() {
     signInDemo("admin");
-    toast.success("Welcome to the owner studio.");
+    toast.success("Welcome back, Uma.");
   }
 
   async function handleGoogle() {
@@ -114,7 +114,7 @@ function AccessGate({ kind }: { kind: "signed_out" | "forbidden" }) {
             <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-espresso text-gold">
               {kind === "signed_out" ? <Lock className="h-5 w-5" aria-hidden /> : <ShieldCheck className="h-5 w-5" aria-hidden />}
             </span>
-            <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.2em] text-brand">Owner studio</p>
+            <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.2em] text-brand">Sign in</p>
             <h1 className="mt-2 font-display text-[2rem] font-semibold leading-[1.05] text-ink sm:text-[2.35rem]">
               {kind === "signed_out" ? "This part of the bakery is private." : "This account isn't on the owner list."}
             </h1>
@@ -177,6 +177,29 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { ready, authLoading, dataError, user, orders, refresh, signOut } = useStore();
   const [signingOut, setSigningOut] = useState(false);
+  const [hideTopBar, setHideTopBar] = useState(false);
+
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        const y = window.scrollY;
+        const diff = y - lastY;
+        if (Math.abs(diff) > 8) {
+          setHideTopBar(diff > 0 && y > 80);
+          lastY = y;
+        }
+        frame = 0;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
 
   if (authLoading) return <AdminSplash label="Checking your access…" />;
   if (!user) return <AccessGate kind="signed_out" />;
@@ -206,9 +229,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
           <Link href="/admin" className="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50">
             <ProofLockup tone="paper" markClassName="h-9 w-9" wordClassName="whitespace-nowrap text-[1.18rem]" />
           </Link>
-          <span className="ml-auto shrink-0 rounded-full bg-white/[0.07] px-2 py-1 text-[9px] font-bold uppercase tracking-[0.12em] text-paper/55 ring-1 ring-white/10">
-            Studio
-          </span>
         </div>
 
         <div className="relative mt-6 flex items-center gap-3 rounded-2xl bg-white/[0.055] p-3 ring-1 ring-white/[0.07]">
@@ -227,7 +247,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           New order
         </Link>
 
-        <nav className="relative mt-6 flex flex-1 flex-col gap-1.5" aria-label="Owner studio">
+        <nav className="relative mt-6 flex flex-1 flex-col gap-1.5" aria-label="Bakery navigation">
           <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-paper/35">Workspace</p>
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -293,15 +313,20 @@ export function AdminShell({ children }: { children: ReactNode }) {
             </button>
           </div>
           <p className="px-3 text-[10px] text-paper/25">
-            {BUSINESS.name} · Owner studio
+            {BUSINESS.name} · {BUSINESS.city}
           </p>
         </div>
       </aside>
 
       {/* Mobile top bar */}
-      <header className="sticky top-0 z-40 flex h-[60px] items-center justify-between border-b border-line/70 bg-cream/90 px-4 backdrop-blur-xl lg:hidden">
-                  <Link href="/admin" className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" aria-label="Owner studio home">
-            <ProofLockup markClassName="h-8 w-8" wordClassName="text-[1.2rem]" />
+      <header
+        className={cn(
+          "sticky top-0 z-40 flex h-[60px] items-center justify-between border-b border-line/70 bg-cream/95 px-4 transition-transform duration-300 ease-out will-change-transform lg:hidden",
+          hideTopBar ? "-translate-y-full" : "translate-y-0",
+        )}
+      >
+        <Link href="/admin" className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" aria-label="Dashboard home">
+            <ProofLockup markClassName="h-8 w-8" wordClassName="whitespace-nowrap text-[1.1rem]" />
           </Link>
         <div className="flex items-center gap-1.5">
           <Link
@@ -346,7 +371,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       {/* Mobile bottom navigation */}
       <nav
         className="fixed inset-x-0 bottom-0 z-40 border-t border-line/80 bg-paper/95 shadow-[0_-10px_30px_-20px_rgba(34,27,22,0.3)] backdrop-blur-xl lg:hidden"
-        aria-label="Owner studio navigation"
+        aria-label="Bakery navigation"
       >
         <div className="pb-safe mx-auto grid h-[64px] max-w-lg grid-cols-5">
           {NAV_ITEMS.map((item) => {

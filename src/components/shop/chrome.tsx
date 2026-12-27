@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -98,8 +99,37 @@ export function InstallAppButton({
 
 export function PublicHeader() {
   const { user } = useStore();
+  const [hide, setHide] = useState(false);
+
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let frame = 0;
+    const onScroll = () => {
+      if (frame) return;
+      frame = window.requestAnimationFrame(() => {
+        const y = window.scrollY;
+        const diff = y - lastY;
+        if (Math.abs(diff) > 8) {
+          setHide(diff > 0 && y > 80);
+          lastY = y;
+        }
+        frame = 0;
+      });
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
+
   return (
-    <header className="sticky top-0 z-40 border-b border-line/60 bg-cream/85 backdrop-blur-xl">
+    <header
+      className={cn(
+        "sticky top-0 z-40 border-b border-line/60 bg-cream/95 transition-transform duration-300 ease-out will-change-transform",
+        hide ? "-translate-y-full" : "translate-y-0",
+      )}
+    >
       <div className="mx-auto flex h-[66px] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
         <Link
           href="/"
@@ -214,7 +244,7 @@ export function ShopFooter({ year }: { year: number }) {
         <div className="max-w-sm">
           <ProofLockup markClassName="h-8 w-8" wordClassName="text-[1.2rem]" />
           <p className="mt-3 text-sm leading-relaxed text-muted">
-            The calm way to run a home bakery — orders, menu, stock and margins, all in one place.
+            Fresh bakes, made to order in {BUSINESS.city}.
           </p>
           <p className="mt-4 text-xs text-faint">
             © {year} {BUSINESS.name}. Handmade in {BUSINESS.city}.
@@ -233,7 +263,7 @@ export function ShopFooter({ year }: { year: number }) {
               className="inline-flex items-center gap-1.5 rounded-full bg-espresso px-4 py-2 text-xs text-paper transition hover:bg-espresso-soft"
             >
               <Lock className="h-3.5 w-3.5 text-gold" aria-hidden />
-              Owner studio
+              Owner login
             </Link>
           ) : null}
         </div>

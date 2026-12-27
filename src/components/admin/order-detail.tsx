@@ -11,13 +11,11 @@ import {
   ChefHat,
   Clock,
   Copy,
-  Lock,
   MessageCircle,
   Phone,
   Quote,
   ReceiptText,
   Send,
-  Sparkles,
   SquarePen,
   Trash2,
 } from "lucide-react";
@@ -51,7 +49,7 @@ import {
   toDateInput,
   toTimeInput,
 } from "@/lib/format";
-import { ORDER_FLOW, ORDER_STATUS_META, SOURCE_META } from "@/lib/status";
+import { ORDER_FLOW, ORDER_STATUS_META } from "@/lib/status";
 import { useStore } from "@/lib/store";
 import type { Order, OrderStatus } from "@/lib/types";
 import {
@@ -226,7 +224,7 @@ function EditOrderSheet({ order, onClose }: { order: Order; onClose: () => void 
         </div>
 
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Extra costs (₹)" htmlFor="edit-extra" optional error={errors.extra} hint={errors.extra ? undefined : "Topper, packaging or delivery added to cost."}>
+          <Field label="Extra cost (₹)" htmlFor="edit-extra" optional error={errors.extra} hint={errors.extra ? undefined : "Packaging, topper or delivery."}>
             <Input
               id="edit-extra"
               type="number"
@@ -340,9 +338,6 @@ export function OrderDetail({ orderId }: { orderId: string }) {
   }
 
   const subtotal = order.items_json.reduce((sum, item) => sum + item.unit_price * item.quantity, 0);
-  const itemCost = order.estimated_cost;
-  const totalCost = itemCost + order.extra_cost;
-  const profit = order.total_price - totalCost;
 
   const effectiveKind = messageKind ?? defaultMessageKind(order.status);
   const messagePreview = buildWhatsAppMessage(order, effectiveKind);
@@ -430,7 +425,6 @@ export function OrderDetail({ orderId }: { orderId: string }) {
   }
 
   const phoneDigits = order.customer_phone.replace(/\D/g, "");
-  const statusMeta = ORDER_STATUS_META[order.status];
 
   return (
     <>
@@ -444,7 +438,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
 
       <div className="mt-3">
         <AdminPageHeader
-          eyebrow={`Order #${shortOrderId(order.id)} · ${SOURCE_META[order.order_source].label}`}
+          eyebrow={`Order #${shortOrderId(order.id)}`}
           title={order.customer_name}
           subtitle={`Requested ${formatRelative(order.created_at)} · ${order.items_json.length === 1 ? "1 bake" : `${order.items_json.length} bakes`} for ${formatDeliveryLabel(order.delivery_datetime)}`}
           actions={
@@ -546,21 +540,6 @@ export function OrderDetail({ orderId }: { orderId: string }) {
           })}
         </ol>
 
-        <div
-          className={cn(
-            "mt-4 rounded-2xl px-4 py-3 text-[13px] leading-relaxed",
-            order.status === "pending"
-              ? "bg-amber-soft/70 text-[#745213]"
-              : isClosed
-                ? "bg-cream text-muted"
-                : "bg-paper-warm text-muted ring-1 ring-line/60",
-          )}
-        >
-          <span className="font-semibold text-ink">{statusMeta.label}.</span> {statusMeta.description}
-          {order.status === "pending" ? " Approving moves it onto your baking queue." : null}
-          {isClosed ? " Use the button below to put it back into pending review if plans change." : null}
-        </div>
-
         <div className="mt-4 flex flex-wrap items-center gap-2.5">
           {nextStep ? (
             <Button
@@ -614,9 +593,6 @@ export function OrderDetail({ orderId }: { orderId: string }) {
             </Button>
           ) : null}
 
-          <span className="hidden text-xs text-faint lg:inline">
-            Tip: tap any step to move the order — changes save instantly.
-          </span>
         </div>
       </section>
 
@@ -631,14 +607,10 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                   <ReceiptText className="h-4 w-4" aria-hidden />
                 </span>
                 <div>
-                  <h2 className="font-display text-[1.35rem] font-semibold leading-none text-ink">Items &amp; costs</h2>
-                  <p className="mt-1 text-xs text-muted">What was agreed, and what it takes to make it.</p>
+                  <h2 className="font-display text-[1.35rem] font-semibold leading-none text-ink">Order items</h2>
+                  <p className="mt-1 text-xs text-muted">What the customer ordered.</p>
                 </div>
               </div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-espresso px-2.5 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-gold">
-                <Lock className="h-3 w-3" aria-hidden />
-                Owner only
-              </span>
             </div>
 
             <ul className="mt-5 divide-y divide-line/70">
@@ -687,12 +659,6 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                     <dd className="mt-0.5 font-semibold tabular-nums text-ink">{formatINR(order.extra_cost)}</dd>
                   </div>
                 ) : null}
-                <div>
-                  <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-faint">Est. profit</dt>
-                  <dd className={cn("mt-0.5 font-semibold tabular-nums", profit >= 0 ? "text-sage" : "text-[#a33a2c]")}>
-                    {formatINR(profit)}
-                  </dd>
-                </div>
               </dl>
               <div className="text-right">
                 <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-faint">Order total</p>
@@ -712,7 +678,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                 </span>
                 <div>
                   <h2 className="font-display text-[1.35rem] font-semibold leading-none text-ink">Kitchen notes</h2>
-                  <p className="mt-1 text-xs text-muted">The little details that make the bake feel personal.</p>
+                  <p className="mt-1 text-xs text-muted">Anything the kitchen needs to know.</p>
                 </div>
               </div>
               <Button variant="ghost" size="sm" className="rounded-full" onClick={() => setEditOpen(true)}>
@@ -728,8 +694,8 @@ export function OrderDetail({ orderId }: { orderId: string }) {
               </blockquote>
             ) : (
               <div className="mt-4 rounded-2xl border border-dashed border-line-strong bg-paper-warm/60 px-4 py-6 text-center">
-                <p className="text-sm font-semibold text-ink">No notes on this order yet.</p>
-                <p className="mt-1 text-xs text-muted">Add a cake message, allergy note or delivery detail if the customer mentioned one.</p>
+                <p className="text-sm font-semibold text-ink">No notes on this order.</p>
+                <p className="mt-1 text-xs text-muted">Add a cake message, allergy note or delivery detail.</p>
                 <Button variant="secondary" size="sm" className="mt-3 rounded-full" onClick={() => setEditOpen(true)}>
                   <SquarePen className="h-3.5 w-3.5" aria-hidden />
                   Add notes
@@ -820,7 +786,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
 
             <div className="mt-3 rounded-2xl rounded-tl-md bg-[#e7f6ec] px-3.5 py-3 text-[13px] leading-relaxed text-[#143d28] ring-1 ring-[#1f8f55]/15">
               <p className="whitespace-pre-line">{messagePreview}</p>
-              <p className="mt-2 text-right text-[10px] font-medium text-[#1f8f55]/70">WhatsApp preview · editable after opening</p>
+
             </div>
 
             <div className="mt-3.5 space-y-2.5">
@@ -852,25 +818,8 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                 <dd className="font-semibold tabular-nums text-ink">#{shortOrderId(order.id)}</dd>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <dt className="text-muted">Source</dt>
-                <dd className="inline-flex items-center gap-1.5 font-medium text-ink">
-                  {order.order_source === "whatsapp_ocr" ? (
-                    <MessageCircle className="h-3.5 w-3.5 text-sage" aria-hidden />
-                  ) : order.order_source === "web_request" ? (
-                    <Sparkles className="h-3.5 w-3.5 text-brand" aria-hidden />
-                  ) : (
-                    <Clock className="h-3.5 w-3.5 text-amber" aria-hidden />
-                  )}
-                  {SOURCE_META[order.order_source].label}
-                </dd>
-              </div>
-              <div className="flex items-center justify-between gap-4">
                 <dt className="text-muted">Requested</dt>
                 <dd className="font-medium text-ink">{formatDateTime(order.created_at)}</dd>
-              </div>
-              <div className="flex items-center justify-between gap-4">
-                <dt className="text-muted">Last updated</dt>
-                <dd className="font-medium text-ink">{formatRelative(order.updated_at ?? order.created_at)}</dd>
               </div>
             </dl>
             <div className="mt-4 border-t border-line/70 pt-3.5">
