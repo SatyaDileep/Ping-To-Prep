@@ -727,90 +727,30 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                 {formatINR(order.total_price)}
               </p>
             </div>
-          </section>
 
-          {/* Notes */}
-          <section className="rounded-[1.6rem] glass-card p-4 sm:p-6">
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-soft text-amber">
-                  <MessageCircle className="h-4 w-4" aria-hidden />
-                </span>
-                <h2 className="font-display text-[1.35rem] font-semibold leading-none text-ink">Kitchen notes</h2>
+            <div className="mt-5 border-t border-line/70 pt-4">
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-faint">Kitchen notes</p>
+                <button
+                  type="button"
+                  onClick={() => setEditOpen(true)}
+                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand hover:underline"
+                >
+                  <SquarePen className="h-3 w-3" aria-hidden />
+                  {order.notes ? "Edit" : "Add note"}
+                </button>
               </div>
-              <Button variant="ghost" size="sm" className="rounded-full" onClick={() => setEditOpen(true)}>
-                <SquarePen className="h-3.5 w-3.5" aria-hidden />
-                Edit
-              </Button>
+              {order.notes ? (
+                <p className="mt-2 whitespace-pre-line text-[13.5px] leading-relaxed text-ink">{order.notes}</p>
+              ) : (
+                <p className="mt-1.5 text-xs text-muted">No notes on this order.</p>
+              )}
             </div>
-
-            {order.notes ? (
-              <blockquote className="mt-4 rounded-2xl rounded-tl-md bg-white/45 px-4 py-3.5 text-[14px] leading-relaxed text-ink ring-1 ring-line/70">
-                <Quote className="mb-2 h-4 w-4 text-brand/50" aria-hidden />
-                <p className="whitespace-pre-line">{order.notes}</p>
-              </blockquote>
-            ) : (
-              <div className="mt-4 rounded-2xl border border-dashed border-line-strong bg-white/35 px-4 py-6 text-center">
-                <p className="text-sm font-semibold text-ink">No notes on this order.</p>
-                <Button variant="secondary" size="sm" className="mt-3 rounded-full" onClick={() => setEditOpen(true)}>
-                  <SquarePen className="h-3.5 w-3.5" aria-hidden />
-                  Add notes
-                </Button>
-              </div>
-            )}
           </section>
         </div>
 
         {/* Side column */}
         <aside className="min-w-0 space-y-5">
-          {/* Customer */}
-          <section className="rounded-[1.6rem] glass-card p-5">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-faint">Customer</p>
-            <div className="mt-3.5 flex items-center gap-3.5">
-              <Avatar name={order.customer_name} size="lg" tone="warm" />
-              <div className="min-w-0">
-                <p className="truncate font-display text-[1.25rem] font-semibold leading-tight text-ink">{order.customer_name}</p>
-                <p className="mt-1 flex items-center gap-1.5 text-[13px] text-muted">
-                  <Phone className="h-3.5 w-3.5 text-faint" aria-hidden />
-                  {order.customer_phone || "No number saved"}
-                </p>
-              </div>
-            </div>
-
-            {phoneDigits.length >= 10 ? (
-              <div className="mt-4 grid grid-cols-2 gap-2.5">
-                <a href={telHref(order.customer_phone)} className={buttonStyles({ variant: "secondary", size: "md", className: "rounded-2xl" })}>
-                  <Phone className="h-4 w-4 text-brand" aria-hidden />
-                  Call
-                </a>
-                <a
-                  href={waChatHref(order.customer_phone)}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className={buttonStyles({ variant: "secondary", size: "md", className: "rounded-2xl" })}
-                >
-                  <WhatsAppGlyph className="h-4 w-4 text-[#1f8f55]" />
-                  Chat
-                </a>
-              </div>
-            ) : (
-              <p className="mt-4 rounded-2xl bg-amber-soft/70 px-3.5 py-2.5 text-xs leading-relaxed text-[#745213]">
-                Add a WhatsApp number so you can send confirmations in one tap.{" "}
-                <button type="button" onClick={() => setEditOpen(true)} className="font-semibold underline underline-offset-2">
-                  Edit order
-                </button>
-              </p>
-            )}
-
-            <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-white/45 px-3.5 py-3 ring-1 ring-line/60">
-              <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />
-              <div className="min-w-0">
-                <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-faint">Delivery / pickup</p>
-                <p className="mt-1 text-sm font-semibold text-ink">{formatDeliveryLabel(order.delivery_datetime)}</p>
-              </div>
-            </div>
-          </section>
-
           {/* WhatsApp composer */}
           <section className="rounded-[1.6rem] glass-card p-5">
             <div className="flex items-center justify-between gap-3">
