@@ -81,9 +81,10 @@ const MESSAGE_KIND_LABELS: Record<WhatsAppMessageKind, string> = {
   dispatched: "Ready / out for delivery",
   completed: "Thank-you note",
   reminder: "Friendly reminder",
+  declined: "Politely decline",
 };
 
-const MESSAGE_KINDS: WhatsAppMessageKind[] = ["approved", "in_progress", "dispatched", "completed", "reminder"];
+const MESSAGE_KINDS: WhatsAppMessageKind[] = ["approved", "in_progress", "dispatched", "completed", "reminder", "declined"];
 
 function telHref(phone: string) {
   const cleaned = phone.replace(/[^\d+]/g, "");
@@ -383,7 +384,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
           action: {
             label: "Open WhatsApp",
             onClick: () =>
-              window.open(buildWhatsAppUrl({ ...order, status: nextStatus }, "reminder"), "_blank", "noopener,noreferrer"),
+              window.open(buildWhatsAppUrl({ ...order, status: nextStatus }, "declined"), "_blank", "noopener,noreferrer"),
           },
         });
       } else if (nextStatus === "cancelled") {

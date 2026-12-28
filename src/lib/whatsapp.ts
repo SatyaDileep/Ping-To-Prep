@@ -7,7 +7,8 @@ export type WhatsAppMessageKind =
   | "in_progress"
   | "dispatched"
   | "completed"
-  | "reminder";
+  | "reminder"
+  | "declined";
 
 export function normalizeWhatsAppPhone(phone: string) {
   let digits = phone.replace(/\D/g, "");
@@ -38,6 +39,9 @@ export function defaultMessageKind(status: OrderStatus): WhatsAppMessageKind {
       return "dispatched";
     case "completed":
       return "completed";
+    case "rejected":
+    case "cancelled":
+      return "declined";
     default:
       return "reminder";
   }
@@ -61,6 +65,8 @@ export function buildWhatsAppMessage(order: Order, kind: WhatsAppMessageKind) {
       return `Hi ${name}! 💛 Hope you're enjoying every bite of your ${items} 🎂✨\nThank you for letting ${BUSINESS.name} be part of your moment. We'd love to hear how it was! 🙏\n${signature}`;
     case "reminder":
       return `Hi ${name}! 🌸 Just a friendly reminder about your order for ${items}, planned for ${when}.\nReply here if you'd like to change anything. 💛\n${signature}`;
+    case "declined":
+      return `Hi ${name}! 💛 Thank you so much for thinking of ${BUSINESS.name}. I'm really sorry — I can't take the order for ${items} on ${when}.\nCould we find another date that works for you? 🙏\n${signature}`;
   }
 }
 

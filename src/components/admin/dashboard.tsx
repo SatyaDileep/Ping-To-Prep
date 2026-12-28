@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
   ArrowRight,
@@ -147,9 +148,13 @@ function OrderCard({
 
 export function AdminDashboard() {
   const { user, orders, ingredients, updateOrder } = useStore();
+  const searchParams = useSearchParams();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [now] = useState(() => new Date());
-  const [selectedDay, setSelectedDay] = useState(() => dateInput(new Date()));
+  const [selectedDay, setSelectedDay] = useState(() => {
+    const dateParam = searchParams.get("date");
+    return dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam) ? dateParam : dateInput(now);
+  });
 
   const todayKey = dateInput(now);
   const tomorrowKey = shiftDay(todayKey, 1);

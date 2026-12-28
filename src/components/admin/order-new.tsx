@@ -489,7 +489,7 @@ export function OrderNew() {
             source="manual"
             defaultStatus="approved"
             initial={manualInitial}
-            onSaved={() => router.push("/admin")}
+            onSaved={(order) => router.push(`/admin?date=${toDateInput(order.delivery_datetime)}`)}
             onCancel={() => router.push("/admin")}
             cancelLabel="Back"
             saveLabel="Save order"
