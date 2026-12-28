@@ -346,32 +346,38 @@ export function OrderSheet() {
             />
           </Field>
 
-          <div className="grid grid-cols-2 gap-3">
-            <Field label="Preferred date" htmlFor="checkout-date" error={errors.date}>
-              <Input
-                id="checkout-date"
-                type="date"
-                min={todayInputValue}
-                value={date}
-                onChange={(event) => {
-                  setDate(event.target.value);
-                  if (errors.date) setErrors((current) => ({ ...current, date: "" }));
-                }}
-                invalid={Boolean(errors.date)}
-              />
-            </Field>
-            <Field label="Preferred time" htmlFor="checkout-time" error={errors.time}>
-              <Input
-                id="checkout-time"
-                type="time"
-                value={time}
-                onChange={(event) => {
-                  setTime(event.target.value);
-                  if (errors.time) setErrors((current) => ({ ...current, time: "" }));
-                }}
-                invalid={Boolean(errors.time)}
-              />
-            </Field>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div className="min-w-0">
+              <Field label="Preferred date" htmlFor="checkout-date" error={errors.date}>
+                <Input
+                  id="checkout-date"
+                  type="date"
+                  min={todayInputValue}
+                  value={date}
+                  onChange={(event) => {
+                    setDate(event.target.value);
+                    if (errors.date) setErrors((current) => ({ ...current, date: "" }));
+                  }}
+                  className="w-full min-w-0 max-w-full appearance-none"
+                  invalid={Boolean(errors.date)}
+                />
+              </Field>
+            </div>
+            <div className="min-w-0">
+              <Field label="Preferred time" htmlFor="checkout-time" error={errors.time}>
+                <Input
+                  id="checkout-time"
+                  type="time"
+                  value={time}
+                  onChange={(event) => {
+                    setTime(event.target.value);
+                    if (errors.time) setErrors((current) => ({ ...current, time: "" }));
+                  }}
+                  className="w-full min-w-0 max-w-full appearance-none"
+                  invalid={Boolean(errors.time)}
+                />
+              </Field>
+            </div>
           </div>
 
           <Field

@@ -201,43 +201,13 @@ export function CartBar() {
 }
 
 export function ShopFooter({ year }: { year: number }) {
-  const { mode, user } = useStore();
-  const showOwnerLink = mode === "demo" || user?.role === "admin";
-
   return (
-    <footer className="mt-20 border-t border-line/70 pb-24 pt-10 md:pb-10">
-      <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 sm:px-6 md:flex-row md:items-end md:justify-between lg:px-8">
-        <div className="max-w-sm">
-          <ProofLockup markClassName="h-8 w-8" wordClassName="text-[1.2rem]" />
-          <p className="mt-3 text-sm leading-relaxed text-muted">
-            Fresh bakes, made to order in {BUSINESS.city}.
-          </p>
-          <p className="mt-4 text-xs text-faint">
-            © {year} {BUSINESS.name}. Handmade in {BUSINESS.city}.
-          </p>
-        </div>
-        <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold">
-          <Link href="/#menu" className="text-muted transition hover:text-ink">
-            Menu
-          </Link>
-          {user?.role === "admin" ? (
-            <Link
-              href="/admin"
-              className="inline-flex items-center gap-1.5 rounded-full bg-espresso px-4 py-2 text-xs text-paper transition hover:bg-espresso-soft"
-            >
-              <ChefHat className="h-3.5 w-3.5 text-gold" aria-hidden />
-              Dashboard
-            </Link>
-          ) : showOwnerLink ? (
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-1.5 rounded-full bg-espresso px-4 py-2 text-xs text-paper transition hover:bg-espresso-soft"
-            >
-              <Lock className="h-3.5 w-3.5 text-gold" aria-hidden />
-              Owner login
-            </Link>
-          ) : null}
-        </div>
+    <footer className="mt-16 border-t border-line/70 pb-20 pt-8 md:pb-10">
+      <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-2 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
+        <ProofLockup markClassName="h-7 w-7" wordClassName="text-[1.1rem]" />
+        <p className="text-xs text-faint">
+          © {year} {BUSINESS.name} · {BUSINESS.city}
+        </p>
       </div>
     </footer>
   );

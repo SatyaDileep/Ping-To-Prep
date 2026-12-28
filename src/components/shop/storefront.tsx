@@ -2,9 +2,10 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import { ArrowDown, ChefHat, Croissant, Plus } from "lucide-react";
+import Link from "next/link";
+import { ArrowDown, ChefHat, Croissant, Lock, Plus } from "lucide-react";
 import { toast } from "sonner";
-import { Reveal, ScrollProgress } from "@/components/reveal";
+import { Reveal } from "@/components/reveal";
 import { Button, EmptyState, Skeleton, buttonStyles } from "@/components/ui";
 import { useCart } from "@/lib/cart";
 import { BUSINESS } from "@/lib/config";
@@ -216,7 +217,7 @@ function MenuSkeleton() {
 }
 
 export function Storefront() {
-  const { ready, menu } = useStore();
+  const { ready, menu, user } = useStore();
   const { addLine, quantityFor } = useCart();
   const [category, setCategory] = useState("All");
 
@@ -235,12 +236,33 @@ export function Storefront() {
   );
   return (
     <>
-      <ScrollProgress />
       <main>
         {/* Hero */}
         <section className="relative overflow-hidden">
           <div className="pointer-events-none absolute -left-32 top-16 h-96 w-96 rounded-full bg-brand/[0.06] blur-3xl" aria-hidden />
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-10 pt-10 sm:px-6 sm:pb-14 sm:pt-14 lg:grid-cols-[1.06fr_0.94fr] lg:gap-14 lg:px-8 lg:pb-16 lg:pt-16">
+          <div className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 lg:px-8">
+            <div className="flex justify-end">
+              {user?.role === "admin" ? (
+                <Link
+                  href="/admin"
+                  className={buttonStyles({ variant: "dark", size: "sm", className: "rounded-full px-3.5" })}
+                >
+                  <ChefHat className="h-3.5 w-3.5 text-gold" aria-hidden />
+                  Dashboard
+                </Link>
+              ) : (
+                <Link
+                  href="/login"
+                  className={buttonStyles({ variant: "secondary", size: "sm", className: "rounded-full px-3.5" })}
+                >
+                  <Lock className="h-3.5 w-3.5 text-brand" aria-hidden />
+                  Owner login
+                </Link>
+              )}
+            </div>
+          </div>
+
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-10 pt-5 sm:px-6 sm:pb-14 sm:pt-8 lg:grid-cols-[1.06fr_0.94fr] lg:gap-14 lg:px-8 lg:pb-16 lg:pt-10">
             <div className="relative z-10">
               <div className="inline-flex items-center gap-2 rounded-full bg-white/75 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-muted shadow-sm ring-1 ring-white/80">
                 <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />
@@ -263,24 +285,6 @@ export function Storefront() {
                   <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden />
                 </a>
               </div>
-
-              <dl className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2.5 border-t border-line/80 pt-5 text-[13px] font-medium text-muted">
-                <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-gold" aria-hidden />
-                  <dt className="sr-only">Options</dt>
-                  <dd>Egg &amp; eggless</dd>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-sage" aria-hidden />
-                  <dt className="sr-only">Freshness</dt>
-                  <dd>Made to order</dd>
-                </div>
-                <div className="flex items-center gap-2">
-                  <span className="h-2 w-2 rounded-full bg-brand" aria-hidden />
-                  <dt className="sr-only">Ordering</dt>
-                  <dd>WhatsApp checkout</dd>
-                </div>
-              </dl>
             </div>
 
             <HeroVisual />

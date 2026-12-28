@@ -414,7 +414,7 @@ export function Sheet({
   if (!open || typeof document === "undefined") return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-[90] flex items-end justify-center sm:items-center sm:p-6">
+    <div className="fixed inset-0 z-[90] flex h-dvh items-end justify-center sm:items-center sm:p-6">
       <button
         type="button"
         aria-label="Close dialog"
@@ -429,7 +429,7 @@ export function Sheet({
         aria-labelledby={titleId}
         tabIndex={-1}
         className={cn(
-          "glass-nav relative z-10 flex max-h-[93dvh] w-full animate-sheet-up flex-col overflow-hidden rounded-t-[2.25rem] outline-none sm:max-h-[88dvh] sm:animate-scale-in sm:rounded-[2.25rem]",
+          "glass-nav relative z-10 flex max-h-[90dvh] w-full animate-sheet-up flex-col overflow-hidden rounded-t-[2.25rem] outline-none sm:max-h-[86dvh] sm:animate-scale-in sm:rounded-[2.25rem]",
           sheetSizes[size],
         )}
       >
@@ -459,12 +459,12 @@ export function Sheet({
           </button>
         </header>
 
-        <div className={cn("thin-scrollbar flex-1 overflow-y-auto overscroll-contain px-5 pb-6 sm:px-7", bodyClassName)}>
+        <div className={cn("thin-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-6 sm:px-7", bodyClassName)}>
           {children}
         </div>
 
         {footer ? (
-          <footer className="shrink-0 border-t border-white/60 bg-white/40 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 backdrop-blur-xl sm:px-7 sm:pb-5">
+          <footer className="shrink-0 border-t border-line/80 bg-paper/95 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-3.5 sm:px-7 sm:pb-5">
             {footer}
           </footer>
         ) : (
