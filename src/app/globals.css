@@ -382,6 +382,54 @@
   animation: bakehub-draw 500ms 180ms ease-out both;
 }
 
+@keyframes bakehub-bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.24);
+  }
+  72% {
+    transform: scale(0.94);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes bakehub-settle {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes bakehub-float-soft {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+.animate-bump {
+  animation: bakehub-bump 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.animate-settle {
+  animation: bakehub-settle 460ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+}
+
+.animate-float-soft {
+  animation: bakehub-float-soft 4.2s ease-in-out 500ms infinite;
+}
+
 /* Scroll reveal (paired with the Reveal component) */
 .reveal {
   opacity: 0;

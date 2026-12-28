@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import {
   useEffect,
   useId,
@@ -318,6 +319,7 @@ export function Skeleton({ className }: { className?: string }) {
 
 export function EmptyState({
   icon: Icon = Inbox,
+  illustration,
   title,
   description,
   action,
@@ -325,6 +327,7 @@ export function EmptyState({
   compact,
 }: {
   icon?: LucideIcon;
+  illustration?: { src: string; alt?: string };
   title: string;
   description?: string;
   action?: ReactNode;
@@ -335,13 +338,26 @@ export function EmptyState({
     <div
       className={cn(
         "flex flex-col items-center justify-center rounded-3xl border border-dashed border-line-strong/80 bg-white/35 px-6 text-center",
-        compact ? "py-8" : "py-12",
+        compact ? "py-8" : "py-10 sm:py-12",
         className,
       )}
     >
-      <span className="glass-chip mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl text-brand">
-        <Icon className="h-5 w-5" aria-hidden />
-      </span>
+      {illustration ? (
+        <div className={cn("animate-settle mb-2 flex items-center justify-center", compact ? "h-24 w-24" : "h-32 w-32 sm:h-36 sm:w-36")}>
+          <Image
+            src={illustration.src}
+            alt={illustration.alt ?? ""}
+            width={144}
+            height={144}
+            unoptimized
+            className="h-full w-full select-none object-contain mix-blend-multiply"
+          />
+        </div>
+      ) : (
+        <span className="glass-chip mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl text-brand">
+          <Icon className="h-5 w-5" aria-hidden />
+        </span>
+      )}
       <h3 className="font-display text-xl font-semibold text-ink">{title}</h3>
       {description ? <p className="mt-1.5 max-w-sm text-sm leading-relaxed text-muted">{description}</p> : null}
       {action ? <div className="mt-5">{action}</div> : null}

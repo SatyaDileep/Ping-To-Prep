@@ -174,7 +174,10 @@ function MenuCard({
               <>
                 <Plus className="h-4 w-4" aria-hidden />
                 Add another
-                <span className="ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sage px-1.5 text-[11px] font-bold text-white">
+                <span
+                  key={inOrder}
+                  className="animate-bump ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sage px-1.5 text-[11px] font-bold text-white"
+                >
                   {inOrder}
                 </span>
               </>
@@ -333,6 +336,7 @@ export function Storefront() {
             ) : filtered.length === 0 ? (
               <EmptyState
                 icon={ChefHat}
+                illustration={{ src: "/images/ui/empty-kitchen.webp", alt: "Wooden rolling pin, whisk, and cocoa bowl" }}
                 title="The oven is just warming up"
                 description="Nothing in this category yet. Try another one."
                 className="mt-4"

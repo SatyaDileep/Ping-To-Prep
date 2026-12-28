@@ -167,6 +167,7 @@ export function AdminDashboard() {
         {dayOrders.length === 0 ? (
           <EmptyState
             icon={ChefHat}
+            illustration={{ src: "/images/ui/empty-kitchen.webp", alt: "Wooden rolling pin, whisk, and cocoa bowl" }}
             title={`Nothing for ${dayLabel.toLowerCase()}.`}
             action={
               <Link

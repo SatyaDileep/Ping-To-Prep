@@ -147,7 +147,10 @@ export function CartBar() {
       <div className="glass-pill-dark pointer-events-auto mx-auto flex max-w-lg animate-rise items-center gap-3 rounded-full p-2 pl-3 text-paper">
         <span className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">
           <ShoppingCart className="h-5 w-5" aria-hidden />
-          <span className="absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold text-espresso">
+          <span
+            key={count}
+            className="animate-bump absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold text-espresso"
+          >
             {count}
           </span>
         </span>

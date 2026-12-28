@@ -319,6 +319,7 @@ export function OrdersView() {
               filter === "active" ? (
                 <EmptyState
                   icon={Sparkles}
+                  illustration={{ src: "/images/ui/empty-bag.webp", alt: "Open empty pastry box" }}
                   className="mt-6"
                   title="No active requests right now"
                   description="Requests you send from the menu will appear here."
