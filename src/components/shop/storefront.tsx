@@ -2,16 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Image from "next/image";
-import {
-  ArrowDown,
-  ArrowRight,
-  Check,
-  ChefHat,
-  Croissant,
-  MessageCircle,
-  Plus,
-  Sparkles,
-} from "lucide-react";
+import { ArrowDown, ChefHat, Croissant, Plus } from "lucide-react";
 import { toast } from "sonner";
 import { PublicHeader } from "@/components/shop/chrome";
 import { Reveal, ScrollProgress } from "@/components/reveal";
@@ -37,32 +28,10 @@ function HeroVisual() {
           sizes="(max-width: 1024px) 92vw, 470px"
           className="object-cover"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-espresso/35 via-transparent to-transparent" aria-hidden />
-        <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3 sm:bottom-6 sm:left-6 sm:right-6">
-          <div className="glass-chip rounded-2xl px-4 py-3">
-            <div className="flex items-center gap-2.5">
-              <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-soft text-brand">
-                <Croissant className="h-[18px] w-[18px]" aria-hidden />
-              </span>
-              <div className="leading-tight">
-                <p className="text-[13px] font-semibold text-ink">Fresh from the oven</p>
-                <p className="mt-0.5 text-[11px] text-muted">Small batches, big flavour.</p>
-              </div>
-            </div>
-          </div>
-          <span className="hidden rounded-full bg-white/70 px-3 py-1.5 text-[11px] font-semibold text-ink shadow-sm backdrop-blur sm:inline-flex lg:mb-14">
-            Made to order · {BUSINESS.city}
-          </span>
-        </div>
-      </div>
-
-      <div className="absolute -right-2 -top-4 z-10 animate-float sm:-right-4 lg:-right-7">
-        <div className="-rotate-[5deg] rounded-2xl bg-gold px-4 py-2.5 text-espresso shadow-[0_14px_30px_-14px_rgba(34,27,22,0.55)]">
-          <p className="flex items-center gap-1.5 font-display text-sm font-semibold">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden />
-            Handmade, always
-          </p>
-        </div>
+        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-espresso/45 via-espresso/10 to-transparent" aria-hidden />
+        <span className="absolute bottom-4 left-4 rounded-full bg-white/80 px-3.5 py-1.5 text-[11px] font-semibold text-ink shadow-sm backdrop-blur sm:bottom-6 sm:left-6">
+          Made to order · {BUSINESS.city}
+        </span>
       </div>
     </div>
   );
@@ -261,38 +230,22 @@ export function Storefront() {
             <div className="relative z-10">
               <div className="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-muted">
                 <span className="h-px w-7 bg-brand" aria-hidden />
-                {BUSINESS.ownerName}&apos;s home kitchen · {BUSINESS.city}
+                {BUSINESS.ownerName}&apos;s kitchen · {BUSINESS.city}
               </div>
               <h1 className="mt-5 font-display text-[2.85rem] font-semibold leading-[0.98] tracking-[-0.035em] text-ink min-[390px]:text-[3.2rem] sm:text-[4.3rem] lg:text-[4.55rem]">
                 Hi, I&apos;m {BUSINESS.ownerFirstName}.
                 <br />
                 <span className="font-light italic text-brand">I bake from my home.</span>
               </h1>
-              <p className="mt-5 max-w-[30rem] text-[15px] leading-relaxed text-muted sm:text-base">
-                Brownies and blondies, baked in small batches in my own kitchen. Pick your favourites, add your
-                details, and send the order to me on WhatsApp. I&apos;ll confirm the rest personally.
+              <p className="mt-5 max-w-[24rem] text-[15px] leading-relaxed text-muted sm:text-base">
+                Brownies, blondies and more — fresh from my oven to your table.
               </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3">
+              <div className="mt-7">
                 <a href="#menu" className={buttonStyles({ size: "lg", className: "group rounded-full px-6" })}>
-                  See the menu
+                  Order now
                   <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden />
                 </a>
-                <a href="#how" className={buttonStyles({ variant: "ghost", size: "lg", className: "rounded-full px-4" })}>
-                  How it works
-                  <ArrowRight className="h-4 w-4" aria-hidden />
-                </a>
-              </div>
-
-              <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-muted">
-                {["Small batches, baked to order", "Order on WhatsApp", "Pickup or delivery"].map((point) => (
-                  <span key={point} className="inline-flex items-center gap-1.5">
-                    <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-sage-soft text-sage">
-                      <Check className="h-2.5 w-2.5" strokeWidth={3} aria-hidden />
-                    </span>
-                    {point}
-                  </span>
-                ))}
               </div>
             </div>
 
@@ -300,23 +253,9 @@ export function Storefront() {
           </div>
         </section>
 
-        {/* Ticker strip */}
-        <div className="glass-pill-dark mx-3 my-2 rounded-full text-paper sm:mx-5">
-          <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-7 gap-y-2 px-4 py-3.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-paper/75 sm:px-6 lg:px-8">
-            <span className="inline-flex items-center gap-2">
-              <Sparkles className="h-3.5 w-3.5 text-gold" aria-hidden />
-              Baked to order
-            </span>
-            <span className="hidden h-1 w-1 rounded-full bg-gold/70 sm:block" aria-hidden />
-            <span>No payment until confirmed</span>
-            <span className="hidden h-1 w-1 rounded-full bg-gold/70 sm:block" aria-hidden />
-            <span className="hidden sm:inline">Order on WhatsApp</span>
-          </div>
-        </div>
-
         {/* Menu */}
         <section id="menu" className="scroll-mt-24">
-          <div className="mx-auto max-w-6xl px-4 pb-4 pt-12 sm:px-6 sm:pt-16 lg:px-8">
+          <div className="mx-auto max-w-6xl px-4 pb-4 pt-12 sm:px-6 sm:pt-14 lg:px-8">
             <Reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand">The menu</p>
@@ -326,7 +265,7 @@ export function Storefront() {
               </div>
               <p className="max-w-[15rem] text-xs leading-relaxed text-muted sm:text-right">
                 {visibleMenu.length > 0
-                  ? `${visibleMenu.length} bakes on the menu`
+                  ? `${visibleMenu.length} bakes · tap one to add it to your bag`
                   : "The menu is being freshly prepared."}
               </p>
             </Reveal>
@@ -383,62 +322,6 @@ export function Storefront() {
           </div>
         </section>
 
-        {/* How it works */}
-        <section id="how" className="mt-20 scroll-mt-24 px-3 sm:px-5">
-          <div className="glass-dark mx-auto max-w-6xl rounded-[2.5rem] px-5 py-12 text-paper sm:px-10 sm:py-14">
-            <Reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold">How it works</p>
-                <h2 className="mt-2.5 max-w-2xl font-display text-[2.1rem] font-semibold leading-[1.05] text-paper sm:text-[2.65rem]">
-                  Ordering takes under a minute.
-                </h2>
-              </div>
-              <a href="#menu" className={buttonStyles({ variant: "secondary", size: "md", className: "shrink-0 self-start rounded-full border-white/15 bg-white/[0.06] text-paper shadow-none hover:border-white/30 hover:bg-white/[0.1] sm:self-auto" })}>
-                Back to the menu
-                <ArrowRight className="h-4 w-4" aria-hidden />
-              </a>
-            </Reveal>
-
-            <div className="mt-10 grid gap-8 md:grid-cols-3 md:gap-6 lg:gap-10">
-              {[
-                {
-                  step: "01",
-                  icon: Croissant,
-                  title: "Pick your bakes",
-                  body: "Choose your favourites and add them to your bag. No account needed.",
-                },
-                {
-                  step: "02",
-                  icon: MessageCircle,
-                  title: "Add your details",
-                  body: "Tell Uma your name, WhatsApp number and when you would like your order.",
-                },
-                {
-                  step: "03",
-                  icon: Check,
-                  title: "Send on WhatsApp",
-                  body: "One tap opens WhatsApp with your order ready to send. Uma confirms the total and timing there.",
-                },
-              ].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <Reveal key={item.step} delay={(Number(item.step) - 1) * 90}>
-                    <div className="relative">
-                      <div className="flex items-center justify-between">
-                        <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-white/[0.07] text-gold ring-1 ring-white/10">
-                          <Icon className="h-5 w-5" aria-hidden />
-                        </span>
-                        <span className="font-display text-4xl font-light text-white/20">{item.step}</span>
-                      </div>
-                      <h3 className="mt-5 font-display text-[1.45rem] font-semibold text-paper">{item.title}</h3>
-                      <p className="mt-2 max-w-xs text-sm leading-relaxed text-paper/60">{item.body}</p>
-                    </div>
-                  </Reveal>
-                );
-              })}
-            </div>
-          </div>
-        </section>
       </main>
     </>
   );
