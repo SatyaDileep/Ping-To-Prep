@@ -778,8 +778,8 @@ export function OrderForm({
       {/* Save bar */}
       <section
         className={cn(
-          "order-5 sticky z-20 flex items-center justify-between gap-3 rounded-full border border-line/80 bg-paper p-2 pl-5 shadow-lift lg:bottom-4",
-          hasBottomNav ? "bottom-[calc(76px+env(safe-area-inset-bottom))]" : "bottom-[calc(16px+env(safe-area-inset-bottom))]",
+          "order-5 flex items-center justify-between gap-3 rounded-full border border-line/80 bg-paper p-2 pl-5 shadow-lift lg:sticky lg:bottom-4 lg:z-20",
+          hasBottomNav ? "mb-2" : "mb-4",
         )}
       >
         <div className="min-w-0 leading-tight">

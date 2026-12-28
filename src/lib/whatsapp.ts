@@ -47,37 +47,41 @@ export function defaultMessageKind(status: OrderStatus): WhatsAppMessageKind {
   }
 }
 
+function encodeWhatsAppText(text: string) {
+  return encodeURIComponent(text.normalize("NFC"));
+}
+
 export function buildWhatsAppMessage(order: Order, kind: WhatsAppMessageKind) {
   const name = order.customer_name.trim().split(/\s+/)[0] || "there";
   const items = itemPhrase(order);
   const when = formatDeliveryLabel(order.delivery_datetime);
   const total = formatINR(order.total_price);
-  const signature = `— ${BUSINESS.name}`;
+  const signature = `- ${BUSINESS.name}`;
 
   switch (kind) {
     case "approved":
-      return `Hi ${name}! 🎉 Great news — your order for ${items} on ${when} is confirmed! ✨\nTotal: ${total}\nWe can't wait to bake this for you. 💛\n${signature}`;
+      return `Hi ${name}! 🎉 Great news - your order for ${items} on ${when} is confirmed! ✨\nTotal: ${total}\nWe can't wait to bake this for you. 💛\n${signature}`;
     case "in_progress":
-      return `Hi ${name}! 👩‍🍳 Your order for ${items} is in the kitchen right now — the warm, buttery kind of progress. 🧁✨\nWe'll message you the moment it's ready. 💛\n${signature}`;
+      return `Hi ${name}! 🧁 Your order for ${items} is baking right now - warm, buttery progress in the kitchen! ✨\nWe'll message you the moment it's ready. 💛\n${signature}`;
     case "dispatched":
       return `Hi ${name}! 🛵✨ Your order for ${items} is on its way today!\nTotal: ${total}\nGet ready for something delicious. 🎂💛\n${signature}`;
     case "completed":
-      return `Hi ${name}! 💛 Hope you're enjoying every bite of your ${items} 🎂✨\nThank you for letting ${BUSINESS.name} be part of your moment. We'd love to hear how it was! 🙏\n${signature}`;
+      return `Hi ${name}! 💛 Hope you're enjoying every bite of your ${items}! 🎂✨\nThank you for letting ${BUSINESS.name} be part of your moment. We'd love to hear how it was! 🙏\n${signature}`;
     case "reminder":
       return `Hi ${name}! 🌸 Just a friendly reminder about your order for ${items}, planned for ${when}.\nReply here if you'd like to change anything. 💛\n${signature}`;
     case "declined":
-      return `Hi ${name}! 💛 Thank you so much for thinking of ${BUSINESS.name}. I'm really sorry — I can't take the order for ${items} on ${when}.\nCould we find another date that works for you? 🙏\n${signature}`;
+      return `Hi ${name}! 💛 Thank you so much for thinking of ${BUSINESS.name}. I'm really sorry - I can't take the order for ${items} on ${when}.\nCould we find another date that works for you? 🙏\n${signature}`;
   }
 }
 
 export function buildWhatsAppUrl(order: Order, kind: WhatsAppMessageKind) {
   const phone = normalizeWhatsAppPhone(order.customer_phone);
   const message = buildWhatsAppMessage(order, kind);
-  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+  return `https://api.whatsapp.com/send?phone=${phone}&text=${encodeWhatsAppText(message)}`;
 }
 
 export function whatsappShareUrl(text: string) {
-  return `https://wa.me/?text=${encodeURIComponent(text)}`;
+  return `https://api.whatsapp.com/send?text=${encodeWhatsAppText(text)}`;
 }
 
 export interface CustomerOrderMessageInput {
@@ -93,11 +97,11 @@ export function buildCustomerOrderMessage(input: CustomerOrderMessageInput) {
   const items = input.lines
     .map(
       (line) =>
-        `• ${line.quantity}× ${line.name} (${line.variantLabel}) — ${formatINR(line.unitPrice * line.quantity)}`,
+        `• ${line.quantity}x ${line.name} (${line.variantLabel}) - ${formatINR(line.unitPrice * line.quantity)}`,
     )
     .join("\n");
   const parts = [
-    `Hi ${BUSINESS.ownerFirstName}! I'd like to place an order from *${BUSINESS.name}*:`,
+    `Hi ${BUSINESS.ownerFirstName}! I'd like to place an order from *${BUSINESS.name}* 🧁:`,
     "",
     items,
     "",
@@ -107,11 +111,11 @@ export function buildCustomerOrderMessage(input: CustomerOrderMessageInput) {
     `*Phone:* ${input.customerPhone}`,
   ];
   if (input.notes.trim()) parts.push(`*Notes:* ${input.notes.trim()}`);
-  parts.push("", "Please confirm if this works. Thanks!");
+  parts.push("", "Please confirm if this works. Thanks! 🙏");
   return parts.join("\n");
 }
 
 export function buildCustomerOrderUrl(message: string) {
   const phone = normalizeWhatsAppPhone(BUSINESS.whatsapp || "919032015506");
-  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
+  return `https://api.whatsapp.com/send?phone=${phone}&text=${encodeWhatsAppText(message)}`;
 }

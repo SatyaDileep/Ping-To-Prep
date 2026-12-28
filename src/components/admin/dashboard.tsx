@@ -100,7 +100,7 @@ function OrderCard({
             >
               {order.customer_name}
             </Link>
-            <OrderNote notes={order.notes} />
+            <OrderNote notes={order.notes} customerName={order.customer_name} />
           </div>
           <p className="shrink-0 font-display text-[1.3rem] font-semibold leading-none tabular-nums text-ink">
             {order.status === "pending" && order.total_price === 0 ? "TBD" : formatINR(order.total_price)}

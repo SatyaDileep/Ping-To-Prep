@@ -445,7 +445,7 @@ export function OrdersList() {
                       />
                     ) : null}
                     <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} />
-                    <OrderNote notes={order.notes} />
+                    <OrderNote notes={order.notes} customerName={order.customer_name} />
                     <Link
                       href={`/admin/orders/${order.id}`}
                       aria-label="Open order"

@@ -89,7 +89,7 @@ function telHref(phone: string) {
 }
 
 function waChatHref(phone: string) {
-  return `https://wa.me/${normalizeWhatsAppPhone(phone)}`;
+  return `https://api.whatsapp.com/send?phone=${normalizeWhatsAppPhone(phone)}`;
 }
 
 function EditOrderSheet({ order, onClose }: { order: Order; onClose: () => void }) {

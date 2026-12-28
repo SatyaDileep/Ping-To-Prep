@@ -1,6 +1,8 @@
 "use client";
 
+import { useState } from "react";
 import { MessageSquare, Phone } from "lucide-react";
+import { Sheet } from "@/components/ui";
 
 export function callablePhone(phone: string) {
   return phone.replace(/\D/g, "").length >= 10;
@@ -24,24 +26,37 @@ export function OrderPhoneIcon({ name, phone }: { name: string; phone: string })
 }
 
 /**
- * Customer note tucked behind a message icon.
- * Uses `display: contents` so the icon sits in the card's name row and the
- * opened note wraps onto its own full-width line below it.
+ * Customer note opened in a centered modal / mobile sheet so inline cards
+ * never expand or distort layout.
  */
-export function OrderNote({ notes }: { notes: string }) {
-  if (!notes.trim()) return null;
+export function OrderNote({ notes, customerName }: { notes: string; customerName?: string }) {
+  const [open, setOpen] = useState(false);
+  const trimmed = notes.trim();
+  if (!trimmed) return null;
+
   return (
-    <details className="contents">
-      <summary
+    <>
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
         aria-label="Show customer note"
         title="Customer note"
-        className={`${ICON_BUTTON} cursor-pointer list-none [&::-webkit-details-marker]:hidden`}
+        className={ICON_BUTTON}
       >
         <MessageSquare className="h-3.5 w-3.5" aria-hidden />
-      </summary>
-      <p className="mt-1 w-full basis-full rounded-xl bg-amber-soft/45 px-3.5 py-2.5 text-[13px] leading-relaxed text-ink ring-1 ring-line/50">
-        <span className="whitespace-pre-line">{notes}</span>
-      </p>
-    </details>
+      </button>
+
+      <Sheet
+        open={open}
+        onClose={() => setOpen(false)}
+        size="sm"
+        eyebrow="Customer note"
+        title={customerName ? customerName : "Order note"}
+      >
+        <div className="rounded-2xl bg-amber-soft/50 px-4 py-3.5 text-[14px] leading-relaxed text-ink ring-1 ring-line/60">
+          <p className="whitespace-pre-line">{trimmed}</p>
+        </div>
+      </Sheet>
+    </>
   );
 }

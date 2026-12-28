@@ -169,6 +169,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { ready, authLoading, dataError, user, orders, refresh, signOut } = useStore();
   const [signingOut, setSigningOut] = useState(false);
+  const [keyboardOpen, setKeyboardOpen] = useState(false);
   const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -179,6 +180,48 @@ export function AdminShell({ children }: { children: ReactNode }) {
       window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     }
   }, [pathname]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const isEditable = (el: EventTarget | null) => {
+      if (!(el instanceof HTMLElement)) return false;
+      const tag = el.tagName;
+      if (tag === "TEXTAREA" || tag === "SELECT") return true;
+      if (tag === "INPUT") {
+        const type = (el as HTMLInputElement).type;
+        return !["checkbox", "radio", "button", "submit", "reset", "range", "color", "file"].includes(type);
+      }
+      return el.isContentEditable;
+    };
+
+    const syncViewport = () => {
+      const vv = window.visualViewport;
+      const isMobile = window.innerWidth < 1024;
+      const shrunk = vv ? window.innerHeight - vv.height > 140 : false;
+      const focused = isEditable(document.activeElement);
+      setKeyboardOpen(isMobile && (shrunk || focused));
+    };
+
+    const onFocusIn = (event: FocusEvent) => {
+      if (window.innerWidth < 1024 && isEditable(event.target)) {
+        setKeyboardOpen(true);
+      }
+    };
+    const onFocusOut = () => {
+      window.setTimeout(syncViewport, 80);
+    };
+
+    document.addEventListener("focusin", onFocusIn);
+    document.addEventListener("focusout", onFocusOut);
+    window.visualViewport?.addEventListener("resize", syncViewport);
+    window.addEventListener("resize", syncViewport);
+    return () => {
+      document.removeEventListener("focusin", onFocusIn);
+      document.removeEventListener("focusout", onFocusOut);
+      window.visualViewport?.removeEventListener("resize", syncViewport);
+      window.removeEventListener("resize", syncViewport);
+    };
+  }, []);
 
   if (authLoading) return <AdminSplash label="Checking your access…" />;
   if (!user) return <AccessGate kind="signed_out" />;
@@ -335,7 +378,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </div>
 
       {/* Mobile bottom navigation — WhatsApp-style anchored edge-to-edge bar */}
-      {pathname === "/admin/orders/new" ? null : (
+      {pathname === "/admin/orders/new" || keyboardOpen ? null : (
       <nav
         className="z-40 shrink-0 border-t border-line/80 bg-white pb-[env(safe-area-inset-bottom,0px)] lg:hidden"
         aria-label="Bakery navigation"
