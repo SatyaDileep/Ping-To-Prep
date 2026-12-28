@@ -111,7 +111,7 @@ export async function POST(request: Request) {
       : [];
 
   const apiKey = (process.env.GEMINI_API_KEY ?? "").trim();
-  const model = (process.env.GEMINI_MODEL ?? "gemini-2.5-flash").trim();
+  const model = (process.env.GEMINI_MODEL ?? "gemini-3.5-flash-lite").trim();
 
   if (!hasAudio && !hasImage && !transcript) {
     if (!isSupabaseConfigured && requestedDemo) {
