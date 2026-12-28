@@ -189,15 +189,31 @@ export async function POST(request: Request) {
     const raw = JSON.parse(cleaned) as unknown;
     const parsed = parsedOrderSchema.parse(raw);
 
+    const metaUsage = result.usageMetadata;
+    const usage = metaUsage
+      ? {
+          promptTokens: metaUsage.promptTokenCount ?? 0,
+          outputTokens: metaUsage.candidatesTokenCount ?? 0,
+          totalTokens: metaUsage.totalTokenCount ?? 0,
+        }
+      : undefined;
+
     return NextResponse.json({
       data: parsed,
-      meta: { source: "gemini", model },
+      meta: { source: "gemini", model, usage },
     });
   } catch (error) {
-    console.error("[parse-order] extraction failed:", error instanceof Error ? error.message : "unknown error");
+    const message = error instanceof Error ? error.message : "unknown error";
+    const isRateLimited = /\b429\b|RESOURCE_EXHAUSTED|quota/i.test(message);
+    console.error("[parse-order] extraction failed:", message);
     return NextResponse.json(
-      { error: "Couldn't process that voice note right now. Review or edit the text below and try again." },
-      { status: 502 },
+      {
+        error: isRateLimited
+          ? "Gemini API rate limit reached. Try again shortly."
+          : "Couldn't process that voice note right now. Review or edit the text below and try again.",
+        rateLimited: isRateLimited,
+      },
+      { status: isRateLimited ? 429 : 502 },
     );
   }
 }

@@ -96,11 +96,19 @@ export async function POST(request: Request) {
     if (!response.ok) {
       const errorText = await response.text().catch(() => "");
       console.error("[draft-whatsapp] generation failed:", errorText.slice(0, 300));
+      if (response.status === 429) {
+        return NextResponse.json({ error: "Gemini API rate limit reached.", rateLimited: true }, { status: 429 });
+      }
       return NextResponse.json({ error: "Could not draft message right now." }, { status: 502 });
     }
 
     const data = (await response.json()) as {
       candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+      usageMetadata?: {
+        promptTokenCount?: number;
+        candidatesTokenCount?: number;
+        totalTokenCount?: number;
+      };
     };
     const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ?? "";
 
@@ -108,7 +116,15 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Empty draft returned." }, { status: 502 });
     }
 
-    return NextResponse.json({ message: rawText });
+    const usage = data.usageMetadata
+      ? {
+          promptTokens: data.usageMetadata.promptTokenCount ?? 0,
+          outputTokens: data.usageMetadata.candidatesTokenCount ?? 0,
+          totalTokens: data.usageMetadata.totalTokenCount ?? 0,
+        }
+      : undefined;
+
+    return NextResponse.json({ message: rawText, usage });
   } catch (error) {
     console.error("[draft-whatsapp] error:", error);
     return NextResponse.json({ error: "Could not draft message right now." }, { status: 500 });

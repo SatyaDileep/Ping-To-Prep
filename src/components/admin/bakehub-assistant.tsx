@@ -5,7 +5,7 @@ import Link from "next/link";
 import { Check, LoaderCircle, Mic, Send, Sparkles, Volume2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button, Sheet } from "@/components/ui";
-import { recordAiUsage } from "@/lib/ai-usage";
+import { recordAiLimitHit, recordAiUsage, type GeminiTokenUsage } from "@/lib/ai-usage";
 import { deliveryDayKey } from "@/lib/admin-format";
 import { BUSINESS } from "@/lib/config";
 import { cn, formatINR, formatTime, toDateInput } from "@/lib/format";
@@ -240,9 +240,12 @@ export function BakehubAssistantButton({ compact = false }: { compact?: boolean 
           },
         }),
       });
-      if (!response.ok) throw new Error("Assistant unavailable");
-      const data = (await response.json()) as { reply: string };
-      recordAiUsage("assistantQueries");
+      if (!response.ok) {
+        if (response.status === 429) recordAiLimitHit();
+        throw new Error("Assistant unavailable");
+      }
+      const data = (await response.json()) as { reply: string; usage?: GeminiTokenUsage };
+      recordAiUsage("assistantQueries", data.usage);
       setMessages((prev) => [
         ...prev,
         { id: `a-${Date.now()}`, role: "assistant", text: data.reply },

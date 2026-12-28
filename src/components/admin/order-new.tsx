@@ -17,7 +17,7 @@ import { toast } from "sonner";
 import { AdminPageHeader } from "@/components/admin/shell";
 import { OrderForm, type FormLine, type OrderFormInitial } from "@/components/admin/order-form";
 import { Button, buttonStyles } from "@/components/ui";
-import { recordAiUsage } from "@/lib/ai-usage";
+import { recordAiLimitHit, recordAiUsage, type GeminiTokenUsage } from "@/lib/ai-usage";
 import { cn, formatINR, toDateInput } from "@/lib/format";
 import { matchParsedItemToMenu } from "@/lib/ocr-match";
 import { useStore } from "@/lib/store";
@@ -268,14 +268,20 @@ export function OrderNew() {
 
         const response = await fetch("/api/parse-order", { method: "POST", body });
         if (response.ok) {
-          const payload = (await response.json()) as { data?: ParsedOrder; meta?: { source?: string } };
+          const payload = (await response.json()) as {
+            data?: ParsedOrder;
+            meta?: { source?: string; usage?: GeminiTokenUsage };
+          };
           if (payload.data) {
             resolved = payload.data;
             sourceMeta = payload.meta?.source === "gemini" ? "gemini" : "local";
             if (sourceMeta === "gemini") {
-              recordAiUsage("voiceParses");
+              recordAiUsage("voiceParses", payload.meta?.usage);
             }
           }
+        } else if (response.status === 429) {
+          recordAiLimitHit();
+          toast.error("Gemini rate limit hit. Using local parser for now.");
         } else if (response.status === 503) {
           setAiAvailable(false);
         }
