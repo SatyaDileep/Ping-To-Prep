@@ -179,7 +179,11 @@ export function OrdersList() {
 
       {/* Toolbar */}
       <div className="mt-6 space-y-3">
-        <div className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist" aria-label="Order filters">
+        <div
+          className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pr-8 [mask-image:linear-gradient(to_right,black_85%,transparent_100%)] sm:mx-0 sm:px-0 sm:[mask-image:none]"
+          role="tablist"
+          aria-label="Order filters"
+        >
           {TABS.map((entry) => {
             const active = entry.id === tab;
             return (
@@ -304,23 +308,23 @@ export function OrdersList() {
                       <CalendarDays className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden />
                       {formatDeliveryLabel(order.delivery_datetime)}
                     </span>
+                    <span className="ml-auto flex shrink-0 items-center gap-1.5">
+                      <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} />
+                    </span>
                   </div>
 
-                  <div className="mt-3.5 flex items-start gap-3">
+                  <div className="mt-3.5 flex flex-wrap items-center gap-3">
                     <Avatar name={order.customer_name} size="md" tone={order.status === "pending" ? "warm" : "sage"} />
-                    <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-                        <Link
-                          href={`/admin/orders/${order.id}`}
-                          className="mr-0.5 font-display text-[1.25rem] font-semibold leading-tight text-ink transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-                        >
-                          {order.customer_name}
-                        </Link>
-                        <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} />
-                        <OrderNote notes={order.notes} />
-                      </div>
+                    <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                      <Link
+                        href={`/admin/orders/${order.id}`}
+                        className="truncate font-display text-[1.25rem] font-semibold leading-tight text-ink transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                      >
+                        {order.customer_name}
+                      </Link>
+                      <OrderNote notes={order.notes} />
                     </div>
-                    <p className="shrink-0 self-start pt-0.5 font-display text-[1.3rem] font-semibold leading-none tabular-nums text-ink">
+                    <p className="shrink-0 font-display text-[1.3rem] font-semibold leading-none tabular-nums text-ink">
                       {formatINR(order.total_price)}
                     </p>
                   </div>

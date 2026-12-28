@@ -31,7 +31,6 @@ import {
   formatTime,
 } from "@/lib/admin-format";
 import { toDateInput as dateInput } from "@/lib/format";
-import { INGREDIENT_STATUS_META } from "@/lib/status";
 import { useStore } from "@/lib/store";
 import type { Order, OrderStatus } from "@/lib/types";
 import { buildWhatsAppUrl, type WhatsAppMessageKind } from "@/lib/whatsapp";
@@ -346,10 +345,10 @@ export function AdminDashboard() {
           <span className="font-semibold text-ink">{stockIssues.length} low stock</span>
           <span className="min-w-0 flex-1 truncate text-muted">
             {stockIssues
-              .slice(0, 3)
-              .map((item) => `${item.name} (${INGREDIENT_STATUS_META[item.status].label.toLowerCase()})`)
-              .join(" · ")}
-            {stockIssues.length > 3 ? ` · +${stockIssues.length - 3}` : ""}
+              .slice(0, 2)
+              .map((item) => item.name)
+              .join(", ")}
+            {stockIssues.length > 2 ? ` +${stockIssues.length - 2}` : ""}
           </span>
           <span className="ml-auto inline-flex shrink-0 items-center gap-1 font-semibold text-brand">
             List

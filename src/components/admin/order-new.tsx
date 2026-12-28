@@ -441,7 +441,6 @@ export function OrderNew() {
   return (
     <div className="mx-auto max-w-4xl">
       <AdminPageHeader
-        eyebrow="New order"
         title="New order"
         actions={
           <Link

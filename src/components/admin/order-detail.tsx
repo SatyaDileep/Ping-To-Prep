@@ -39,12 +39,10 @@ import {
   cn,
   combineLocalDateTime,
   firstName,
-  formatDate,
   formatDateTime,
   formatDeliveryLabel,
   formatINR,
   formatRelative,
-  formatTime,
   shortOrderId,
   toDateInput,
   toTimeInput,
@@ -69,10 +67,10 @@ const STEP_LABELS: Partial<Record<(typeof ORDER_FLOW)[number], string>> = {
 };
 
 const NEXT_STEP: Partial<Record<OrderStatus, { status: OrderStatus; label: string; icon: typeof Check }>> = {
-  pending: { status: "approved", label: "Approve order", icon: Check },
+  pending: { status: "approved", label: "Approve", icon: Check },
   approved: { status: "in_progress", label: "Start baking", icon: ChefHat },
-  in_progress: { status: "dispatched", label: "Mark as dispatched", icon: Send },
-  dispatched: { status: "completed", label: "Mark as completed", icon: Check },
+  in_progress: { status: "dispatched", label: "Dispatch", icon: Send },
+  dispatched: { status: "completed", label: "Complete", icon: Check },
 };
 
 const MESSAGE_KIND_LABELS: Record<WhatsAppMessageKind, string> = {
@@ -434,7 +432,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
         className="inline-flex items-center gap-1.5 rounded-full py-1 text-[13px] font-semibold text-muted transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
       >
         <ArrowLeft className="h-4 w-4" aria-hidden />
-        Order board
+        Orders
       </Link>
 
       <div className="mt-3">
@@ -738,9 +736,6 @@ export function OrderDetail({ orderId }: { orderId: string }) {
               <div className="min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-faint">Delivery / pickup</p>
                 <p className="mt-1 text-sm font-semibold text-ink">{formatDeliveryLabel(order.delivery_datetime)}</p>
-                <p className="mt-0.5 text-xs text-muted">
-                  {formatDate(order.delivery_datetime)} · {formatTime(order.delivery_datetime)}
-                </p>
               </div>
             </div>
           </section>

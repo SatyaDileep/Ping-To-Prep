@@ -339,7 +339,12 @@ export function AdminShell({ children }: { children: ReactNode }) {
                       aria-hidden
                     />
                     {item.href === "/admin/orders" && pendingCount > 0 ? (
-                      <span className="absolute -right-2 -top-1.5 inline-flex h-[14px] min-w-[14px] items-center justify-center rounded-full bg-brand px-1 text-[9px] font-bold leading-none text-white ring-2 ring-white/90">
+                      <span
+                        className={cn(
+                          "absolute -right-2.5 -top-1 inline-flex h-[14px] min-w-[14px] items-center justify-center rounded-full bg-brand px-1 text-[9px] font-bold leading-none text-white ring-2",
+                          active ? "ring-espresso" : "ring-white/90",
+                        )}
+                      >
                         {pendingCount}
                       </span>
                     ) : null}
