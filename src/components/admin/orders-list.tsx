@@ -180,12 +180,6 @@ export function OrdersList() {
         eyebrow="Order board"
         title="All orders"
         subtitle="One list for every order. Move each order to its next step."
-        actions={
-          <Link href="/admin/orders/new" className={buttonStyles({ size: "md", className: "rounded-full px-5" })}>
-            <Plus className="h-4 w-4" aria-hidden />
-            New order
-          </Link>
-        }
       />
 
       {/* Toolbar */}
@@ -310,29 +304,32 @@ export function OrdersList() {
                 <div className="p-4 sm:p-5">
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusPill status={order.status} />
-                    {isActive && (priority === "today" || priority === "tomorrow" || priority === "overdue") ? (
-                      <span className={cn("inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold", priorityMeta.className)}>
-                        <span className={cn("h-1.5 w-1.5 rounded-full", priorityMeta.dotClassName)} aria-hidden />
-                        {priorityMeta.label}
-                      </span>
-                    ) : null}
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold",
+                        isActive && priority !== "later" ? priorityMeta.className : "bg-cream text-muted",
+                      )}
+                    >
+                      <CalendarDays className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden />
+                      {formatDeliveryLabel(order.delivery_datetime)}
+                    </span>
                   </div>
 
                   <div className="mt-3.5 flex items-start gap-3">
                     <Avatar name={order.customer_name} size="md" tone={order.status === "pending" ? "warm" : "sage"} />
                     <div className="min-w-0 flex-1">
-                      <div className="flex flex-wrap items-center gap-2">
+                      <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
                         <Link
                           href={`/admin/orders/${order.id}`}
-                          className="font-display text-[1.25rem] font-semibold leading-tight text-ink transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                          className="mr-0.5 font-display text-[1.25rem] font-semibold leading-tight text-ink transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
                         >
                           {order.customer_name}
                         </Link>
                         <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} />
+                        <OrderNote notes={order.notes} />
                       </div>
-                      <OrderNote notes={order.notes} />
                     </div>
-                    <p className="shrink-0 font-display text-[1.3rem] font-semibold leading-none tabular-nums text-ink">
+                    <p className="shrink-0 self-start pt-0.5 font-display text-[1.3rem] font-semibold leading-none tabular-nums text-ink">
                       {formatINR(order.total_price)}
                     </p>
                   </div>
@@ -346,13 +343,6 @@ export function OrdersList() {
                       </span>
                     ))}
                   </p>
-
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <span className="inline-flex items-center gap-1.5 rounded-full bg-cream px-2.5 py-1.5 text-xs font-semibold text-ink">
-                      <CalendarDays className="h-3.5 w-3.5 text-brand" aria-hidden />
-                      {formatDeliveryLabel(order.delivery_datetime)}
-                    </span>
-                  </div>
 
                   <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line/70 pt-3.5">
                     {order.status === "pending" ? (

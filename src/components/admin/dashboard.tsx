@@ -75,31 +75,29 @@ function OrderCard({
           {/* Time block */}
           <div
             className={cn(
-              "flex h-[58px] w-[84px] shrink-0 flex-col items-center justify-center rounded-2xl leading-none",
+              "flex h-[52px] w-[76px] shrink-0 flex-col items-center justify-center rounded-xl leading-none",
               isCompleted ? "bg-sage-soft text-sage" : priority === "later" ? "bg-cream text-ink" : priorityMeta.className,
             )}
           >
             <span className="text-[9px] font-bold uppercase tracking-[0.12em] opacity-70">Due</span>
-            <span className="mt-1.5 whitespace-nowrap font-display text-[1.05rem] font-semibold">{time}</span>
+            <span className="mt-1.5 whitespace-nowrap font-display text-[0.95rem] font-semibold tabular-nums">{time}</span>
           </div>
 
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
               <Link
                 href={`/admin/orders/${order.id}`}
-                className="truncate font-display text-[1.2rem] font-semibold leading-tight text-ink transition hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                className="mr-0.5 truncate font-display text-[1.2rem] font-semibold leading-tight text-ink transition hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
               >
                 {order.customer_name}
               </Link>
               <StatusPill status={order.status} showDot={false} className="px-2 py-0.5 text-[10px]" />
-            </div>
-            <div className="mt-1.5 flex items-center gap-1.5 empty:hidden">
               <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} />
+              <OrderNote notes={order.notes} />
             </div>
-            <OrderNote notes={order.notes} />
           </div>
 
-          <p className="shrink-0 font-display text-[1.25rem] font-semibold leading-none tabular-nums text-ink">
+          <p className="shrink-0 self-start pt-0.5 font-display text-[1.25rem] font-semibold leading-none tabular-nums text-ink">
             {formatINR(order.total_price)}
           </p>
         </div>
@@ -243,23 +241,15 @@ export function AdminDashboard() {
   return (
     <>
       <AdminPageHeader
+        eyebrow="Today"
         title={`Hello, ${firstName(user?.name ?? "Uma")}.`}
         subtitle={`${formatLongDate(now)} · Here is what needs baking.`}
-        actions={
-          <Link
-            href={`/admin/orders/new?date=${selectedDay}`}
-            className={buttonStyles({ size: "md", className: "rounded-full px-5" })}
-          >
-            <Plus className="h-4 w-4" aria-hidden />
-            New order
-          </Link>
-        }
       />
 
       {/* Day picker */}
       <section className="mt-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="glass-nav flex w-full items-center justify-between gap-0.5 rounded-full p-1.5 sm:w-fit sm:justify-start sm:gap-1">
+          <div className="glass-nav flex w-full min-w-0 items-center justify-between gap-0.5 rounded-full p-1.5 sm:w-fit sm:justify-start sm:gap-1">
             <button
               type="button"
               onClick={() => setSelectedDay(shiftDay(selectedDay, -1))}
@@ -288,7 +278,7 @@ export function AdminDashboard() {
                 </button>
               );
             })}
-            <label className="inline-flex h-9 cursor-pointer items-center gap-1.5 rounded-full px-1.5 text-[13px] font-semibold text-muted transition hover:bg-cream hover:text-ink focus-within:ring-2 focus-within:ring-brand/40 sm:px-3">
+                          <label className="inline-flex h-9 min-w-0 cursor-pointer items-center gap-1.5 rounded-full px-1 text-[13px] font-semibold text-muted transition hover:bg-cream hover:text-ink focus-within:ring-2 focus-within:ring-brand/40 sm:px-3">
               <CalendarDays className="hidden h-4 w-4 text-brand sm:block" aria-hidden />
               <span className="sr-only">Pick a delivery date</span>
               <input
@@ -297,7 +287,7 @@ export function AdminDashboard() {
                 onChange={(event) => {
                   if (event.target.value) setSelectedDay(event.target.value);
                 }}
-                className="w-[92px] appearance-none bg-transparent text-[13px] font-semibold text-ink outline-none sm:w-[108px] [&::-webkit-calendar-picker-indicator]:hidden"
+                className="w-[84px] appearance-none bg-transparent text-[13px] font-semibold text-ink outline-none sm:w-[108px] [&::-webkit-calendar-picker-indicator]:hidden"
               />
             </label>
             <button
