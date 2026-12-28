@@ -9,6 +9,8 @@ export const BUSINESS = {
   city: env(process.env.NEXT_PUBLIC_BUSINESS_CITY, "Hyderabad"),
   // Default WhatsApp order destination. Override with NEXT_PUBLIC_BUSINESS_WHATSAPP if needed.
   whatsapp: (process.env.NEXT_PUBLIC_BUSINESS_WHATSAPP ?? "919032015506").replace(/[^\d]/g, ""),
+  // Optional Google Maps review link appended to WhatsApp updates when set.
+  googleReviewUrl: (process.env.NEXT_PUBLIC_GOOGLE_REVIEW_URL ?? "").trim(),
   tagline: "Homemade brownies and blondies, baked fresh to order.",
 } as const;
 

@@ -16,6 +16,7 @@ import {
   Quote,
   ReceiptText,
   Send,
+  Sparkles,
   SquarePen,
   Trash2,
 } from "lucide-react";
@@ -51,6 +52,7 @@ import {
   toDateInput,
   toTimeInput,
 } from "@/lib/format";
+import { BUSINESS } from "@/lib/config";
 import { ORDER_FLOW, ORDER_STATUS_META } from "@/lib/status";
 import { useStore } from "@/lib/store";
 import type { Order, OrderStatus } from "@/lib/types";
@@ -322,6 +324,9 @@ export function OrderDetail({ orderId }: { orderId: string }) {
 
   const [busyStatus, setBusyStatus] = useState<OrderStatus | null>(null);
   const [messageKind, setMessageKind] = useState<WhatsAppMessageKind | null>(null);
+  const [waTone, setWaTone] = useState<"warm" | "playful" | "short">("warm");
+  const [customMessage, setCustomMessage] = useState<string | null>(null);
+  const [drafting, setDrafting] = useState(false);
   const [copied, setCopied] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -355,10 +360,46 @@ export function OrderDetail({ orderId }: { orderId: string }) {
 
   const effectiveKind = messageKind ?? defaultMessageKind(order.status);
   const messagePreview = buildWhatsAppMessage(order, effectiveKind);
+  const activeMessage = customMessage ?? messagePreview;
   const nextStep = NEXT_STEP[order.status];
   const currentIndex = ORDER_FLOW.indexOf(order.status);
   const isClosed = order.status === "rejected" || order.status === "cancelled";
   const customerFirst = firstName(order.customer_name);
+
+  async function handleDraftMessage(toneOverride?: "warm" | "playful" | "short") {
+    if (!order) return;
+    const tone = toneOverride ?? waTone;
+    setWaTone(tone);
+    setDrafting(true);
+    try {
+      const response = await fetch("/api/draft-whatsapp", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          kind: effectiveKind,
+          tone,
+          items: order.items_json.map((item) => `${item.quantity} × ${item.name} (${item.variant_label})`),
+          deliveryLabel: formatDeliveryLabel(order.delivery_datetime),
+          notes: order.notes || undefined,
+          includeReview: effectiveKind === "completed" || effectiveKind === "dispatched",
+        }),
+      });
+      if (!response.ok) {
+        const payload = (await response.json().catch(() => ({}))) as { error?: string };
+        throw new Error(payload.error || "Could not craft message right now.");
+      }
+      const data = (await response.json()) as { message: string };
+      let personalized = data.message.replace(/\{\{NAME\}\}/g, customerFirst);
+      if (BUSINESS.googleReviewUrl) {
+        personalized = personalized.replace(/\{\{REVIEW_URL\}\}/g, BUSINESS.googleReviewUrl);
+      }
+      setCustomMessage(personalized);
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not craft message. Using standard template.");
+    } finally {
+      setDrafting(false);
+    }
+  }
 
   async function changeStatus(nextStatus: OrderStatus, options: { announce?: boolean } = {}) {
     if (!order || busyStatus) return;
@@ -783,7 +824,14 @@ export function OrderDetail({ orderId }: { orderId: string }) {
 
             <div className="mt-4">
               <Field label="Message type" htmlFor="wa-kind">
-                <Select id="wa-kind" value={effectiveKind} onChange={(event) => setMessageKind(event.target.value as WhatsAppMessageKind)}>
+                <Select
+                  id="wa-kind"
+                  value={effectiveKind}
+                  onChange={(event) => {
+                    setMessageKind(event.target.value as WhatsAppMessageKind);
+                    setCustomMessage(null);
+                  }}
+                >
                   {MESSAGE_KINDS.map((kind) => (
                     <option key={kind} value={kind}>
                       {MESSAGE_KIND_LABELS[kind]}
@@ -793,19 +841,64 @@ export function OrderDetail({ orderId }: { orderId: string }) {
               </Field>
             </div>
 
-            <div className="mt-3 rounded-2xl rounded-tl-md bg-[#e7f6ec] px-3.5 py-3 text-[13px] leading-relaxed text-[#143d28] ring-1 ring-[#1f8f55]/15">
-              <p className="whitespace-pre-line">{messagePreview}</p>
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <div className="inline-flex rounded-full bg-cream p-0.5 ring-1 ring-line/60">
+                {(["warm", "playful", "short"] as const).map((tone) => (
+                  <button
+                    key={tone}
+                    type="button"
+                    onClick={() => setWaTone(tone)}
+                    className={cn(
+                      "rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize transition-colors",
+                      waTone === tone ? "bg-espresso text-paper shadow-xs" : "text-muted hover:text-ink",
+                    )}
+                  >
+                    {tone}
+                  </button>
+                ))}
+              </div>
+              <Button
+                variant="secondary"
+                size="sm"
+                loading={drafting}
+                onClick={() => void handleDraftMessage()}
+                className="h-8 rounded-full px-3 text-xs"
+              >
+                <Sparkles className="h-3.5 w-3.5 text-brand" aria-hidden />
+                {customMessage ? "Rewrite" : "Craft note"}
+              </Button>
+            </div>
 
+            <div className="mt-3 rounded-2xl rounded-tl-md bg-[#e7f6ec] p-2.5 ring-1 ring-[#1f8f55]/15">
+              <textarea
+                value={activeMessage}
+                onChange={(event) => setCustomMessage(event.target.value)}
+                rows={4}
+                aria-label="WhatsApp message text"
+                className="w-full resize-y bg-transparent px-1 py-0.5 text-[13px] leading-relaxed text-[#143d28] focus:outline-none"
+              />
             </div>
 
             <div className="mt-3.5 space-y-2.5">
-              <WhatsAppButton
-                order={order}
-                kind={effectiveKind}
-                label="Send on WhatsApp"
-                size="md"
-                className="w-full rounded-2xl"
-              />
+              {phoneDigits.length >= 10 ? (
+                <a
+                  href={`https://wa.me/${phoneDigits}?text=${encodeURIComponent(activeMessage)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className={buttonStyles({ size: "md", className: "w-full rounded-2xl" })}
+                >
+                  <WhatsAppGlyph className="h-4 w-4" />
+                  Send on WhatsApp
+                </a>
+              ) : (
+                <WhatsAppButton
+                  order={order}
+                  kind={effectiveKind}
+                  label="Send on WhatsApp"
+                  size="md"
+                  className="w-full rounded-2xl"
+                />
+              )}
               <Button variant="secondary" size="md" className="w-full rounded-2xl" onClick={() => void handleCopy()}>
                 {copied ? <Check className="h-4 w-4 text-sage" aria-hidden /> : <Copy className="h-4 w-4" aria-hidden />}
                 {copied ? "Copied" : "Copy message"}

@@ -411,43 +411,70 @@ export function OrderForm({
             No bakes are available on the menu right now. Add a custom item below.
           </p>
         ) : (
-          <div className="mt-4 flex flex-wrap gap-2">
+          <ul className="mt-4 divide-y divide-line/60 overflow-hidden rounded-2xl border border-line/70 bg-white/50">
             {menuItems.map((item) => {
               const variant = primaryVariant(item);
-              const count = lines
-                .filter((line) => line.menu_item_id === item.id)
-                .reduce((sum, line) => sum + line.quantity, 0);
+              const matchingLines = lines.filter((line) => line.menu_item_id === item.id);
+              const count = matchingLines.reduce((sum, line) => sum + line.quantity, 0);
               const active = count > 0;
+              const lastLine = matchingLines[matchingLines.length - 1];
               return (
-                <button
+                <li
                   key={item.id}
-                  type="button"
-                  onClick={() => addMenuItem(item.id)}
-                  aria-pressed={active}
                   className={cn(
-                    "group inline-flex items-center gap-2 rounded-2xl border px-3 py-2 text-left text-[13px] font-semibold transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 active:scale-[0.97]",
-                    active
-                      ? "border-brand bg-brand-soft text-brand-dark shadow-sm"
-                      : "glass-chip text-ink hover:border-brand/40 hover:bg-white/45",
+                    "flex items-center justify-between gap-3 px-3.5 py-2.5 transition-colors",
+                    active ? "bg-brand-soft/45" : "hover:bg-white/60",
                   )}
                 >
-                  <span className="min-w-0">
-                    <span className="block max-w-[190px] truncate leading-tight">{item.name}</span>
-                    <span className={cn("mt-0.5 block text-[11px] font-medium", active ? "text-brand-dark/75" : "text-muted")}>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-[13.5px] font-semibold leading-tight text-ink">{item.name}</p>
+                    <p className="mt-0.5 truncate text-[11.5px] text-muted tabular-nums">
                       {formatINR(variant.selling_price)} · {variant.label}
-                    </span>
-                  </span>
-                  {active ? (
-                    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-brand px-1.5 text-[11px] font-bold text-white">
+                    </p>
+                  </div>
+                  <div className="inline-flex shrink-0 items-center gap-1 rounded-full border border-line/80 bg-white p-0.5 shadow-xs">
+                    <button
+                      type="button"
+                      disabled={!active}
+                      aria-label={`Remove one ${item.name}`}
+                      onClick={() => {
+                        if (!lastLine) return;
+                        if (lastLine.quantity <= 1) {
+                          removeLine(lastLine.key);
+                        } else {
+                          updateLine(lastLine.key, { quantity: lastLine.quantity - 1 });
+                        }
+                      }}
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-full text-ink transition hover:bg-cream disabled:opacity-30 active:scale-95"
+                    >
+                      <Minus className="h-3.5 w-3.5" aria-hidden />
+                    </button>
+                    <span
+                      className={cn(
+                        "min-w-[1.5rem] text-center text-[13px] font-bold tabular-nums",
+                        active ? "text-brand-dark" : "text-faint",
+                      )}
+                    >
                       {count}
                     </span>
-                  ) : (
-                    <Plus className="h-3.5 w-3.5 text-faint transition group-hover:text-brand" aria-hidden />
-                  )}
-                </button>
+                    <button
+                      type="button"
+                      aria-label={`Add one ${item.name}`}
+                      onClick={() => addMenuItem(item.id)}
+                      className={cn(
+                        "inline-flex h-8 w-8 items-center justify-center rounded-full transition active:scale-95",
+                        active
+                          ? "bg-brand text-white hover:bg-brand-dark"
+                          : "bg-cream text-ink hover:bg-brand hover:text-white",
+                      )}
+                    >
+                      <Plus className="h-3.5 w-3.5" aria-hidden />
+                    </button>
+                  </div>
+                </li>
               );
             })}
-          </div>
+          </ul>
         )}
 
         {errors.lines ? (
