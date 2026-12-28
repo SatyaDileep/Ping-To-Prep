@@ -226,24 +226,24 @@ function titleCaseName(raw: string) {
 
 function extractCustomerName(text: string): string | null {
   const patterns = [
-    /\b(?:order|lead|enquiry|inquiry)\s+(?:for|from)\s+([A-Za-z]+(?:'s\s+[A-Za-z]+|\s+[A-Za-z]+)?)/i,
-    /\b(?:customer|name(?:\s+is)?)\s+([A-Za-z]+(?:\s+[A-Za-z]+)?)/i,
-    /\b(?:for|from)\s+([A-Za-z]+(?:'s\s+(?:wife|husband|friend|sister|brother|mom|mother|dad|father|colleague|boss))?(?:\s+[A-Za-z]+)?)\b/i,
-    /^([A-Za-z]+(?:'s\s+(?:wife|husband|friend|sister|brother|mom|mother|dad|father|colleague|boss))?(?:\s+[A-Za-z]+)?)\s+(?:wants?|wanted|ordered?|needs?|might|may|asked|is asking|called|messaged|texted)\b/i,
+    /\b(?:order|lead|enquiry|inquiry)\s+(?:for|from)\s+([\p{L}\p{M}]+(?:'s\s+[\p{L}\p{M}]+|\s+[\p{L}\p{M}]+)?)/iu,
+    /\b(?:customer|name(?:\s+is)?)\s+([\p{L}\p{M}]+(?:\s+[\p{L}\p{M}]+)?)/iu,
+    /\b(?:for|from)\s+([\p{L}\p{M}]+(?:'s\s+(?:wife|husband|friend|sister|brother|mom|mother|dad|father|colleague|boss))?(?:\s+[\p{L}\p{M}]+)?)/iu,
+    /^([\p{L}\p{M}]+(?:'s\s+(?:wife|husband|friend|sister|brother|mom|mother|dad|father|colleague|boss))?(?:\s+[\p{L}\p{M}]+)?)\s+(?:wants?|wanted|ordered?|needs?|might|may|asked|is asking|called|messaged|texted)\b/iu,
   ];
 
   for (const regex of patterns) {
     const match = text.match(regex);
     if (!match) continue;
     const cleaned = match[1]
-      .replace(/\s+(?:wants?|ordered?|needs?|might|may|for|from|on|at|by|with|tomorrow|today|next|this|and|maybe|who|called|is|was|a|an|the).*$/i, "")
+      .replace(/\s+(?:wants?|ordered?|needs?|might|may|for|from|on|at|by|with|tomorrow|today|next|this|and|maybe|who|called|is|was|a|an|the).*$/iu, "")
       .trim();
     if (!cleaned) continue;
     const firstWord = cleaned.toLowerCase().replace(/'s$/, "").split(/\s+/)[0];
     if (firstWord.length < 2 || NON_NAME_WORDS.has(firstWord)) continue;
     // Keep possessive lead descriptions like "Suresh's friend"
     if (cleaned.includes("'s")) return cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
-    return titleCaseName(cleaned);
+    return /^[a-z]/i.test(cleaned) ? titleCaseName(cleaned) : cleaned;
   }
   return null;
 }
@@ -298,7 +298,8 @@ function extractItems(text: string, menu: MenuItem[]): ParsedOrderItem[] {
     const focused = clause
       .replace(/^.*?\b(?:wants?|wanted|needs?|ordered?|ordering|like|asked for|asking for|interested in|might want|maybe)\s+/i, "")
       .replace(/\b(?:tomorrow|today|tonight|day after tomorrow|this weekend|next \w+|on \w+day|by \d{1,2}(?::\d{2})?\s*(?:am|pm)?|at \d{1,2}(?::\d{2})?\s*(?:am|pm)?).*$/i, "")
-      .replace(/\b(?:for|total|price|quoted|less sugar|no nuts|extra|deliver|pickup|call|phone|number)\b.*$/i, "")
+      .replace(/\b(?:total|price|quoted|less sugar|no nuts|extra|deliver(?:y)?|pickup|pick up|call|phone|number)\b.*$/i, "")
+      .replace(/\bfor\s+(?:₹|rs\.?|inr|\d{2,6})\b.*$/i, "")
       .trim();
 
     if (focused.length < 3) continue;
@@ -394,16 +395,16 @@ const MULTILINGUAL_REPLACEMENTS: Array<[RegExp, string]> = [
   // Telugu — numbers & quantities
   [/అర\s?కేజీ|హాఫ్\s?కేజీ|500\s?గ్రాములు/g, "500g"],
   [/ఒక\s?కేజీ|కేజీ|కిలో/g, "1kg"],
-  [/ఒకటి|ఒక/g, "1"],
-  [/రెండు/g, "2"],
-  [/మూడు/g, "3"],
-  [/నాలుగు/g, "4"],
-  [/ఐదు/g, "5"],
-  [/ఆరు/g, "6"],
-  [/ఏడు/g, "7"],
-  [/ఎనిమిది/g, "8"],
-  [/తొమ్మిది/g, "9"],
-  [/పది/g, "10"],
+  [/(?<![\u0C00-\u0C7F])(?:ఒకటి|ఒక)(?![\u0C00-\u0C7F])/g, "1"],
+  [/(?<![\u0C00-\u0C7F])రెండు(?![\u0C00-\u0C7F])/g, "2"],
+  [/(?<![\u0C00-\u0C7F])మూడు(?![\u0C00-\u0C7F])/g, "3"],
+  [/(?<![\u0C00-\u0C7F])నాలుగు(?![\u0C00-\u0C7F])/g, "4"],
+  [/(?<![\u0C00-\u0C7F])ఐదు(?![\u0C00-\u0C7F])/g, "5"],
+  [/(?<![\u0C00-\u0C7F])ఆరు(?![\u0C00-\u0C7F])/g, "6"],
+  [/(?<![\u0C00-\u0C7F])ఏడు(?![\u0C00-\u0C7F])/g, "7"],
+  [/(?<![\u0C00-\u0C7F])ఎనిమిది(?![\u0C00-\u0C7F])/g, "8"],
+  [/(?<![\u0C00-\u0C7F])తొమ్మిది(?![\u0C00-\u0C7F])/g, "9"],
+  [/(?<![\u0C00-\u0C7F])పది(?![\u0C00-\u0C7F])/g, "10"],
   // Telugu — bakery & order terms
   [/ఎగ్\s?లెస్|ఎగ్‌లెస్/g, "eggless"],
   [/ఎగ్\s?బేస్డ్|ఎగ్‌బేస్డ్/g, "egg-based"],
@@ -422,13 +423,13 @@ const MULTILINGUAL_REPLACEMENTS: Array<[RegExp, string]> = [
   [/ఆర్డర్/g, "order"],
 
   // Hindi — dates & times
-  [/परसों/g, "day after tomorrow"],
-  [/कल/g, "tomorrow"],
-  [/आज/g, "today"],
+  [/(?<![\u0900-\u097F])परसों(?![\u0900-\u097F])/g, "day after tomorrow"],
+  [/(?<![\u0900-\u097F])कल(?![\u0900-\u097F])/g, "tomorrow"],
+  [/(?<![\u0900-\u097F])आज(?![\u0900-\u097F])/g, "today"],
   [/सुबह/g, "morning"],
   [/दोपहर/g, "afternoon"],
-  [/शाम/g, "evening"],
-  [/रात/g, "night"],
+  [/(?<![\u0900-\u097F])शाम(?![\u0900-\u097F])/g, "evening"],
+  [/(?<![\u0900-\u097F])रात(?![\u0900-\u097F])/g, "night"],
   [/रविवार/g, "sunday"],
   [/सोमवार/g, "monday"],
   [/मंगलवार/g, "tuesday"],
@@ -439,16 +440,16 @@ const MULTILINGUAL_REPLACEMENTS: Array<[RegExp, string]> = [
   // Hindi — numbers & quantities
   [/आधा\s?किलो|हाफ\s?केजी|500\s?ग्राम/g, "500g"],
   [/एक\s?किलो|किलो|केजी/g, "1kg"],
-  [/एक/g, "1"],
-  [/दो/g, "2"],
-  [/तीन/g, "3"],
-  [/चार/g, "4"],
-  [/पांच|पाँच/g, "5"],
-  [/छह|छः/g, "6"],
-  [/सात/g, "7"],
-  [/आठ/g, "8"],
-  [/नौ/g, "9"],
-  [/दस/g, "10"],
+  [/(?<![\u0900-\u097F])एक(?![\u0900-\u097F])/g, "1"],
+  [/(?<![\u0900-\u097F])दो(?![\u0900-\u097F])/g, "2"],
+  [/(?<![\u0900-\u097F])तीन(?![\u0900-\u097F])/g, "3"],
+  [/(?<![\u0900-\u097F])चार(?![\u0900-\u097F])/g, "4"],
+  [/(?<![\u0900-\u097F])(?:पांच|पाँच)(?![\u0900-\u097F])/g, "5"],
+  [/(?<![\u0900-\u097F])(?:छह|छः)(?![\u0900-\u097F])/g, "6"],
+  [/(?<![\u0900-\u097F])सात(?![\u0900-\u097F])/g, "7"],
+  [/(?<![\u0900-\u097F])आठ(?![\u0900-\u097F])/g, "8"],
+  [/(?<![\u0900-\u097F])नौ(?![\u0900-\u097F])/g, "9"],
+  [/(?<![\u0900-\u097F])दस(?![\u0900-\u097F])/g, "10"],
   // Hindi — bakery & order terms
   [/एग\s?लेस|एगलेस/g, "eggless"],
   [/एग\s?बेस्ड|एगबेस्ड/g, "egg-based"],

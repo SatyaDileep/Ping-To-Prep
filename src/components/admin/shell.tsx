@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -169,6 +169,16 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { ready, authLoading, dataError, user, orders, refresh, signOut } = useStore();
   const [signingOut, setSigningOut] = useState(false);
+  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (scrollContainerRef.current) {
+      scrollContainerRef.current.scrollTop = 0;
+    }
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
+    }
+  }, [pathname]);
 
   if (authLoading) return <AdminSplash label="Checking your access…" />;
   if (!user) return <AccessGate kind="signed_out" />;
@@ -302,7 +312,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain lg:overflow-visible lg:pl-[270px]">
+      <div
+        ref={scrollContainerRef}
+        className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain lg:overflow-visible lg:pl-[270px]"
+      >
         <main className={cn("mx-auto w-full max-w-[1340px] px-4 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8 xl:px-10", pathname === "/admin/orders/new" ? "pb-8" : "pb-6")}>
           {dataError ? (
             <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-[#f0c9c3] bg-[#fbe4e1] px-4 py-3 text-[13px] text-[#8f3427] sm:flex-row sm:items-center sm:justify-between">
@@ -324,7 +337,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       {/* Mobile bottom navigation — WhatsApp-style anchored edge-to-edge bar */}
       {pathname === "/admin/orders/new" ? null : (
       <nav
-        className="z-40 shrink-0 border-t border-line/80 bg-white/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-xl lg:hidden"
+        className="z-40 shrink-0 border-t border-line/80 bg-white pb-[env(safe-area-inset-bottom,0px)] lg:hidden"
         aria-label="Bakery navigation"
       >
         <div className="mx-auto flex h-[58px] w-full max-w-lg items-center gap-1 px-2">

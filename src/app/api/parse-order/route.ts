@@ -12,6 +12,14 @@ import { getSupabaseServerClient } from "@/lib/supabase/server";
 
 export const maxDuration = 45;
 
+export async function GET() {
+  const apiKey = (process.env.GEMINI_API_KEY ?? "").trim();
+  return NextResponse.json(
+    { ai: Boolean(apiKey) },
+    { headers: { "Cache-Control": "no-store" } },
+  );
+}
+
 const MAX_AUDIO_BYTES = 10 * 1024 * 1024;
 const MAX_IMAGE_BYTES = 6 * 1024 * 1024;
 

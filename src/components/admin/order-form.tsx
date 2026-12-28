@@ -49,6 +49,7 @@ export interface OrderFormProps {
   onCancel?: () => void;
   cancelLabel?: string;
   saveLabel?: string;
+  hasBottomNav?: boolean;
 }
 
 function dateInput(offsetDays: number) {
@@ -160,6 +161,7 @@ export function OrderForm({
   onCancel,
   cancelLabel = "Cancel",
   saveLabel = "Save order",
+  hasBottomNav = true,
 }: OrderFormProps) {
   const { menu, createOrder } = useStore();
   const menuItems = useMemo(
@@ -774,7 +776,12 @@ export function OrderForm({
       </section>
 
       {/* Save bar */}
-      <section className="order-5 sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 flex items-center justify-between gap-3 rounded-full border border-line/80 bg-paper/95 p-2 pl-5 shadow-lift backdrop-blur-md lg:bottom-4">
+      <section
+        className={cn(
+          "order-5 sticky z-20 flex items-center justify-between gap-3 rounded-full border border-line/80 bg-paper p-2 pl-5 shadow-lift lg:bottom-4",
+          hasBottomNav ? "bottom-[calc(76px+env(safe-area-inset-bottom))]" : "bottom-[calc(16px+env(safe-area-inset-bottom))]",
+        )}
+      >
         <div className="min-w-0 leading-tight">
           <p className="font-display text-[1.45rem] font-semibold tabular-nums text-ink">
             {isLead && orderTotal === 0 ? "Lead" : formatINR(orderTotal)}

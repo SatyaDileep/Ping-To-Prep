@@ -100,16 +100,21 @@ export function PublicHeader() {
   const [hide, setHide] = useState(false);
 
   useEffect(() => {
-    let lastY = window.scrollY;
+    let lastY = Math.max(0, window.scrollY);
     let frame = 0;
     const onScroll = () => {
       if (frame) return;
       frame = window.requestAnimationFrame(() => {
-        const y = window.scrollY;
-        const diff = y - lastY;
-        if (Math.abs(diff) > 8) {
-          setHide(diff > 0 && y > 80);
+        const y = Math.max(0, window.scrollY);
+        if (y <= 60) {
+          setHide(false);
           lastY = y;
+        } else {
+          const diff = y - lastY;
+          if (Math.abs(diff) > 12) {
+            setHide(diff > 0);
+            lastY = y;
+          }
         }
         frame = 0;
       });
@@ -124,8 +129,8 @@ export function PublicHeader() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 px-3 pt-3 transition-transform duration-300 ease-out will-change-transform sm:px-5",
-        hide ? "-translate-y-[130%]" : "translate-y-0",
+        "sticky top-0 z-40 px-3 pt-3 transition-transform duration-200 ease-out sm:px-5",
+        hide ? "-translate-y-[120%]" : "translate-y-0",
       )}
     >
       <div className="glass-nav mx-auto flex h-[58px] max-w-6xl items-center justify-between gap-3 rounded-full pl-3 pr-2 sm:pl-4 sm:pr-2.5">

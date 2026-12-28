@@ -158,6 +158,7 @@ export function OrderNew() {
   }, [dateParam]);
 
   const [lang, setLang] = useState<LangCode>("en-IN");
+  const [aiAvailable, setAiAvailable] = useState<boolean | null>(null);
   const [listening, setListening] = useState(false);
   const [parsing, setParsing] = useState(false);
   const [seconds, setSeconds] = useState(0);
@@ -172,10 +173,12 @@ export function OrderNew() {
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
   const chunksRef = useRef<Blob[]>([]);
-  const finalTranscriptRef = useRef("");
+  const baseTranscriptRef = useRef("");
+  const sessionFinalRef = useRef("");
   const interimRef = useRef("");
   const timerRef = useRef<number | null>(null);
   const stoppingRef = useRef(false);
+  const unmountedRef = useRef(false);
 
   const activeMenuNames = useMemo(
     () => menu.filter((item) => !item.is_archived).map((item) => item.name),
@@ -187,13 +190,36 @@ export function OrderNew() {
     [parsed, menu],
   );
 
+  useEffect(() => {
+    unmountedRef.current = false;
+    let active = true;
+    fetch("/api/parse-order", { method: "GET", cache: "no-store" })
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload: { ai?: boolean } | null) => {
+        if (!active) return;
+        setAiAvailable(Boolean(payload?.ai));
+      })
+      .catch(() => {
+        if (active) setAiAvailable(false);
+      });
+    return () => {
+      active = false;
+      unmountedRef.current = true;
+      cleanupAudioResources();
+    };
+  }, []);
+
   function cleanupAudioResources() {
+    stoppingRef.current = true;
     if (timerRef.current !== null) {
       window.clearInterval(timerRef.current);
       timerRef.current = null;
     }
     if (recognitionRef.current) {
       try {
+        recognitionRef.current.onend = null;
+        recognitionRef.current.onresult = null;
+        recognitionRef.current.onerror = null;
         recognitionRef.current.abort();
       } catch {
         // Ignore abort errors after stop
@@ -202,6 +228,8 @@ export function OrderNew() {
     }
     if (recorderRef.current && recorderRef.current.state !== "inactive") {
       try {
+        recorderRef.current.onstop = null;
+        recorderRef.current.ondataavailable = null;
         recorderRef.current.stop();
       } catch {
         // Ignore stop errors
@@ -213,12 +241,6 @@ export function OrderNew() {
       streamRef.current = null;
     }
   }
-
-  useEffect(() => {
-    return () => {
-      cleanupAudioResources();
-    };
-  }, []);
 
   async function runParse(text: string, audioBlob: Blob | null) {
     const cleanText = text.trim();
@@ -232,12 +254,14 @@ export function OrderNew() {
     let resolved: ParsedOrder | null = null;
     let sourceMeta: "gemini" | "local" = "local";
 
-    // Try Gemini server parsing when audio is present (for Telugu/Hindi/Hinglish translation) or text is rich.
-    if (audioBlob && audioBlob.size > 0) {
+    // Call server API when Gemini is available (audio or rich text).
+    if (aiAvailable !== false && ((audioBlob && audioBlob.size > 0) || cleanText.length >= 6)) {
       try {
         const body = new FormData();
-        const ext = audioBlob.type.includes("mp4") ? "m4a" : audioBlob.type.includes("ogg") ? "ogg" : "webm";
-        body.append("audio", new File([audioBlob], `voice.${ext}`, { type: audioBlob.type || "audio/webm" }));
+        if (audioBlob && audioBlob.size > 0) {
+          const ext = audioBlob.type.includes("mp4") ? "m4a" : audioBlob.type.includes("ogg") ? "ogg" : "webm";
+          body.append("audio", new File([audioBlob], `voice.${ext}`, { type: audioBlob.type || "audio/webm" }));
+        }
         if (cleanText) body.append("transcript", cleanText);
         if (activeMenuNames.length > 0) body.append("menu", activeMenuNames.join("\n"));
 
@@ -248,32 +272,22 @@ export function OrderNew() {
             resolved = payload.data;
             sourceMeta = payload.meta?.source === "gemini" ? "gemini" : "local";
           }
+        } else if (response.status === 503) {
+          setAiAvailable(false);
         }
       } catch {
         // Fall through cleanly to local deterministic transcript parser
-      }
-    } else if (cleanText.length >= 6) {
-      try {
-        const body = new FormData();
-        body.append("transcript", cleanText);
-        if (activeMenuNames.length > 0) body.append("menu", activeMenuNames.join("\n"));
-        const response = await fetch("/api/parse-order", { method: "POST", body });
-        if (response.ok) {
-          const payload = (await response.json()) as { data?: ParsedOrder; meta?: { source?: string } };
-          if (payload.data) {
-            resolved = payload.data;
-            sourceMeta = payload.meta?.source === "gemini" ? "gemini" : "local";
-          }
-        }
-      } catch {
-        // Fall through cleanly to local parser
       }
     }
 
     if (!resolved) {
       if (!cleanText) {
         setParsing(false);
-        setMicHint("Couldn't transcribe audio automatically. Type a quick line below or allow speech recognition.");
+        setMicHint(
+          lang === "en-IN"
+            ? "Couldn't transcribe audio automatically. Type a quick line below or allow speech recognition."
+            : "No transcript captured. For reliable Telugu/Hindi on every phone, add GEMINI_API_KEY in Vercel, or type the note below.",
+        );
         return;
       }
       resolved = parseOrderFromTranscript(cleanText, menu);
@@ -284,10 +298,85 @@ export function OrderNew() {
     setParsedMeta(sourceMeta);
     if (resolved.transcript && !cleanText) {
       setTranscript(resolved.transcript);
+      baseTranscriptRef.current = resolved.transcript;
     }
     setFormKey((k) => k + 1);
     setParsing(false);
     toast.success(resolved.is_lead ? "Lead draft ready to review." : "Order draft ready to review.");
+  }
+
+  function startSpeechRecognitionSession(SpeechCtor: SpeechRecognitionCtor) {
+    const recognition = new SpeechCtor();
+    recognition.lang = lang;
+    // Avoid continuous=true duplication bugs on mobile Chrome; restart cleanly on end while active.
+    recognition.continuous = false;
+    recognition.interimResults = true;
+
+    recognition.onresult = (event) => {
+      let sessionFinal = "";
+      let live = "";
+      for (let i = 0; i < event.results.length; i += 1) {
+        const res = event.results[i];
+        const chunk = (res[0]?.transcript ?? "").trim();
+        if (!chunk) continue;
+        if (res.isFinal) {
+          sessionFinal = sessionFinal ? `${sessionFinal} ${chunk}` : chunk;
+        } else {
+          live = live ? `${live} ${chunk}` : chunk;
+        }
+      }
+      sessionFinalRef.current = sessionFinal;
+      interimRef.current = live;
+      const combinedFinal = [baseTranscriptRef.current, sessionFinal].filter(Boolean).join(" ").trim();
+      setTranscript(combinedFinal);
+      setInterim(live);
+    };
+
+    recognition.onerror = (event) => {
+      if (event.error === "aborted") return;
+      if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+        stoppingRef.current = true;
+        setMicHint("Microphone permission denied. Allow mic access in browser settings or type below.");
+      } else if (event.error === "audio-capture") {
+        stoppingRef.current = true;
+        setMicHint("No microphone available. Check device mic or type the note below.");
+      } else if (event.error === "language-not-supported") {
+        stoppingRef.current = true;
+        setMicHint(
+          `Your phone browser doesn't support ${lang} speech recognition. Switch to EN, type below, or add GEMINI_API_KEY in Vercel.`,
+        );
+      } else if (event.error === "network") {
+        stoppingRef.current = true;
+        setMicHint("Speech service hit a network error. Try again or type the note below.");
+      }
+      // "no-speech" simply triggers onend where we cleanly restart or stop.
+    };
+
+    recognition.onend = () => {
+      if (sessionFinalRef.current) {
+        baseTranscriptRef.current = [baseTranscriptRef.current, sessionFinalRef.current].filter(Boolean).join(" ").trim();
+        sessionFinalRef.current = "";
+        setTranscript(baseTranscriptRef.current);
+      }
+      interimRef.current = "";
+      setInterim("");
+
+      if (stoppingRef.current || unmountedRef.current) {
+        recognitionRef.current = null;
+        return;
+      }
+
+      // Restart cleanly for continuous dictation across sentences on mobile browsers.
+      try {
+        startSpeechRecognitionSession(SpeechCtor);
+      } catch {
+        recognitionRef.current = null;
+        void stopListening();
+      }
+    };
+
+    recognition.start();
+    recognitionRef.current = recognition;
   }
 
   async function startListening() {
@@ -297,18 +386,21 @@ export function OrderNew() {
     setInterim("");
     setSeconds(0);
     chunksRef.current = [];
-    finalTranscriptRef.current = transcript.trim();
+    baseTranscriptRef.current = transcript.trim();
+    sessionFinalRef.current = "";
+    interimRef.current = "";
 
     const SpeechCtor = getSpeechRecognitionCtor();
-    const canRecord = typeof navigator !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia) && typeof MediaRecorder !== "undefined";
+    const canRecord =
+      typeof navigator !== "undefined" &&
+      Boolean(navigator.mediaDevices?.getUserMedia) &&
+      typeof MediaRecorder !== "undefined";
 
-    if (!SpeechCtor && !canRecord) {
-      setMicHint("Voice recording isn't supported in this browser. Type or paste the note below instead.");
-      return;
-    }
+    // IMPORTANT: Never open MediaRecorder and SpeechRecognition at the same time.
+    // Dual mic capture stalls/drops results on iOS Safari and many Android browsers.
+    const useServerAudio = aiAvailable === true && canRecord;
 
-    // Start MediaRecorder if available so Gemini audio translation works when configured.
-    if (canRecord) {
+    if (useServerAudio) {
       try {
         const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
         streamRef.current = stream;
@@ -320,53 +412,23 @@ export function OrderNew() {
         recorder.start(250);
         recorderRef.current = recorder;
       } catch {
-        if (!SpeechCtor) {
-          setMicHint("Microphone access was blocked. Allow mic permission or type the order below.");
-          return;
-        }
+        setMicHint("Microphone access was blocked. Allow mic permission or type the order below.");
+        return;
       }
-    }
-
-    // Start browser SpeechRecognition for instant live transcript preview & zero-key parsing.
-    if (SpeechCtor) {
+    } else if (SpeechCtor) {
       try {
-        const recognition = new SpeechCtor();
-        recognition.lang = lang;
-        recognition.continuous = true;
-        recognition.interimResults = true;
-        recognition.onresult = (event) => {
-          let finalized = finalTranscriptRef.current;
-          let live = "";
-          for (let i = event.resultIndex; i < event.results.length; i += 1) {
-            const chunk = event.results[i][0]?.transcript ?? "";
-            if (event.results[i].isFinal) {
-              finalized = `${finalized} ${chunk}`.trim();
-            } else {
-              live = `${live} ${chunk}`.trim();
-            }
-          }
-          finalTranscriptRef.current = finalized;
-          interimRef.current = live;
-          setTranscript(finalized);
-          setInterim(live);
-        };
-        recognition.onerror = (event) => {
-          if (event.error === "not-allowed" || event.error === "service-not-allowed") {
-            setMicHint("Microphone permission denied. You can still type or paste the note below.");
-          }
-        };
-        recognition.onend = () => {
-          if (!stoppingRef.current && recorderRef.current?.state !== "recording") {
-            setListening(false);
-            interimRef.current = "";
-            setInterim("");
-          }
-        };
-        recognition.start();
-        recognitionRef.current = recognition;
+        startSpeechRecognitionSession(SpeechCtor);
       } catch {
-        // MediaRecorder alone can still capture audio
+        setMicHint("Couldn't start voice recognition on this browser. Type or paste the note below.");
+        return;
       }
+    } else {
+      setMicHint(
+        canRecord
+          ? "Live browser speech isn't supported on this phone. Add GEMINI_API_KEY in Vercel for universal audio support, or type below."
+          : "Voice recording isn't supported in this browser. Type or paste the note below instead.",
+      );
+      return;
     }
 
     setListening(true);
@@ -393,6 +455,7 @@ export function OrderNew() {
 
     if (recognitionRef.current) {
       try {
+        recognitionRef.current.onend = null;
         recognitionRef.current.stop();
       } catch {
         // Ignore stop errors
@@ -400,7 +463,13 @@ export function OrderNew() {
       recognitionRef.current = null;
     }
 
-    const combinedText = `${finalTranscriptRef.current} ${interimRef.current}`.replace(/\s+/g, " ").trim();
+    const combinedText = [baseTranscriptRef.current, sessionFinalRef.current, interimRef.current]
+      .filter(Boolean)
+      .join(" ")
+      .replace(/\s+/g, " ")
+      .trim();
+    baseTranscriptRef.current = combinedText;
+    sessionFinalRef.current = "";
     interimRef.current = "";
     setTranscript(combinedText);
     setInterim("");
@@ -430,17 +499,26 @@ export function OrderNew() {
 
     if (combinedText || audioBlob) {
       await runParse(combinedText, audioBlob);
+    } else if (!micHint) {
+      setMicHint(
+        lang === "en-IN"
+          ? "Nothing heard. Tap the mic and speak clearly, or type below."
+          : `Nothing heard in ${lang}. Many phones lack local ${lang} speech packs — switch to EN, type below, or add GEMINI_API_KEY in Vercel.`,
+      );
     }
   }
 
   function resetVoice() {
     cleanupAudioResources();
+    stoppingRef.current = false;
     setListening(false);
     setParsing(false);
     setSeconds(0);
     setTranscript("");
     setInterim("");
-    finalTranscriptRef.current = "";
+    baseTranscriptRef.current = "";
+    sessionFinalRef.current = "";
+    interimRef.current = "";
     setMicHint(null);
     setParsed(null);
     setParsedMeta(null);
@@ -449,7 +527,8 @@ export function OrderNew() {
   function applyExample(kind: "order" | "lead") {
     const sample = VOICE_EXAMPLES[kind];
     setTranscript(sample);
-    finalTranscriptRef.current = sample;
+    baseTranscriptRef.current = sample;
+    sessionFinalRef.current = "";
     setInterim("");
     setMicHint(null);
     void runParse(sample, null);
@@ -515,6 +594,7 @@ export function OrderNew() {
             key="manual"
             source="manual"
             defaultStatus="approved"
+            hasBottomNav={false}
             initial={manualInitial}
             onSaved={(order) =>
               router.push(
@@ -595,7 +675,8 @@ export function OrderNew() {
                   onChange={(event) => {
                     if (listening) return;
                     setTranscript(event.target.value);
-                    finalTranscriptRef.current = event.target.value;
+                    baseTranscriptRef.current = event.target.value;
+                    sessionFinalRef.current = "";
                   }}
                   readOnly={listening}
                   rows={3}
@@ -680,6 +761,7 @@ export function OrderNew() {
                   key={formKey}
                   source="voice"
                   defaultStatus={parsed.is_lead ? "pending" : "approved"}
+                  hasBottomNav={false}
                   initial={initial}
                   onSaved={(order) =>
                     router.push(
