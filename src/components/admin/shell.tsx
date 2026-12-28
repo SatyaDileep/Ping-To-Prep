@@ -303,7 +303,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="lg:pl-[270px]">
-        <main className="mx-auto w-full max-w-[1340px] px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8 xl:px-10">
+        <main className={cn("mx-auto w-full max-w-[1340px] px-4 pt-6 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8 xl:px-10", pathname === "/admin/orders/new" ? "pb-8" : "pb-32")}>
           {dataError ? (
             <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-[#f0c9c3] bg-[#fbe4e1] px-4 py-3 text-[13px] text-[#8f3427] sm:flex-row sm:items-center sm:justify-between">
               <p>
@@ -322,6 +322,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </div>
 
       {/* Mobile bottom glass dock */}
+      {pathname === "/admin/orders/new" ? null : (
       <nav
         className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] lg:hidden"
         aria-label="Bakery navigation"
@@ -397,6 +398,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           })()}
         </div>
       </nav>
+      )}
     </div>
   );
 }

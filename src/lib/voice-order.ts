@@ -375,10 +375,111 @@ function extractNotes(text: string): string | null {
   return hints.length > 0 ? hints.join(" · ") : null;
 }
 
+const MULTILINGUAL_REPLACEMENTS: Array<[RegExp, string]> = [
+  // Telugu — dates & times
+  [/ఎల్లుండి/g, "day after tomorrow"],
+  [/రేపు/g, "tomorrow"],
+  [/ఈ\s?రోజు|ఈరోజు|ఇవాళ/g, "today"],
+  [/ఉదయం/g, "morning"],
+  [/మధ్యాహ్నం/g, "afternoon"],
+  [/సాయంత్రం/g, "evening"],
+  [/రాత్రి/g, "night"],
+  [/ఆదివారం/g, "sunday"],
+  [/సోమవారం/g, "monday"],
+  [/మంగళవారం/g, "tuesday"],
+  [/బుధవారం/g, "wednesday"],
+  [/గురువారం/g, "thursday"],
+  [/శుక్రవారం/g, "friday"],
+  [/శనివారం/g, "saturday"],
+  // Telugu — numbers & quantities
+  [/అర\s?కేజీ|హాఫ్\s?కేజీ|500\s?గ్రాములు/g, "500g"],
+  [/ఒక\s?కేజీ|కేజీ|కిలో/g, "1kg"],
+  [/ఒకటి|ఒక/g, "1"],
+  [/రెండు/g, "2"],
+  [/మూడు/g, "3"],
+  [/నాలుగు/g, "4"],
+  [/ఐదు/g, "5"],
+  [/ఆరు/g, "6"],
+  [/ఏడు/g, "7"],
+  [/ఎనిమిది/g, "8"],
+  [/తొమ్మిది/g, "9"],
+  [/పది/g, "10"],
+  // Telugu — bakery & order terms
+  [/ఎగ్\s?లెస్|ఎగ్‌లెస్/g, "eggless"],
+  [/ఎగ్\s?బేస్డ్|ఎగ్‌బేస్డ్/g, "egg-based"],
+  [/బ్రౌనీలు|బ్రౌనీ/g, "brownie"],
+  [/బ్లాండీలు|బ్లాండీ/g, "blondie"],
+  [/ఫడ్జీ/g, "fudgy"],
+  [/కేకీ/g, "cakey"],
+  [/కేక్/g, "cake"],
+  [/బాక్స్‌లు|బాక్సులు|బాక్స్|డబ్బా/g, "box"],
+  [/రూపాయలు|రూపాయల|రూ\./g, "rupees"],
+  [/ఫోన్|నంబర్/g, "phone"],
+  [/తక్కువ\s?చక్కెర|షుగర్\s?లెస్|తక్కువ\s?షుగర్/g, "less sugar"],
+  [/నట్స్\s?వద్దు|వితౌట్\s?నట్స్/g, "no nuts"],
+  [/పికప్|తీసుకుంటా/g, "pickup"],
+  [/బహుశా|అడిగారు|కన్ఫర్మ్\s?చేస్తా|తెలియజేస్తా|లీడ్|ఎన్క్వైరీ/g, "maybe lead"],
+  [/ఆర్డర్/g, "order"],
+
+  // Hindi — dates & times
+  [/परसों/g, "day after tomorrow"],
+  [/कल/g, "tomorrow"],
+  [/आज/g, "today"],
+  [/सुबह/g, "morning"],
+  [/दोपहर/g, "afternoon"],
+  [/शाम/g, "evening"],
+  [/रात/g, "night"],
+  [/रविवार/g, "sunday"],
+  [/सोमवार/g, "monday"],
+  [/मंगलवार/g, "tuesday"],
+  [/बुधवार/g, "wednesday"],
+  [/गुरुवार|वीरवार/g, "thursday"],
+  [/शुक्रवार/g, "friday"],
+  [/शनिवार/g, "saturday"],
+  // Hindi — numbers & quantities
+  [/आधा\s?किलो|हाफ\s?केजी|500\s?ग्राम/g, "500g"],
+  [/एक\s?किलो|किलो|केजी/g, "1kg"],
+  [/एक/g, "1"],
+  [/दो/g, "2"],
+  [/तीन/g, "3"],
+  [/चार/g, "4"],
+  [/पांच|पाँच/g, "5"],
+  [/छह|छः/g, "6"],
+  [/सात/g, "7"],
+  [/आठ/g, "8"],
+  [/नौ/g, "9"],
+  [/दस/g, "10"],
+  // Hindi — bakery & order terms
+  [/एग\s?लेस|एगलेस/g, "eggless"],
+  [/एग\s?बेस्ड|एगबेस्ड/g, "egg-based"],
+  [/ब्राउनीज़|ब्राउनी/g, "brownie"],
+  [/ब्लॉन्डी/g, "blondie"],
+  [/फजी/g, "fudgy"],
+  [/केकी/g, "cakey"],
+  [/केक/g, "cake"],
+  [/बॉक्स|डिब्बा/g, "box"],
+  [/रुपये|रुपए|रु\./g, "rupees"],
+  [/फोन|नंबर/g, "phone"],
+  [/कम\s?चीनी|कम\s?शुगर/g, "less sugar"],
+  [/बिना\s?नट्स/g, "no nuts"],
+  [/पिकअप/g, "pickup"],
+  [/शायद|पूछा|कन्फर्म|लीड|इन्क्वायरी/g, "maybe lead"],
+  [/ऑर्डर/g, "order"],
+];
+
+function normalizeMultilingualTranscript(raw: string): string {
+  let text = raw;
+  for (const [pattern, replacement] of MULTILINGUAL_REPLACEMENTS) {
+    text = text.replace(pattern, ` ${replacement} `);
+  }
+  return text.replace(/\s+/g, " ").trim();
+}
+
 /**
  * Deterministic client-side / fallback voice transcript parser.
  * Works completely offline with zero API keys — ideal for instant
  * push-to-talk demos and fast word-of-mouth lead capture.
+ * Supports English, Telugu (te-IN), and Hindi (hi-IN).
  */
 export function parseOrderFromTranscript(
   rawTranscript: string,
@@ -386,14 +487,15 @@ export function parseOrderFromTranscript(
   now = new Date(),
 ): ParsedOrder {
   const transcript = rawTranscript.trim();
-  const isLead = LEAD_PATTERN.test(transcript);
-  const customer_name = extractCustomerName(transcript);
-  const phone = extractPhone(transcript);
-  const items = extractItems(transcript, menu);
-  const delivery_date = extractDate(transcript, now);
-  const delivery_time = extractTime(transcript);
-  const quoted_price = extractQuotedPrice(transcript);
-  const extractedNotes = extractNotes(transcript);
+  const normalized = normalizeMultilingualTranscript(transcript);
+  const isLead = LEAD_PATTERN.test(normalized);
+  const customer_name = extractCustomerName(normalized);
+  const phone = extractPhone(normalized);
+  const items = extractItems(normalized, menu);
+  const delivery_date = extractDate(normalized, now);
+  const delivery_time = extractTime(normalized);
+  const quoted_price = extractQuotedPrice(normalized);
+  const extractedNotes = extractNotes(normalized);
 
   const noteParts: string[] = [];
   if (extractedNotes) noteParts.push(extractedNotes);

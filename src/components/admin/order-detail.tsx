@@ -653,7 +653,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                 <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-faint">Total</p>
                 {order.extra_cost > 0 ? (
                   <p className="mt-1 text-xs text-muted">
-                    Items {formatINR(subtotal)} · Extra {formatINR(order.extra_cost)}
+                    Items {formatINR(subtotal)} · Extra cost {formatINR(order.extra_cost)}
                   </p>
                 ) : null}
               </div>
