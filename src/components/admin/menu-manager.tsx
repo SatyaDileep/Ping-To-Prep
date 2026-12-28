@@ -7,11 +7,9 @@ import {
   ArchiveRestore,
   BookOpen,
   Check,
-  ChefHat,
   ImageIcon,
   Percent,
   Plus,
-  Sparkles,
   SquarePen,
   Trash2,
 } from "lucide-react";
@@ -179,15 +177,13 @@ function MenuItemCard({
   busy: boolean;
 }) {
   const archived = Boolean(item.is_archived);
-  const primary = item.variants[0];
-  const price = primary?.selling_price ?? item.selling_price;
   const image = item.image_url || FALLBACK_IMAGE;
 
   return (
     <article
       className={cn(
-        "group flex flex-col overflow-hidden rounded-[1.7rem] glass-card transition duration-200 hover:shadow-lift",
-        archived && "opacity-80",
+        "group flex flex-col overflow-hidden rounded-[1.5rem] glass-card transition-shadow duration-200 hover:shadow-lift",
+        archived && "opacity-75",
       )}
     >
       <div className="relative aspect-[16/10] overflow-hidden bg-cream-deep">
@@ -197,42 +193,35 @@ function MenuItemCard({
           fill
           sizes="(max-width: 640px) 100vw, (max-width: 1280px) 50vw, 400px"
           className={cn(
-            "object-cover transition duration-500 group-hover:scale-[1.035]",
-            (archived || !item.is_available) && "saturate-[0.7]",
+            "object-cover transition duration-500 group-hover:scale-[1.03]",
+            (archived || !item.is_available) && "opacity-80 grayscale-[0.4]",
           )}
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-espresso/55 via-transparent to-transparent" aria-hidden />
-        <div className="absolute left-3.5 top-3.5 flex flex-wrap items-center gap-1.5">
-          {archived ? (
-            <span className="rounded-full bg-espresso/85 px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-paper">
-              Archived
-            </span>
-          ) : !item.is_available ? (
-            <span className="rounded-full bg-[#fbe4e1] px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.1em] text-[#8f3427]">
-              Sold out
-            </span>
-          ) : null}
-        </div>
-        <span className="absolute bottom-3.5 left-4 font-display text-[1.55rem] font-semibold leading-none text-paper drop-shadow-[0_2px_10px_rgba(0,0,0,0.35)]">
-          {formatINR(price)}
-        </span>
+        {archived || !item.is_available ? (
+          <span
+            className={cn(
+              "absolute left-3 top-3 rounded-full px-2.5 py-1 text-[10.5px] font-bold uppercase tracking-[0.08em] backdrop-blur",
+              archived ? "bg-espresso/90 text-paper" : "bg-white/90 text-ink",
+            )}
+          >
+            {archived ? "Archived" : "Sold out"}
+          </span>
+        ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <h3 className="line-clamp-2 min-h-[3rem] font-display text-[1.3rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
-              {item.name}
-            </h3>
-            <p className="mt-1.5 line-clamp-2 min-h-[42px] text-[13px] leading-relaxed text-muted">{item.description}</p>
-          </div>
-        </div>
+      <div className="flex flex-1 flex-col p-4">
+        <h3 className="font-display text-[1.2rem] font-semibold leading-snug tracking-[-0.015em] text-ink">
+          {item.name}
+        </h3>
+        {item.description ? (
+          <p className="mt-1 line-clamp-2 text-[13px] leading-relaxed text-muted">{item.description}</p>
+        ) : null}
 
         <VariantSummary item={item} showProfit={showProfit} />
 
-        <div className="mt-auto flex items-center justify-between gap-3 pt-4">
+        <div className="mt-auto flex items-center justify-between gap-2 pt-3.5">
           {!archived ? (
-            <label className="flex items-center gap-2 text-[12.5px] font-semibold text-ink">
+            <label className="flex cursor-pointer items-center gap-2 text-[12.5px] font-semibold">
               <Switch
                 checked={item.is_available}
                 onChange={(next) => onToggle(item, next)}
@@ -244,10 +233,10 @@ function MenuItemCard({
               </span>
             </label>
           ) : (
-            <span className="text-xs text-muted">Not shown to customers</span>
+            <span className="text-xs text-faint">Hidden</span>
           )}
 
-          <div className="flex shrink-0 items-center gap-1.5">
+          <div className="flex shrink-0 items-center gap-1">
             <Button variant="secondary" size="sm" className="rounded-full" onClick={() => onEdit(item)}>
               <SquarePen className="h-3.5 w-3.5" aria-hidden />
               Edit
@@ -256,9 +245,9 @@ function MenuItemCard({
               <Button
                 variant="ghost"
                 size="iconSm"
-                className="rounded-full"
-                title="Restore to menu"
-                aria-label={`Restore ${item.name} to the menu`}
+                className="rounded-full text-muted hover:text-ink"
+                title="Restore"
+                aria-label={`Restore ${item.name}`}
                 loading={busy}
                 onClick={() => onArchive(item)}
               >
@@ -268,8 +257,8 @@ function MenuItemCard({
               <Button
                 variant="ghost"
                 size="iconSm"
-                className="rounded-full text-muted hover:text-[#a33a2c]"
-                title="Archive item"
+                className="rounded-full text-muted hover:text-brand-dark"
+                title="Archive"
                 aria-label={`Archive ${item.name}`}
                 loading={busy}
                 onClick={() => onArchive(item)}
@@ -751,22 +740,6 @@ export function MenuManager() {
     [activeItems, category],
   );
 
-  const stats = useMemo(() => {
-    const margins = activeItems.map((item) => {
-      const variant = item.variants[0];
-      const price = variant?.selling_price ?? item.selling_price;
-      const cost = variant?.base_estimated_cost ?? item.base_estimated_cost ?? 0;
-      return marginFor(price, cost);
-    });
-    const avgMargin = margins.length > 0 ? margins.reduce((sum, value) => sum + value, 0) / margins.length : 0;
-    return {
-      liveCount: activeItems.length,
-      availableCount: activeItems.filter((item) => item.is_available).length,
-      soldOutCount: activeItems.filter((item) => !item.is_available).length,
-      avgMargin,
-    };
-  }, [activeItems]);
-
   async function handleToggle(item: MenuItem, next: boolean) {
     setBusyId(item.id);
     try {
@@ -797,75 +770,56 @@ export function MenuManager() {
   return (
     <>
       <AdminPageHeader
-        title="Menu & pricing"
+        title="Menu"
         actions={
           <Button
             size="md"
-            className="rounded-full px-5"
+            className="h-10 rounded-full px-4"
             onClick={() => setEditing({ item: null, key: Date.now() })}
           >
-            <Plus className="h-4 w-4" aria-hidden />
-            Add menu item
+            <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden />
+            Add item
           </Button>
         }
       />
 
-      <div className="mt-5 flex flex-wrap items-center gap-2 text-xs font-semibold">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-soft px-3 py-1.5 text-sage">
-          <ChefHat className="h-3.5 w-3.5" aria-hidden />
-          {stats.availableCount} orderable
-        </span>
-        {stats.soldOutCount > 0 ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-brand-soft px-3 py-1.5 text-brand-dark">
-            <Sparkles className="h-3.5 w-3.5" aria-hidden />
-            {stats.soldOutCount} sold out
-          </span>
-        ) : null}
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-cream px-3 py-1.5 text-muted">
-          {pluralize(activeItems.length, "item")} on the menu{archivedItems.length > 0 ? ` · ${archivedItems.length} archived` : ""}
-        </span>
-        {showProfit ? (
-          <span className="inline-flex items-center gap-1.5 rounded-full bg-espresso px-3 py-1.5 text-gold">
-            <Percent className="h-3.5 w-3.5" aria-hidden />
-            Avg. margin {stats.avgMargin.toFixed(0)}%
-          </span>
-        ) : null}
-        <label className="ml-auto inline-flex cursor-pointer items-center gap-2 rounded-full glass-chip px-3 py-1.5 text-muted">
-          <Switch checked={showProfit} onChange={setShowProfit} label="Show estimated profit and cost" />
-          Show profit
-        </label>
-      </div>
-
       {activeItems.length > 0 ? (
-        <div className="no-scrollbar -mx-4 mt-6 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist" aria-label="Filter menu by category">
-          {[{ id: "all", label: "All bakes" }, ...categories.map((entry) => ({ id: entry, label: entry }))].map((entry) => {
-            const active = category === entry.id;
-            return (
-              <button
-                key={entry.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setCategory(entry.id)}
-                className={cn(
-                  "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
-                  active
-                    ? "border-espresso bg-espresso text-paper"
-                    : "glass-chip text-muted hover:border-line-strong hover:text-ink",
-                )}
-              >
-                {entry.label}
-                <span
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <div className="no-scrollbar flex gap-2 overflow-x-auto" role="tablist" aria-label="Filter menu by category">
+            {[{ id: "all", label: "All" }, ...categories.map((entry) => ({ id: entry, label: entry }))].map((entry) => {
+              const active = category === entry.id;
+              return (
+                <button
+                  key={entry.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setCategory(entry.id)}
                   className={cn(
-                    "rounded-full px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums",
-                    active ? "bg-white/15 text-gold" : "bg-cream-deep text-muted",
+                    "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
+                    active
+                      ? "border-espresso bg-espresso text-paper"
+                      : "glass-chip text-muted hover:border-line-strong hover:text-ink",
                   )}
                 >
-                  {entry.id === "all" ? activeItems.length : activeItems.filter((item) => item.category === entry.id).length}
-                </span>
-              </button>
-            );
-          })}
+                  {entry.label}
+                  <span
+                    className={cn(
+                      "rounded-full px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums",
+                      active ? "bg-white/15 text-gold" : "bg-cream-deep text-muted",
+                    )}
+                  >
+                    {entry.id === "all" ? activeItems.length : activeItems.filter((item) => item.category === entry.id).length}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full glass-chip px-3 py-1.5 text-xs font-semibold text-muted">
+            <Switch checked={showProfit} onChange={setShowProfit} label="Show cost and profit" />
+            Cost &amp; profit
+          </label>
         </div>
       ) : null}
 

@@ -473,152 +473,114 @@ export function FinanceDashboard() {
       <AdminPageHeader
         title="Money"
         actions={
-          <>
-            <Button variant="secondary" size="md" className="rounded-full" onClick={handleOrdersCsv}>
-              <FileDown className="h-4 w-4" aria-hidden />
-              Orders CSV
-            </Button>
-            <Button variant="secondary" size="md" className="rounded-full" onClick={handleExpensesCsv}>
-              <FileDown className="h-4 w-4" aria-hidden />
-              Expenses CSV
-            </Button>
-            <Button
-              size="md"
-              className="rounded-full px-5"
-              onClick={() => setEditing({ expense: null, key: Date.now() })}
-            >
-              <Plus className="h-4 w-4" aria-hidden />
-              Log expense
-            </Button>
-          </>
+          <Button
+            size="md"
+            className="h-10 rounded-full px-4"
+            onClick={() => setEditing({ expense: null, key: Date.now() })}
+          >
+            <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden />
+            Log expense
+          </Button>
         }
       />
 
       {/* Period switcher */}
-      <div className="mt-6 flex flex-col gap-3 rounded-[1.5rem] glass-card p-3 sm:flex-row sm:items-center sm:justify-between sm:p-3.5">
+      <div className="mt-5 flex flex-col gap-3 rounded-[1.5rem] glass-card p-3 sm:flex-row sm:items-center sm:justify-between sm:p-3.5">
         <Segmented value={period} onChange={changePeriod} options={PERIOD_OPTIONS} />
         <p className="flex items-center gap-2 px-1.5 text-xs font-medium text-muted sm:px-2">
           <CalendarDays className="h-3.5 w-3.5 text-brand" aria-hidden />
           {range.label}
-          <span className="hidden text-faint sm:inline">· {PERIOD_LABELS[period]}</span>
         </p>
       </div>
 
       {/* Metrics */}
-      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-3">
         <AdminMetric
           label="Revenue"
           value={formatINR(summary.revenue)}
-          hint={
-            summary.orderCount > 0
-              ? `Avg order ${formatINR(summary.averageOrderValue)} · ${pluralize(summary.orderCount, "order")}`
-              : "No completed orders yet."
-          }
           tone="dark"
           icon={Wallet}
         />
         <AdminMetric
-          label="Estimated costs"
-          value={formatINR(summary.estimatedOrderCosts)}
-          hint="Menu costs plus extra costs."
-          icon={ReceiptText}
+          label="Spent"
+          value={formatINR(summary.loggedExpenses)}
+          tone="paper"
+          icon={Coins}
         />
         <AdminMetric
-          label="Estimated profit"
+          label="Est. profit"
           value={formatINR(summary.estimatedProfit)}
-          hint="Revenue minus estimated costs."
           tone="sage"
           icon={TrendingUp}
           footer={
-            <span
-              className={cn(
-                "mt-3 inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold",
-                summary.margin >= 0 ? "bg-white/60 text-sage" : "bg-[#fbe4e1] text-[#a33a2c]",
-              )}
-            >
-              {summary.revenue > 0 ? `${summary.margin.toFixed(0)}% estimated margin` : "No revenue yet"}
-            </span>
+            summary.revenue > 0 ? (
+              <span
+                className={cn(
+                  "mt-3 inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold tabular-nums",
+                  summary.margin >= 0 ? "bg-white/70 text-sage" : "bg-[#fbe4e1] text-[#a33a2c]",
+                )}
+              >
+                {summary.margin.toFixed(0)}% margin
+              </span>
+            ) : null
           }
-        />
-        <AdminMetric
-          label="Logged expenses"
-          value={formatINR(summary.loggedExpenses)}
-          hint={`${pluralize(summary.expenseCount, "expense")} you logged.`}
-          tone="brand"
-          icon={Coins}
         />
       </div>
 
       {/* Chart + category split */}
       <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.62fr)_minmax(300px,1fr)] xl:items-start">
-        <section className="min-w-0 rounded-[1.7rem] glass-card p-4 sm:p-6">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
-            <div>
-              <h2 className="font-display text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[1.7rem]">
-                Revenue, profit and spending
-              </h2>
-              <p className="mt-1.5 text-[13px] text-muted">{range.label}</p>
-            </div>
-            <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] font-semibold text-muted sm:flex-col sm:items-end sm:gap-1.5">
+        <section className="min-w-0 rounded-[1.6rem] glass-card p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h2 className="font-display text-[1.4rem] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[1.55rem]">
+              Revenue vs. spent
+            </h2>
+            <div className="flex items-center gap-4 text-[11px] font-semibold text-muted">
               <span className="inline-flex items-center gap-1.5">
                 <span className="h-2.5 w-2.5 rounded-full bg-brand" aria-hidden />
                 Revenue
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-sage" aria-hidden />
-                Est. profit
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <span className="h-2.5 w-2.5 rounded-full bg-[#d7a349]" aria-hidden />
-                Logged expenses
+                <span className="h-2.5 w-2.5 rounded-full bg-gold" aria-hidden />
+                Spent
               </span>
             </div>
           </div>
 
           {hasSeries && mounted ? (
-            <div className="mt-5 h-[290px] w-full min-w-0 sm:h-[320px]">
+            <div className="mt-5 h-[260px] w-full min-w-0 sm:h-[300px]">
               <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={series} margin={{ top: 8, right: 4, left: -14, bottom: 0 }} barGap={4} barCategoryGap="22%">
-                  <CartesianGrid vertical={false} stroke="#e9e1d6" strokeDasharray="4 6" />
+                <BarChart data={series} margin={{ top: 8, right: 4, left: -14, bottom: 0 }} barGap={6} barCategoryGap="24%">
+                  <CartesianGrid vertical={false} stroke="#eae2da" strokeDasharray="4 6" />
                   <XAxis
                     dataKey="label"
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#8a7c6e", fontSize: 11, fontWeight: 600 }}
+                    tick={{ fill: "#826f64", fontSize: 11, fontWeight: 600 }}
                     dy={8}
                     interval={0}
                   />
                   <YAxis
                     axisLine={false}
                     tickLine={false}
-                    tick={{ fill: "#a3968a", fontSize: 10.5 }}
+                    tick={{ fill: "#9a877d", fontSize: 10.5 }}
                     tickFormatter={(value: number) => compactINR(value)}
-                    width={58}
+                    width={56}
                     allowDecimals={false}
                   />
-                  <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(34,27,22,0.045)", radius: 12 }} />
-                  <Bar dataKey="revenue" name="Revenue" fill="#5b3322" radius={[6, 6, 0, 0]} maxBarSize={26} />
-                  <Bar dataKey="profit" name="Est. profit" fill="#3f6c55" radius={[6, 6, 0, 0]} maxBarSize={26} />
-                  <Bar dataKey="loggedExpenses" name="Logged expenses" fill="#d7a349" radius={[6, 6, 0, 0]} maxBarSize={26} />
+                  <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(34,22,17,0.04)", radius: 10 }} />
+                  <Bar dataKey="revenue" name="Revenue" fill="#5b3322" radius={[6, 6, 0, 0]} maxBarSize={28} />
+                  <Bar dataKey="loggedExpenses" name="Spent" fill="#c99a5b" radius={[6, 6, 0, 0]} maxBarSize={28} />
                 </BarChart>
               </ResponsiveContainer>
             </div>
           ) : (
-            <div className="mt-5 flex h-[260px] flex-col items-center justify-center rounded-2xl border border-dashed border-line-strong bg-white/35 px-6 text-center sm:h-[300px]">
-              <span className="inline-flex h-12 w-12 items-center justify-center glass-chip rounded-2xl text-brand">
+            <div className="mt-5 flex h-[220px] flex-col items-center justify-center rounded-2xl border border-dashed border-line-strong bg-white/35 px-6 text-center sm:h-[260px]">
+              <span className="inline-flex h-11 w-11 items-center justify-center glass-chip rounded-2xl text-brand">
                 <ChartColumn className="h-5 w-5" aria-hidden />
               </span>
-              <p className="mt-4 font-display text-xl font-semibold text-ink">Quiet period so far.</p>
-              <p className="mt-1.5 max-w-sm text-[13px] leading-relaxed text-muted">
-                Revenue appears when an order is dispatched or completed. Log expenses as you shop, or try a wider period
-                to see past activity.
-              </p>
+              <p className="mt-3 font-display text-lg font-semibold text-ink">No activity yet.</p>
             </div>
           )}
-
-          <p className="mt-4 border-t border-line/70 pt-3.5 text-[11.5px] leading-relaxed text-faint">
-            Revenue counts once an order is dispatched or completed.
-          </p>
         </section>
 
         <div className="min-w-0 space-y-5">
@@ -871,6 +833,17 @@ export function FinanceDashboard() {
           </div>
         )}
       </section>
+
+      <div className="mt-8 flex flex-wrap items-center justify-end gap-2 border-t border-line/70 pt-5">
+        <Button variant="ghost" size="sm" className="rounded-full text-muted" onClick={handleOrdersCsv}>
+          <FileDown className="h-3.5 w-3.5" aria-hidden />
+          Export orders CSV
+        </Button>
+        <Button variant="ghost" size="sm" className="rounded-full text-muted" onClick={handleExpensesCsv}>
+          <FileDown className="h-3.5 w-3.5" aria-hidden />
+          Export expenses CSV
+        </Button>
+      </div>
 
       {editing ? (
         <ExpenseSheet

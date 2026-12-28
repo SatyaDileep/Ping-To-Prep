@@ -70,7 +70,7 @@ function StatusControl({
     <div
       role="radiogroup"
       aria-label={`Stock status for ${itemName}`}
-      className="inline-flex items-center gap-1 rounded-2xl bg-[#ebe4da] p-1"
+      className="inline-flex items-center gap-0.5 rounded-full bg-cream-deep p-1"
     >
       {STATUS_OPTIONS.map((status) => {
         const meta = INGREDIENT_STATUS_META[status];
@@ -86,13 +86,16 @@ function StatusControl({
               if (!active) onChange(status);
             }}
             className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-[11.5px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-60",
+              "inline-flex h-7 items-center gap-1.5 rounded-full px-2.5 text-[11.5px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-60",
               active
-                ? cn("bg-white text-ink shadow-[0_2px_8px_rgba(34,27,22,0.1)]", status === "in_stock" ? "text-sage" : status === "low" ? "text-[#9a6415]" : "text-[#a33a2c]")
+                ? cn(
+                    "bg-paper shadow-sm",
+                    status === "in_stock" ? "text-sage" : status === "low" ? "text-amber" : "text-brand-dark",
+                  )
                 : "text-muted hover:text-ink",
             )}
           >
-            <span className={cn("h-1.5 w-1.5 rounded-full", active ? meta.dotClassName : "bg-faint/60")} aria-hidden />
+            <span className={cn("h-1.5 w-1.5 rounded-full", active ? meta.dotClassName : "bg-faint/50")} aria-hidden />
             {status === "in_stock" ? "In stock" : status === "low" ? "Low" : "Out"}
           </button>
         );
@@ -267,7 +270,6 @@ export function InventoryManager() {
   );
   const outItems = useMemo(() => sorted.filter((item) => item.status === "out"), [sorted]);
   const lowItems = useMemo(() => sorted.filter((item) => item.status === "low"), [sorted]);
-  const inStockItems = useMemo(() => sorted.filter((item) => item.status === "in_stock"), [sorted]);
   const restockBudget = useMemo(
     () => [...outItems, ...lowItems].reduce((sum, item) => sum + (Number(item.last_cost) || 0), 0),
     [outItems, lowItems],
@@ -351,63 +353,70 @@ export function InventoryManager() {
   }
 
   function IngredientRow({ item }: { item: Ingredient }) {
-    const meta = INGREDIENT_STATUS_META[item.status];
     const busy = busyId === item.id;
     return (
       <li
         className={cn(
-          "relative flex flex-col gap-3.5 p-4 transition sm:px-5 md:flex-row md:items-center md:gap-5",
-          busy && "opacity-70",
+          "flex flex-col gap-3 p-4 transition-opacity sm:px-5 md:flex-row md:items-center md:gap-5",
+          busy && "opacity-60",
         )}
       >
-        <span className={cn("absolute inset-y-3 left-0 w-[3px] rounded-r-full", meta.barClassName)} aria-hidden />
-        <div className="flex min-w-0 flex-1 items-center gap-3.5 pl-2">
-          <span
-            className={cn(
-              "inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl font-display text-[1.05rem] font-semibold",
-              meta.className,
-            )}
-            aria-hidden
-          >
-            {item.name.charAt(0).toUpperCase()}
-          </span>
-          <div className="min-w-0 flex-1">
+        <div className="flex min-w-0 flex-1 items-center justify-between gap-3">
+          <div className="min-w-0">
             <p className="truncate font-display text-[1.12rem] font-semibold leading-tight text-ink">{item.name}</p>
-            <p className="mt-1 flex flex-wrap items-center gap-x-2.5 gap-y-0.5 text-xs text-muted">
+            <p className="mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-muted">
               {item.quantity_text ? <span className="font-medium text-ink">{item.quantity_text}</span> : null}
               {item.quantity_text && item.last_cost > 0 ? (
                 <span className="text-faint" aria-hidden>·</span>
               ) : null}
-              {item.last_cost > 0 ? <span>Last paid {formatINR(item.last_cost)}</span> : null}
+              {item.last_cost > 0 ? <span className="tabular-nums">{formatINR(item.last_cost)}</span> : null}
             </p>
           </div>
-        </div>
-
-        <div className="flex flex-wrap items-center justify-between gap-2.5 pl-2 md:justify-end md:pl-0">
-          <StatusControl
-            value={item.status}
-            onChange={(next) => void handleStatus(item, next)}
-            disabled={busy}
-            itemName={item.name}
-          />
-          <div className="flex shrink-0 items-center gap-1">
+          <div className="flex shrink-0 items-center gap-0.5 md:hidden">
             <Button
               variant="ghost"
               size="iconSm"
               className="rounded-full text-muted hover:text-ink"
               onClick={() => setEditing({ ingredient: item, key: Date.now() })}
               aria-label={`Edit ${item.name}`}
-              title="Edit ingredient"
             >
               <SquarePen className="h-4 w-4" aria-hidden />
             </Button>
             <Button
               variant="ghost"
               size="iconSm"
-              className="rounded-full text-muted hover:text-[#a33a2c]"
+              className="rounded-full text-muted hover:text-brand-dark"
               onClick={() => setDeleteTarget(item)}
               aria-label={`Delete ${item.name}`}
-              title="Delete ingredient"
+            >
+              <Trash2 className="h-4 w-4" aria-hidden />
+            </Button>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between gap-2 md:justify-end">
+          <StatusControl
+            value={item.status}
+            onChange={(next) => void handleStatus(item, next)}
+            disabled={busy}
+            itemName={item.name}
+          />
+          <div className="hidden shrink-0 items-center gap-0.5 md:flex">
+            <Button
+              variant="ghost"
+              size="iconSm"
+              className="rounded-full text-muted hover:text-ink"
+              onClick={() => setEditing({ ingredient: item, key: Date.now() })}
+              aria-label={`Edit ${item.name}`}
+            >
+              <SquarePen className="h-4 w-4" aria-hidden />
+            </Button>
+            <Button
+              variant="ghost"
+              size="iconSm"
+              className="rounded-full text-muted hover:text-brand-dark"
+              onClick={() => setDeleteTarget(item)}
+              aria-label={`Delete ${item.name}`}
             >
               <Trash2 className="h-4 w-4" aria-hidden />
             </Button>
@@ -424,39 +433,18 @@ export function InventoryManager() {
         actions={
           <Button
             size="md"
-            className="rounded-full px-5"
+            className="h-10 rounded-full px-4"
             onClick={() => setEditing({ ingredient: null, key: Date.now() })}
           >
-            <Plus className="h-4 w-4" aria-hidden />
-            Add ingredient
+            <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden />
+            Add item
           </Button>
         }
       />
 
-      <div className="mt-5 flex flex-wrap items-center gap-2 text-xs font-semibold">
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-soft px-3 py-1.5 text-sage">
-          <CheckCircle2 className="h-3.5 w-3.5" aria-hidden />
-          {inStockItems.length} in stock
-        </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-soft px-3 py-1.5 text-amber">
-          <Boxes className="h-3.5 w-3.5" aria-hidden />
-          {lowItems.length} low
-        </span>
-        <span className={cn(
-          "inline-flex items-center gap-1.5 rounded-full px-3 py-1.5",
-          outItems.length > 0 ? "bg-brand-soft text-brand-dark" : "bg-cream text-muted",
-        )}>
-          <ShoppingBasket className="h-3.5 w-3.5" aria-hidden />
-          {outItems.length} out
-        </span>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-espresso px-3 py-1.5 text-gold">
-          Restock budget {formatINR(restockBudget)}
-        </span>
-      </div>
-
       {/* Tabs + search */}
-      <div className="mt-6 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-        <div className="inline-flex w-fit items-center gap-1 rounded-2xl bg-[#ebe4da] p-1" role="tablist" aria-label="Stock views">
+      <div className="mt-5 flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+        <div className="inline-flex w-fit items-center gap-1 rounded-full bg-cream-deep p-1" role="tablist" aria-label="Stock views">
           {(
             [
               { id: "all", label: "All stock", icon: Boxes, count: ingredients.length },
@@ -473,8 +461,8 @@ export function InventoryManager() {
                 aria-selected={active}
                 onClick={() => changeTab(entry.id)}
                 className={cn(
-                  "inline-flex h-10 items-center gap-2 rounded-xl px-4 text-[13px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
-                  active ? "bg-white text-ink shadow-[0_2px_8px_rgba(34,27,22,0.1)]" : "text-muted hover:text-ink",
+                  "inline-flex h-9 items-center gap-2 rounded-full px-4 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
+                  active ? "bg-paper text-ink shadow-sm" : "text-muted hover:text-ink",
                 )}
               >
                 <Icon className="h-4 w-4" aria-hidden />
@@ -488,7 +476,7 @@ export function InventoryManager() {
                         : "bg-brand-soft text-brand-dark"
                       : active
                         ? "bg-cream-deep text-muted"
-                        : "bg-white/45 text-muted",
+                        : "bg-white/60 text-muted",
                   )}
                 >
                   {entry.count}
