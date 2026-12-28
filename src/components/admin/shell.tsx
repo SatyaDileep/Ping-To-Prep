@@ -26,7 +26,7 @@ import { BakehubAssistantButton } from "@/components/admin/bakehub-assistant";
 import { OwnerMenuButton } from "@/components/admin/owner-menu";
 import { BakeryMark, BrandMark, BakehubLockup } from "@/components/brand";
 import { Avatar, Button, buttonStyles } from "@/components/ui";
-import { BUSINESS } from "@/lib/config";
+import { BUSINESS, PROFILE } from "@/lib/config";
 import { deliveryDayKey } from "@/lib/admin-format";
 import { cn, pluralize, toDateInput } from "@/lib/format";
 import { useStore } from "@/lib/store";
@@ -38,9 +38,9 @@ const NAV_ITEMS: Array<{
   exact?: boolean;
 }> = [
   { href: "/admin", label: "Today", icon: LayoutDashboard, exact: true },
-  { href: "/admin/orders", label: "Orders", icon: ClipboardList },
-  { href: "/admin/menu", label: "Menu", icon: BookOpen },
-  { href: "/admin/inventory", label: "Stock", icon: Boxes },
+  { href: "/admin/orders", label: PROFILE.vocab.ordersLabel, icon: ClipboardList },
+  { href: "/admin/menu", label: PROFILE.vocab.catalogLabel, icon: BookOpen },
+  { href: "/admin/inventory", label: PROFILE.vocab.stockLabel, icon: Boxes },
   { href: "/admin/finances", label: "Money", icon: Wallet },
 ];
 
@@ -276,7 +276,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
           New order
         </Link>
 
-        <nav className="relative mt-6 flex flex-1 flex-col gap-1.5" aria-label="Bakery navigation">
+        <nav className="relative mt-6 flex flex-1 flex-col gap-1.5" aria-label="Workspace navigation">
           <p className="mb-1.5 px-3 text-[10px] font-bold uppercase tracking-[0.18em] text-paper/35">Workspace</p>
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
@@ -372,7 +372,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       {keyboardOpen ? null : (
         <nav
           className="sticky bottom-0 z-40 mt-auto shrink-0 border-t border-line/80 bg-white/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-md lg:hidden"
-          aria-label="Bakery navigation"
+          aria-label="Workspace navigation"
         >
           <div className="mx-auto flex h-[58px] w-full max-w-lg items-center gap-1 px-2">
             <div className="grid h-full min-w-0 flex-1 grid-cols-5 gap-0.5">

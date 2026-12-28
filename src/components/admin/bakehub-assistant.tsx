@@ -7,7 +7,7 @@ import { toast } from "sonner";
 import { Button, Sheet } from "@/components/ui";
 import { recordAiLimitHit, recordAiUsage, type GeminiTokenUsage } from "@/lib/ai-usage";
 import { deliveryDayKey } from "@/lib/admin-format";
-import { BUSINESS } from "@/lib/config";
+import { BUSINESS, PROFILE } from "@/lib/config";
 import { cn, formatINR, formatTime, toDateInput } from "@/lib/format";
 import { useStore } from "@/lib/store";
 
@@ -99,7 +99,7 @@ export function BakehubAssistantButton({ compact = false }: { compact?: boolean 
         `• Shopping list: ${snapshot.lowStock.length} low/out (${preview}${snapshot.lowStock.length > 3 ? "…" : ""}).`,
       );
     } else {
-      lines.push("• Kitchen stock looks good.");
+      lines.push(`• ${PROFILE.vocab.stockLabel} looks good.`);
     }
     return lines.join("\n");
   }, [snapshot]);
@@ -167,7 +167,7 @@ export function BakehubAssistantButton({ compact = false }: { compact?: boolean 
     if (kind === "stock") {
       const text =
         snapshot.lowStock.length === 0
-          ? "Everything in your kitchen stock is currently marked In Stock."
+          ? `Everything in your ${PROFILE.vocab.stockLabel.toLowerCase()} is currently marked In Stock.`
           : `Low / out items:\n${snapshot.lowStock.map((item) => `• ${item.name} (${item.status === "out" ? "Out" : "Low"})`).join("\n")}\n\nGot them already? I can mark them back in stock.`;
       setMessages((prev) => [
         ...prev,

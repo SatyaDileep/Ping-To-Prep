@@ -16,11 +16,26 @@ function formatCompact(value: number) {
   return String(value);
 }
 
+const SSR_SAFE_USAGE: AiUsageStats = {
+  voiceParses: 0,
+  whatsappDrafts: 0,
+  assistantQueries: 0,
+  promptTokens: 0,
+  outputTokens: 0,
+  totalTokens: 0,
+  todayDate: "",
+  todayCalls: 0,
+  todayTokens: 0,
+  limitHitCount: 0,
+  lastLimitErrorAt: null,
+  lastUsedAt: null,
+};
+
 export function OwnerMenuButton({ compact = false }: { compact?: boolean }) {
   const router = useRouter();
   const { user, signOut, mode } = useStore();
   const [open, setOpen] = useState(false);
-  const [usage, setUsage] = useState<AiUsageStats>(() => getAiUsage());
+  const [usage, setUsage] = useState<AiUsageStats>(SSR_SAFE_USAGE);
   const [signingOut, setSigningOut] = useState(false);
 
   useEffect(() => {
@@ -68,15 +83,17 @@ export function OwnerMenuButton({ compact = false }: { compact?: boolean }) {
           onClick={() => setOpen(true)}
           aria-label="Owner account, AI usage and log off"
           className={cn(
-            "relative inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border bg-white shadow-xs transition hover:bg-cream active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
+            "relative inline-flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-full border bg-white shadow-xs transition hover:bg-cream active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
             isCritical ? "border-[#d85442]" : "border-line/80",
           )}
         >
-          <Avatar name={user.name} src={user.avatar_url} size="sm" tone="warm" className="h-7 w-7 text-[11px]" />
+          <span className="pointer-events-none inline-flex">
+            <Avatar name={user.name} src={user.avatar_url} size="sm" tone="warm" className="h-7 w-7 text-[11px]" />
+          </span>
           {isHigh ? (
             <span
               className={cn(
-                "absolute right-0 top-0 h-2.5 w-2.5 rounded-full ring-2 ring-white",
+                "pointer-events-none absolute right-0 top-0 h-2.5 w-2.5 rounded-full ring-2 ring-white",
                 isCritical ? "bg-[#d85442]" : "bg-amber",
               )}
               aria-hidden

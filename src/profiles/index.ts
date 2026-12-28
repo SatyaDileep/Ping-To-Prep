@@ -1,8 +1,12 @@
+import { localRetailProfile } from "./local-retail";
+import { tiffinKitchenProfile } from "./tiffin-kitchen";
 import type { BusinessProfile } from "./types";
 import { umasBakehubProfile } from "./umas-bakehub";
 
 const PROFILES: Record<string, BusinessProfile> = {
   [umasBakehubProfile.id]: umasBakehubProfile,
+  [tiffinKitchenProfile.id]: tiffinKitchenProfile,
+  [localRetailProfile.id]: localRetailProfile,
 };
 
 const requestedId = (process.env.NEXT_PUBLIC_PROFILE ?? "").trim().toLowerCase();

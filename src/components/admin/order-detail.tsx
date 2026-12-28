@@ -51,6 +51,7 @@ import {
   toDateInput,
   toTimeInput,
 } from "@/lib/format";
+import { PROFILE } from "@/lib/config";
 import { ORDER_FLOW, ORDER_STATUS_META } from "@/lib/status";
 import { useStore } from "@/lib/store";
 import type { Order, OrderStatus } from "@/lib/types";
@@ -300,7 +301,7 @@ function EditOrderSheet({ order, onClose }: { order: Order; onClose: () => void 
           </Field>
         </div>
 
-        <Field label="Kitchen notes" htmlFor="edit-notes" optional>
+        <Field label={PROFILE.vocab.notesLabel} htmlFor="edit-notes" optional>
           <Textarea
             id="edit-notes"
             value={notes}
@@ -712,7 +713,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
 
             <div className="mt-5 border-t border-line/70 pt-4">
               <div className="flex items-center justify-between gap-3">
-                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-faint">Kitchen notes</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-faint">{PROFILE.vocab.notesLabel}</p>
                 <button
                   type="button"
                   onClick={() => setEditOpen(true)}
