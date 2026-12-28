@@ -15,7 +15,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button, Field, Input, Select, Textarea } from "@/components/ui";
-import { cn, combineLocalDateTime, formatINR, formatTime, pluralize, toDateInput } from "@/lib/format";
+import { cn, combineLocalDateTime, formatINR, pluralize, toDateInput } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { Order, OrderItem, OrderSource } from "@/lib/types";
 
@@ -346,17 +346,15 @@ export function OrderForm({
 
   const deliveryIso = combineLocalDateTime(date, time);
   const deliveryValid = date && time && !Number.isNaN(new Date(deliveryIso).getTime());
-  const priorityColor =
-    date === todayKey ? "text-brand-dark" : date === tomorrowKey ? "text-amber" : "text-muted";
 
   return (
-    <div className="space-y-4">
+    <div className="flex flex-col gap-4">
       {/* Type switch: Confirmed order vs Probable lead */}
-      <div className="flex items-center justify-between gap-3 rounded-[1.4rem] glass-card px-4 py-3 sm:px-5">
+      <div className="order-0 flex items-center justify-between gap-3 rounded-[1.4rem] glass-card px-4 py-3 sm:px-5">
         <div className="min-w-0">
-          <p className="text-[13px] font-semibold text-ink">{isLead ? "Probable lead" : "Confirmed order"}</p>
+          <p className="text-[13px] font-semibold text-ink">{isLead ? "Lead" : "Order"}</p>
           <p className="text-[11.5px] text-muted">
-            {isLead ? "Phone & items optional · review under Leads" : "Goes straight onto your baking queue"}
+            {isLead ? "Phone & items optional" : "Goes to your baking queue"}
           </p>
         </div>
         <div className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-cream-deep p-1" role="radiogroup" aria-label="Order type">
@@ -393,14 +391,12 @@ export function OrderForm({
         </div>
       </div>
 
-      {/* 1 — Items */}
-      <section className="rounded-[1.6rem] glass-card p-4 sm:p-6">
+      {/* What */}
+      <section className="order-3 rounded-[1.6rem] glass-card p-4 sm:p-6">
         <div className="flex items-center justify-between gap-3">
-          <div>
-            <h2 className="font-display text-[1.25rem] font-semibold leading-none text-ink">
-              Items {isLead ? <span className="ml-1 font-sans text-xs font-medium text-faint">(optional)</span> : null}
-            </h2>
-          </div>
+          <h2 className="font-display text-[1.25rem] font-semibold leading-none text-ink">
+            What {isLead ? <span className="ml-1 font-sans text-xs font-medium text-faint">(optional)</span> : null}
+          </h2>
           {lines.length > 0 ? (
             <span className="rounded-full bg-cream px-3 py-1.5 text-xs font-semibold tabular-nums text-muted">
               {formatINR(subtotal)}
@@ -591,54 +587,35 @@ export function OrderForm({
         </button>
       </section>
 
-      {/* 2 — Delivery */}
-      <section className="rounded-[1.6rem] glass-card p-4 sm:p-6">
-        <h2 className="font-display text-[1.35rem] font-semibold leading-none text-ink">When is it needed?</h2>
-        <p className="mt-1.5 text-xs text-muted">
-          {deliveryValid ? (
-            <>
-              Dispatch by{" "}
-              <span className={cn("font-semibold", priorityColor)}>
-                {date === todayKey ? "today" : date === tomorrowKey ? "tomorrow" : toDateInput(deliveryIso)},{" "}
-                {formatTime(deliveryIso)}
-              </span>
-              .{" "}
-              {date === todayKey
-                ? "High priority — today."
-                : date === tomorrowKey
-                  ? "Prepare today, dispatch tomorrow."
-                  : ""}
-            </>
-          ) : (
-            "Pick a day and time for pickup or delivery."
-          )}
-        </p>
+      {/* When */}
+      <section className="order-2 rounded-[1.6rem] glass-card p-4 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="font-display text-[1.25rem] font-semibold leading-none text-ink">When</h2>
+          <div className="flex gap-1.5">
+            <DateChip active={date === todayKey} label="Today" onClick={() => setDate(todayKey)} />
+            <DateChip active={date === tomorrowKey} label="Tomorrow" onClick={() => setDate(tomorrowKey)} />
+          </div>
+        </div>
 
-        <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
-          <Field label="Delivery date" htmlFor="order-date" error={errors.date}>
-            <div className="space-y-2">
-              <div className="flex flex-wrap gap-2">
-                <DateChip active={date === todayKey} label="Today" onClick={() => setDate(todayKey)} />
-                <DateChip active={date === tomorrowKey} label="Tomorrow" onClick={() => setDate(tomorrowKey)} />
-              </div>
-              <div className="relative">
-                <CalendarDays className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden />
-                <Input
-                  id="order-date"
-                  type="date"
-                  value={date}
-                  onChange={(event) => {
-                    setDate(event.target.value);
-                    clearError("date");
-                  }}
-                  className="pl-10"
-                  invalid={Boolean(errors.date)}
-                />
-              </div>
+        <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
+          <Field label="Date" htmlFor="order-date" error={errors.date}>
+            <div className="relative">
+              <CalendarDays className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden />
+              <Input
+                id="order-date"
+                type="date"
+                value={date}
+                onChange={(event) => {
+                  setDate(event.target.value);
+                  clearError("date");
+                }}
+                className="w-full min-w-0 max-w-full appearance-none pl-10"
+                invalid={Boolean(errors.date)}
+              />
             </div>
           </Field>
 
-          <Field label="Delivery time" htmlFor="order-time" error={errors.time}>
+          <Field label="Time" htmlFor="order-time" error={errors.time}>
             <div className="relative">
               <Clock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden />
               <Input
@@ -649,7 +626,7 @@ export function OrderForm({
                   setTime(event.target.value);
                   clearError("time");
                 }}
-                className="pl-10"
+                className="w-full min-w-0 max-w-full appearance-none pl-10"
                 invalid={Boolean(errors.time)}
               />
             </div>
@@ -657,11 +634,11 @@ export function OrderForm({
         </div>
       </section>
 
-      {/* 3 — Customer */}
-      <section className="rounded-[1.6rem] glass-card p-4 sm:p-6">
-        <h2 className="font-display text-[1.35rem] font-semibold leading-none text-ink">Who is it for?</h2>
-        <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
-          <Field label="Customer name" htmlFor="order-name" error={errors.name}>
+      {/* Whom */}
+      <section className="order-1 rounded-[1.6rem] glass-card p-4 sm:p-6">
+        <h2 className="font-display text-[1.25rem] font-semibold leading-none text-ink">Whom</h2>
+        <div className="mt-3.5 grid gap-3 sm:grid-cols-2">
+          <Field label="Name" htmlFor="order-name" error={errors.name}>
             <div className="relative">
               <User className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden />
               <Input
@@ -718,7 +695,7 @@ export function OrderForm({
       </section>
 
       {/* Optional price tweaks */}
-      <section className="rounded-[1.6rem] glass-card">
+      <section className="order-4 rounded-[1.6rem] glass-card">
         <button
           type="button"
           onClick={() => setAdjustOpen((open) => !open)}
@@ -797,7 +774,7 @@ export function OrderForm({
       </section>
 
       {/* Save bar */}
-      <section className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 flex items-center justify-between gap-3 rounded-full border border-line/80 bg-paper/95 p-2 pl-5 shadow-lift backdrop-blur-md lg:bottom-4">
+      <section className="order-5 sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 flex items-center justify-between gap-3 rounded-full border border-line/80 bg-paper/95 p-2 pl-5 shadow-lift backdrop-blur-md lg:bottom-4">
         <div className="min-w-0 leading-tight">
           <p className="font-display text-[1.45rem] font-semibold tabular-nums text-ink">
             {isLead && orderTotal === 0 ? "Lead" : formatINR(orderTotal)}

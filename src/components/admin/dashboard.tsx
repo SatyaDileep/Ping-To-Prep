@@ -108,18 +108,17 @@ function OrderCard({
         </div>
 
         {order.items_json.length > 0 ? (
-          <p className="mt-3 rounded-2xl bg-white/45 px-3.5 py-2.5 text-[13px] leading-relaxed text-ink ring-1 ring-line/60">
+          <ul className="mt-3 space-y-1.5 rounded-2xl bg-white/45 px-3.5 py-2.5 text-[13px] text-ink ring-1 ring-line/60">
             {order.items_json.map((item, index) => (
-              <span key={`${item.name}-${index}`}>
-                {index > 0 ? <span className="text-faint"> · </span> : null}
-                <span className="font-semibold">{item.name}</span>
-                <span className="text-muted">
-                  {" "}
-                  · {item.variant_label} × {item.quantity}
+              <li key={`${item.name}-${index}`} className="flex items-baseline justify-between gap-3">
+                <span className="min-w-0">
+                  <span className="font-semibold">{item.name}</span>
+                  <span className="text-muted"> · {item.variant_label}</span>
                 </span>
-              </span>
+                <span className="shrink-0 font-semibold tabular-nums text-muted">× {item.quantity}</span>
+              </li>
             ))}
-          </p>
+          </ul>
         ) : order.notes ? (
           <p className="mt-3 rounded-2xl bg-amber-soft/50 px-3.5 py-2.5 text-[13px] leading-relaxed text-ink">
             {order.notes}

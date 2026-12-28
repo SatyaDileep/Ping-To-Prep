@@ -20,7 +20,6 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
-import { AdminPageHeader } from "@/components/admin/shell";
 import { WhatsAppButton } from "@/components/admin/whatsapp-button";
 import {
   Avatar,
@@ -427,35 +426,41 @@ export function OrderDetail({ orderId }: { orderId: string }) {
 
   return (
     <>
-      <Link
-        href="/admin/orders"
-        className="inline-flex items-center gap-1.5 rounded-full py-1 text-[13px] font-semibold text-muted transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-      >
-        <ArrowLeft className="h-4 w-4" aria-hidden />
-        Orders
-      </Link>
+      <div className="flex items-center justify-between gap-3">
+        <Link
+          href="/admin/orders"
+          className="inline-flex h-9 items-center gap-1.5 rounded-full pr-2 text-[13px] font-semibold text-muted transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden />
+          Orders
+        </Link>
+        <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-faint">
+          #{shortOrderId(order.id)}
+        </span>
+      </div>
 
-      <div className="mt-3">
-        <AdminPageHeader
-          eyebrow={`Order #${shortOrderId(order.id)}`}
-          title={order.customer_name}
-          subtitle={`Requested ${formatRelative(order.created_at)} · ${order.items_json.length === 1 ? "1 bake" : `${order.items_json.length} bakes`} for ${formatDeliveryLabel(order.delivery_datetime)}`}
-          actions={
-            <>
-              <Button variant="secondary" size="md" className="rounded-full" onClick={() => setEditOpen(true)}>
-                <SquarePen className="h-4 w-4" aria-hidden />
-                Edit
-              </Button>
-              <WhatsAppButton
-                order={order}
-                kind={effectiveKind}
-                label="Notify on WhatsApp"
-                size="md"
-                className="rounded-full px-5 shadow-[0_10px_22px_-10px_rgba(31,143,85,0.65)]"
-              />
-            </>
-          }
-        />
+      <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="min-w-0">
+          <h1 className="font-display text-[1.95rem] font-semibold leading-[1.06] tracking-[-0.028em] text-ink sm:text-[2.4rem]">
+            {order.customer_name}
+          </h1>
+          <p className="mt-1 text-sm text-muted">
+            {formatRelative(order.created_at)} · {formatDeliveryLabel(order.delivery_datetime)}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          <Button variant="secondary" size="md" className="h-10 rounded-full px-4" onClick={() => setEditOpen(true)}>
+            <SquarePen className="h-4 w-4" aria-hidden />
+            Edit
+          </Button>
+          <WhatsAppButton
+            order={order}
+            kind={effectiveKind}
+            label="Notify"
+            size="md"
+            className="h-10 rounded-full px-4"
+          />
+        </div>
       </div>
 
       {/* Pipeline */}

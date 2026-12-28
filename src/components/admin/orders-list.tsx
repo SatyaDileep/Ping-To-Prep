@@ -4,7 +4,6 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
-  ArrowRight,
   Ban,
   CalendarDays,
   Check,
@@ -14,7 +13,6 @@ import {
   ClipboardList,
   Clock,
   Inbox,
-  Layers,
   Plus,
   Search,
   Send,
@@ -31,28 +29,40 @@ import { useStore } from "@/lib/store";
 import type { Order, OrderStatus } from "@/lib/types";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
-type TabId = "open" | "pending" | "completed" | "closed" | "all";
+type TabId = "requests" | "in_progress" | "leads" | "completed";
+
+function isLeadOrder(order: Order) {
+  return order.status === "pending" && order.order_source !== "web_request";
+}
 
 const TABS: Array<{ id: TabId; label: string; icon: typeof Inbox; match: (order: Order) => boolean }> = [
   {
-    id: "open",
-    label: "Open",
+    id: "requests",
+    label: "Requests",
     icon: Inbox,
+    match: (order) => order.status === "pending" && !isLeadOrder(order),
+  },
+  {
+    id: "in_progress",
+    label: "In progress",
+    icon: ChefHat,
     match: (order) =>
-      order.status === "pending" ||
       order.status === "approved" ||
       order.status === "in_progress" ||
       order.status === "dispatched",
   },
-  { id: "pending", label: "Leads", icon: Clock, match: (order) => order.status === "pending" },
-  { id: "completed", label: "Completed", icon: CircleCheck, match: (order) => order.status === "completed" },
   {
-    id: "closed",
-    label: "Closed",
-    icon: Ban,
-    match: (order) => order.status === "rejected" || order.status === "cancelled",
+    id: "leads",
+    label: "Leads",
+    icon: Clock,
+    match: (order) => isLeadOrder(order),
   },
-  { id: "all", label: "All", icon: Layers, match: () => true },
+  {
+    id: "completed",
+    label: "Completed",
+    icon: CircleCheck,
+    match: (order) => order.status === "completed",
+  },
 ];
 
 const PRIORITY: Record<OrderStatus, number> = {
@@ -79,21 +89,24 @@ function sortOrders(orders: Order[]) {
   });
 }
 
+function resolveTab(param: string | null): TabId {
+  if (param === "pending" || param === "leads") return "leads";
+  if (param === "in_progress" || param === "completed" || param === "requests") return param;
+  return "requests";
+}
+
 export function OrdersList() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const { orders, updateOrder } = useStore();
 
   const tabParam = searchParams.get("tab");
-  const [tab, setTab] = useState<TabId>(() =>
-    TABS.some((entry) => entry.id === tabParam) ? (tabParam as TabId) : "open",
-  );
+  const [tab, setTab] = useState<TabId>(() => resolveTab(tabParam));
   const [query, setQuery] = useState("");
   const [busyId, setBusyId] = useState<string | null>(null);
 
   useEffect(() => {
-    const next = searchParams.get("tab");
-    setTab(TABS.some((entry) => entry.id === next) ? (next as TabId) : "open");
+    setTab(resolveTab(searchParams.get("tab")));
   }, [searchParams]);
 
   const sorted = useMemo(() => sortOrders(orders), [orders]);
@@ -131,7 +144,7 @@ export function OrdersList() {
 
   function changeTab(next: TabId) {
     setTab(next);
-    const url = next === "open" ? "/admin/orders" : `/admin/orders?tab=${next}`;
+    const url = next === "requests" ? "/admin/orders" : `/admin/orders?tab=${next}`;
     router.replace(url, { scroll: false });
   }
 
@@ -241,50 +254,40 @@ export function OrdersList() {
       {/* List */}
       {visible.length === 0 ? (
         <EmptyState
-          icon={tab === "pending" && !normalizedQuery ? Check : ClipboardList}
+          icon={tab === "requests" && !normalizedQuery ? Check : ClipboardList}
           className="mt-6"
           title={
             normalizedQuery
               ? `No orders match “${query.trim()}”`
-              : tab === "open"
-                ? "No open orders right now."
-                : tab === "pending"
-                  ? "No leads right now."
-                  : tab === "completed"
-                    ? "No completed orders yet."
-                    : tab === "closed"
-                      ? "No closed orders."
-                      : "No orders yet."
+              : tab === "requests"
+                ? "All caught up."
+                : tab === "in_progress"
+                  ? "Nothing in progress."
+                  : tab === "leads"
+                    ? "No leads right now."
+                    : "No completed orders yet."
           }
           description={
             normalizedQuery
-              ? tab === "all"
-                ? "Try a shorter search."
-                : `Nothing in “${activeTab.label}” matches.`
-              : tab === "all"
-                ? "Add a quick order to get started."
-                : undefined
+              ? `Nothing in “${activeTab.label}” matches.`
+              : undefined
           }
           action={
-            normalizedQuery && tab !== "all" ? (
+            normalizedQuery ? (
               <Button
                 variant="secondary"
                 size="md"
                 className="rounded-full"
-                onClick={() => {
-                  setQuery("");
-                  changeTab("all");
-                }}
+                onClick={() => setQuery("")}
               >
-                Search all orders
-                <ArrowRight className="h-4 w-4" aria-hidden />
+                Clear search
               </Button>
-            ) : tab === "open" || tab === "pending" || tab === "completed" ? (
+            ) : (
               <Link href="/admin/orders/new" className={buttonStyles({ size: "md", className: "rounded-full px-5" })}>
                 <Plus className="h-4 w-4" aria-hidden />
                 New order
               </Link>
-            ) : undefined
+            )
           }
         />
       ) : (
