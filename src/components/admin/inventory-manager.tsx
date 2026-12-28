@@ -256,6 +256,13 @@ export function InventoryManager() {
     setTab(searchParams.get("tab") === "shopping" ? "shopping" : "all");
   }, [searchParams]);
 
+  useEffect(() => {
+    if (searchParams.get("new") !== "1") return;
+    setEditing({ ingredient: null, key: Date.now() });
+    const nextTab = searchParams.get("tab") === "shopping" ? "shopping" : "all";
+    router.replace(nextTab === "shopping" ? "/admin/inventory?tab=shopping" : "/admin/inventory", { scroll: false });
+  }, [searchParams, router]);
+
   function changeTab(next: TabId) {
     setTab(next);
     router.replace(next === "shopping" ? "/admin/inventory?tab=shopping" : "/admin/inventory", { scroll: false });
@@ -433,7 +440,7 @@ export function InventoryManager() {
         actions={
           <Button
             size="md"
-            className="h-10 rounded-full px-4"
+            className="hidden h-9 rounded-full px-4 lg:inline-flex"
             onClick={() => setEditing({ ingredient: null, key: Date.now() })}
           >
             <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden />

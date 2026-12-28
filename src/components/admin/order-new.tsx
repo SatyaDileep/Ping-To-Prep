@@ -444,52 +444,54 @@ export function OrderNew() {
         title="New order"
         actions={
           <Link
-            href="/admin/orders"
-            className={buttonStyles({ variant: "secondary", size: "md", className: "rounded-full" })}
+            href="/admin"
+            aria-label="Close"
+            className={buttonStyles({ variant: "secondary", size: "iconSm", className: "h-9 w-9 rounded-full" })}
           >
             <ArrowLeft className="h-4 w-4" aria-hidden />
-            All orders
           </Link>
         }
       />
 
       {/* Entry method */}
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-2">
-        <p className="text-[13px] text-muted">
-          {entryMode === "manual" ? "Typing it in? Great — tap the bakes below." : "Drop a chat screenshot and let AI pre-fill the order."}
-        </p>
-        {entryMode === "manual" ? (
-          <button
-            type="button"
-            onClick={() => setEntryMode("ocr")}
-            className={buttonStyles({ variant: "secondary", size: "sm", className: "rounded-full" })}
-          >
-            <MessageCircle className="h-3.5 w-3.5 text-sage" aria-hidden />
-            Read from a screenshot
-          </button>
-        ) : (
-          <button
-            type="button"
-            onClick={openManual}
-            disabled={phase === "scanning"}
-            className={buttonStyles({ variant: "secondary", size: "sm", className: "rounded-full" })}
-          >
-            <Keyboard className="h-3.5 w-3.5" aria-hidden />
-            Type it manually instead
-          </button>
-        )}
+      <div className="mt-5 inline-flex items-center gap-1 rounded-full bg-cream-deep p-1" role="tablist" aria-label="Entry method">
+        <button
+          type="button"
+          role="tab"
+          aria-selected={entryMode === "manual"}
+          onClick={openManual}
+          disabled={phase === "scanning"}
+          className={cn(
+            "inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
+            entryMode === "manual" ? "bg-paper text-ink shadow-sm" : "text-muted hover:text-ink",
+          )}
+        >
+          <Keyboard className="h-3.5 w-3.5" aria-hidden />
+          Manual
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={entryMode === "ocr"}
+          onClick={() => setEntryMode("ocr")}
+          className={cn(
+            "inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
+            entryMode === "ocr" ? "bg-paper text-ink shadow-sm" : "text-muted hover:text-ink",
+          )}
+        >
+          <MessageCircle className="h-3.5 w-3.5 text-sage" aria-hidden />
+          Screenshot
+        </button>
       </div>
 
       {entryMode === "manual" ? (
-        <div className="mt-6">
+        <div className="mt-5">
           <OrderForm
             key="manual"
             source="manual"
             defaultStatus="approved"
             initial={manualInitial}
             onSaved={(order) => router.push(`/admin?date=${toDateInput(order.delivery_datetime)}`)}
-            onCancel={() => router.push("/admin")}
-            cancelLabel="Back"
             saveLabel="Save order"
           />
         </div>

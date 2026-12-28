@@ -375,14 +375,26 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
           <span className="h-6 w-px shrink-0 bg-line-strong/60" aria-hidden />
 
-          <Link
-            href="/admin/orders/new"
-            aria-label="New order"
-            title="New order"
-            className="mx-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#70402b] to-brand text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_4px_12px_-4px_rgba(91,51,34,0.48)] transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
-          >
-            <Plus className="h-[18px] w-[18px]" strokeWidth={2.4} aria-hidden />
-          </Link>
+          {(() => {
+            const action =
+              pathname === "/admin/menu" || pathname.startsWith("/admin/menu/")
+                ? { href: "/admin/menu?new=1", label: "Add menu item" }
+                : pathname === "/admin/inventory" || pathname.startsWith("/admin/inventory/")
+                  ? { href: "/admin/inventory?new=1", label: "Add ingredient" }
+                  : pathname === "/admin/finances" || pathname.startsWith("/admin/finances/")
+                    ? { href: "/admin/finances?new=1", label: "Log expense" }
+                    : { href: "/admin/orders/new", label: "New order" };
+            return (
+              <Link
+                href={action.href}
+                aria-label={action.label}
+                title={action.label}
+                className="mx-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#70402b] to-brand text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_4px_12px_-4px_rgba(91,51,34,0.48)] transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
+              >
+                <Plus className="h-[18px] w-[18px]" strokeWidth={2.4} aria-hidden />
+              </Link>
+            );
+          })()}
         </div>
       </nav>
     </div>
@@ -407,15 +419,15 @@ export function AdminPageHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between", className)}>
+    <div className={cn("flex items-center justify-between gap-3", className)}>
       <div className="min-w-0">
-        {eyebrow ? <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand">{eyebrow}</p> : null}
-        <h1 className="mt-2 font-display text-[2rem] font-semibold leading-[1.04] tracking-[-0.028em] text-ink sm:text-[2.5rem]">
+        {eyebrow ? <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-brand">{eyebrow}</p> : null}
+        <h1 className="font-display text-[1.95rem] font-semibold leading-[1.06] tracking-[-0.028em] text-ink sm:text-[2.4rem]">
           {title}
         </h1>
-        {subtitle ? <p className="mt-2 max-w-2xl text-sm leading-relaxed text-muted sm:text-[15px]">{subtitle}</p> : null}
+        {subtitle ? <p className="mt-1.5 max-w-2xl text-sm leading-relaxed text-muted">{subtitle}</p> : null}
       </div>
-      {actions ? <div className="flex flex-wrap items-center gap-2.5 sm:shrink-0">{actions}</div> : null}
+      {actions ? <div className="flex shrink-0 items-center gap-2">{actions}</div> : null}
     </div>
   );
 }

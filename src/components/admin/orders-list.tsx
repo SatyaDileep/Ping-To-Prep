@@ -24,7 +24,7 @@ import { toast } from "sonner";
 import { OrderNote, OrderPhoneIcon } from "@/components/admin/order-card-parts";
 import { AdminPageHeader } from "@/components/admin/shell";
 import { WhatsAppButton } from "@/components/admin/whatsapp-button";
-import { Avatar, Button, EmptyState, StatusPill, buttonStyles } from "@/components/ui";
+import { Button, EmptyState, buttonStyles } from "@/components/ui";
 import { cn, firstName, formatDeliveryLabel, formatINR, shortOrderId } from "@/lib/format";
 import { DELIVERY_PRIORITY_META, deliveryPriority } from "@/lib/admin-format";
 import { useStore } from "@/lib/store";
@@ -287,288 +287,158 @@ export function OrdersList() {
             ) : undefined
           }
         />
-      ) : tab === "open" && !normalizedQuery ? (
-        <div className="mt-6 space-y-7">
-          {[
-            { status: "pending" as const, label: "Needs approval", dot: "bg-amber" },
-            { status: "in_progress" as const, label: "In the oven", dot: "bg-brand" },
-            { status: "approved" as const, label: "Confirmed", dot: "bg-sage" },
-            { status: "dispatched" as const, label: "Out for delivery", dot: "bg-espresso" },
-          ].map((group) => {
-            const items = visible
-              .filter((order) => order.status === group.status)
-              .sort((a, b) => new Date(a.delivery_datetime).getTime() - new Date(b.delivery_datetime).getTime());
-            if (items.length === 0) return null;
-            return (
-              <section key={group.status}>
-                <div className="mb-3 flex items-center gap-2 px-1">
-                  <span className={cn("h-2 w-2 rounded-full", group.dot)} aria-hidden />
-                  <h2 className="text-[12px] font-bold uppercase tracking-[0.14em] text-muted">{group.label}</h2>
-                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-cream-deep px-1.5 text-[11px] font-bold tabular-nums text-muted">
-                    {items.length}
-                  </span>
-                </div>
-                <div className="space-y-3.5">
-                  {items.map((order) => {
-                    const busy = busyId === order.id;
-                    const priority = deliveryPriority(order.delivery_datetime);
-                    const priorityMeta = DELIVERY_PRIORITY_META[priority];
-                    return (
-                      <article key={order.id} className="overflow-hidden rounded-[1.5rem] glass-card transition-shadow duration-200 hover:shadow-lift">
-                        <div className="p-4 sm:p-5">
-                          <div className="flex flex-nowrap items-center justify-between gap-2">
-                            <div className="flex min-w-0 items-center gap-2">
-                              <StatusPill status={order.status} className="shrink-0" />
-                              <span
-                                className={cn(
-                                  "inline-flex min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold",
-                                  priority !== "later" ? priorityMeta.className : "bg-cream text-muted",
-                                )}
-                              >
-                                <CalendarDays className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden />
-                                <span className="truncate">{formatDeliveryLabel(order.delivery_datetime)}</span>
-                              </span>
-                            </div>
-                            <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} />
-                          </div>
-
-                          <div className="mt-3.5 flex flex-wrap items-center gap-3">
-                            <Avatar name={order.customer_name} size="md" tone={order.status === "pending" ? "warm" : "sage"} />
-                            <div className="flex min-w-0 flex-1 items-center gap-1.5">
-                              <Link
-                                href={`/admin/orders/${order.id}`}
-                                className="truncate font-display text-[1.25rem] font-semibold leading-tight text-ink transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-                              >
-                                {order.customer_name}
-                              </Link>
-                              <OrderNote notes={order.notes} />
-                            </div>
-                            <p className="shrink-0 font-display text-[1.3rem] font-semibold leading-none tabular-nums text-ink">
-                              {formatINR(order.total_price)}
-                            </p>
-                          </div>
-
-                          <p className="mt-3 rounded-2xl bg-white/55 px-3.5 py-2.5 text-[13px] leading-relaxed text-ink ring-1 ring-line/60">
-                            {order.items_json.map((item, index) => (
-                              <span key={`${item.name}-${index}`}>
-                                {index > 0 ? <span className="text-faint"> · </span> : null}
-                                <span className="font-semibold">{item.name}</span>
-                                <span className="text-muted"> · {item.variant_label} × {item.quantity}</span>
-                              </span>
-                            ))}
-                          </p>
-
-                          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line/70 pt-3.5">
-                            {order.status === "pending" ? (
-                              <Button
-                                size="md"
-                                className="flex-1 rounded-full sm:flex-none sm:px-5"
-                                loading={busy}
-                                onClick={() => void changeStatus(order, "approved", true)}
-                              >
-                                {!busy ? <Check className="h-4 w-4" aria-hidden /> : null}
-                                {busy ? "Approving…" : "Approve"}
-                              </Button>
-                            ) : null}
-
-                            {order.status === "approved" ? (
-                              <>
-                                <Button
-                                  size="md"
-                                  className="flex-1 rounded-full sm:flex-none sm:px-5"
-                                  loading={busy}
-                                  onClick={() => void changeStatus(order, "in_progress", true)}
-                                >
-                                  {!busy ? <ChefHat className="h-4 w-4" aria-hidden /> : null}
-                                  {busy ? "Updating…" : "Start baking"}
-                                </Button>
-                                <WhatsAppButton order={order} kind="approved" label="Notify" size="md" variant="secondary" className="flex-1 rounded-full sm:flex-none" />
-                              </>
-                            ) : null}
-
-                            {order.status === "in_progress" ? (
-                              <>
-                                <Button
-                                  size="md"
-                                  className="flex-1 rounded-full sm:flex-none sm:px-5"
-                                  loading={busy}
-                                  onClick={() => void changeStatus(order, "dispatched", true)}
-                                >
-                                  {!busy ? <Send className="h-4 w-4" aria-hidden /> : null}
-                                  {busy ? "Updating…" : "Dispatch"}
-                                </Button>
-                                <WhatsAppButton order={order} kind="in_progress" label="Notify" size="md" variant="secondary" className="flex-1 rounded-full sm:flex-none" />
-                              </>
-                            ) : null}
-
-                            {order.status === "dispatched" ? (
-                              <>
-                                <Button
-                                  size="md"
-                                  className="flex-1 rounded-full sm:flex-none sm:px-5"
-                                  loading={busy}
-                                  onClick={() => void changeStatus(order, "completed", true)}
-                                >
-                                  {!busy ? <Check className="h-4 w-4" aria-hidden /> : null}
-                                  {busy ? "Updating…" : "Complete"}
-                                </Button>
-                                <WhatsAppButton order={order} kind="dispatched" label="Notify" size="md" variant="secondary" className="flex-1 rounded-full sm:flex-none" />
-                              </>
-                            ) : null}
-
-                            <Link
-                              href={`/admin/orders/${order.id}`}
-                              aria-label="Open order"
-                              title="Open order"
-                              className={buttonStyles({
-                                variant: "secondary",
-                                size: "iconSm",
-                                className: "ml-auto rounded-full text-muted",
-                              })}
-                            >
-                              <ChevronRight className="h-4 w-4" aria-hidden />
-                            </Link>
-                          </div>
-                        </div>
-                      </article>
-                    );
-                  })}
-                </div>
-              </section>
-            );
-          })}
-        </div>
       ) : (
-        <div className="mt-6 space-y-3.5">
-          {visible.map((order) => {
-            const busy = busyId === order.id;
-            const isActive = order.status === "pending" || order.status === "approved" || order.status === "in_progress" || order.status === "dispatched";
-            const priority = deliveryPriority(order.delivery_datetime);
-            const priorityMeta = DELIVERY_PRIORITY_META[priority];
-            return (
-              <article key={order.id} className="overflow-hidden rounded-[1.5rem] glass-card transition-shadow duration-200 hover:shadow-lift">
-                <div className="p-4 sm:p-5">
-                  <div className="flex flex-nowrap items-center justify-between gap-2">
-                    <div className="flex min-w-0 items-center gap-2">
-                      <StatusPill status={order.status} className="shrink-0" />
-                      <span
-                        className={cn(
-                          "inline-flex min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold",
-                          isActive && priority !== "later" ? priorityMeta.className : "bg-cream text-muted",
-                        )}
-                      >
-                        <CalendarDays className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden />
-                        <span className="truncate">{formatDeliveryLabel(order.delivery_datetime)}</span>
-                      </span>
-                    </div>
-                    <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} />
-                  </div>
+        <div className="mt-5 overflow-hidden rounded-[1.5rem] glass-card">
+          <div className="hidden grid-cols-[minmax(0,1.4fr)_minmax(0,1.1fr)_100px_auto] items-center gap-3 border-b border-line/70 bg-white/40 px-5 py-2.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-faint md:grid">
+            <span>Order</span>
+            <span>When</span>
+            <span className="text-right">Total</span>
+            <span className="text-right">Actions</span>
+          </div>
+          <ul className="divide-y divide-line/70">
+            {visible.map((order) => {
+              const busy = busyId === order.id;
+              const isActive =
+                order.status === "pending" ||
+                order.status === "approved" ||
+                order.status === "in_progress" ||
+                order.status === "dispatched";
+              const priority = deliveryPriority(order.delivery_datetime);
+              const priorityMeta = DELIVERY_PRIORITY_META[priority];
+              const itemCount = order.items_json.reduce((sum, item) => sum + item.quantity, 0);
 
-                  <div className="mt-3.5 flex flex-wrap items-center gap-3">
-                    <Avatar name={order.customer_name} size="md" tone={order.status === "pending" ? "warm" : "sage"} />
-                    <div className="flex min-w-0 flex-1 items-center gap-1.5">
+              const statusIconMeta: Record<OrderStatus, { icon: typeof Clock; className: string; label: string }> = {
+                pending: { icon: Clock, className: "bg-amber-soft text-amber", label: "Pending approval" },
+                approved: { icon: Check, className: "bg-sage-soft text-sage", label: "Approved" },
+                in_progress: { icon: ChefHat, className: "bg-brand-soft text-brand", label: "In the oven" },
+                dispatched: { icon: Send, className: "bg-espresso text-gold", label: "Dispatched" },
+                completed: { icon: CircleCheck, className: "bg-sage-soft text-sage", label: "Completed" },
+                cancelled: { icon: Ban, className: "bg-cream-deep text-faint", label: "Cancelled" },
+                rejected: { icon: Ban, className: "bg-cream-deep text-faint", label: "Rejected" },
+              };
+              const sMeta = statusIconMeta[order.status];
+              const StatusIcon = sMeta.icon;
+
+              const nextAction: { status: OrderStatus; label: string } | null =
+                order.status === "pending"
+                  ? { status: "approved", label: "Approve" }
+                  : order.status === "approved"
+                    ? { status: "in_progress", label: "Bake" }
+                    : order.status === "in_progress"
+                      ? { status: "dispatched", label: "Send" }
+                      : order.status === "dispatched"
+                        ? { status: "completed", label: "Done" }
+                        : null;
+
+              const waKind =
+                order.status === "approved"
+                  ? "approved"
+                  : order.status === "in_progress"
+                    ? "in_progress"
+                    : order.status === "dispatched"
+                      ? "dispatched"
+                      : order.status === "completed"
+                        ? "completed"
+                        : null;
+
+              return (
+                <li
+                  key={order.id}
+                  className="grid grid-cols-1 gap-2.5 p-3.5 transition-colors hover:bg-white/35 sm:px-4 md:grid-cols-[minmax(0,1.4fr)_minmax(0,1.1fr)_100px_auto] md:items-center md:gap-3 md:py-3"
+                >
+                  {/* Row 1 / Col 1: Status icon + Name + Items count + Mobile total */}
+                  <div className="flex items-center gap-3 min-w-0">
+                    <span
+                      title={sMeta.label}
+                      aria-label={sMeta.label}
+                      className={cn(
+                        "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full",
+                        sMeta.className,
+                      )}
+                    >
+                      <StatusIcon className="h-4 w-4" aria-hidden />
+                    </span>
+                    <div className="min-w-0 flex-1">
                       <Link
                         href={`/admin/orders/${order.id}`}
-                        className="truncate font-display text-[1.25rem] font-semibold leading-tight text-ink transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                        className="block truncate font-display text-[1.08rem] font-semibold leading-tight text-ink transition-colors hover:text-brand"
                       >
                         {order.customer_name}
                       </Link>
-                      <OrderNote notes={order.notes} />
+                      <p className="mt-0.5 truncate text-xs text-muted">
+                        {itemCount} {itemCount === 1 ? "item" : "items"}
+                        <span className="md:hidden">
+                          {" "}
+                          ·{" "}
+                          <span className={cn(isActive && priority === "overdue" && "font-semibold text-brand-dark")}>
+                            {formatDeliveryLabel(order.delivery_datetime)}
+                          </span>
+                        </span>
+                      </p>
                     </div>
-                    <p className="shrink-0 font-display text-[1.3rem] font-semibold leading-none tabular-nums text-ink">
+                    <p className="shrink-0 font-display text-[1.12rem] font-semibold tabular-nums text-ink md:hidden">
                       {formatINR(order.total_price)}
                     </p>
                   </div>
 
-                  <p className="mt-3 rounded-2xl bg-white/55 px-3.5 py-2.5 text-[13px] leading-relaxed text-ink ring-1 ring-line/60">
-                    {order.items_json.map((item, index) => (
-                      <span key={`${item.name}-${index}`}>
-                        {index > 0 ? <span className="text-faint"> · </span> : null}
-                        <span className="font-semibold">{item.name}</span>
-                        <span className="text-muted"> · {item.variant_label} × {item.quantity}</span>
-                      </span>
-                    ))}
+                  {/* Col 2 (desktop): Delivery time */}
+                  <div className="hidden md:flex md:items-center">
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold",
+                        isActive && priority !== "later" ? priorityMeta.className : "bg-cream text-muted",
+                      )}
+                    >
+                      <CalendarDays className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden />
+                      <span className="truncate">{formatDeliveryLabel(order.delivery_datetime)}</span>
+                    </span>
+                  </div>
+
+                  {/* Col 3 (desktop): Total */}
+                  <p className="hidden text-right font-display text-[1.15rem] font-semibold tabular-nums text-ink md:block">
+                    {formatINR(order.total_price)}
                   </p>
 
-                  <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line/70 pt-3.5">
-                    {order.status === "pending" ? (
+                  {/* Row 2 / Col 4: Compact actions */}
+                  <div className="flex items-center gap-1.5 pl-12 md:justify-end md:pl-0">
+                    {nextAction ? (
                       <Button
-                        size="md"
-                        className="flex-1 rounded-full sm:flex-none sm:px-5"
+                        size="sm"
+                        className="h-8 rounded-full px-3.5 text-xs"
                         loading={busy}
-                        onClick={() => void changeStatus(order, "approved", true)}
+                        onClick={() => void changeStatus(order, nextAction.status, true)}
                       >
-                        {!busy ? <Check className="h-4 w-4" aria-hidden /> : null}
-                        {busy ? "Approving…" : "Approve"}
+                        {nextAction.label}
                       </Button>
                     ) : null}
-
-                    {order.status === "approved" ? (
-                      <>
-                        <Button
-                          size="md"
-                          className="flex-1 rounded-full sm:flex-none sm:px-5"
-                          loading={busy}
-                          onClick={() => void changeStatus(order, "in_progress", true)}
-                        >
-                          {!busy ? <ChefHat className="h-4 w-4" aria-hidden /> : null}
-                          {busy ? "Updating…" : "Start baking"}
-                        </Button>
-                        <WhatsAppButton order={order} kind="approved" label="Notify" size="md" variant="secondary" className="flex-1 rounded-full sm:flex-none" />
-                      </>
+                    {waKind ? (
+                      <WhatsAppButton
+                        order={order}
+                        kind={waKind}
+                        label="WA"
+                        size="sm"
+                        variant="secondary"
+                        className="h-8 rounded-full px-2.5 text-xs"
+                      />
                     ) : null}
-
-                    {order.status === "in_progress" ? (
-                      <>
-                        <Button
-                          size="md"
-                          className="flex-1 rounded-full sm:flex-none sm:px-5"
-                          loading={busy}
-                          onClick={() => void changeStatus(order, "dispatched", true)}
-                        >
-                          {!busy ? <Send className="h-4 w-4" aria-hidden /> : null}
-                          {busy ? "Updating…" : "Dispatch"}
-                        </Button>
-                        <WhatsAppButton order={order} kind="in_progress" label="Notify" size="md" variant="secondary" className="flex-1 rounded-full sm:flex-none" />
-                      </>
-                    ) : null}
-
-                    {order.status === "dispatched" ? (
-                      <>
-                        <Button
-                          size="md"
-                          className="flex-1 rounded-full sm:flex-none sm:px-5"
-                          loading={busy}
-                          onClick={() => void changeStatus(order, "completed", true)}
-                        >
-                          {!busy ? <Check className="h-4 w-4" aria-hidden /> : null}
-                          {busy ? "Updating…" : "Complete"}
-                        </Button>
-                        <WhatsAppButton order={order} kind="dispatched" label="Notify" size="md" variant="secondary" className="flex-1 rounded-full sm:flex-none" />
-                      </>
-                    ) : null}
-
-                    {order.status === "completed" ? (
-                      <WhatsAppButton order={order} kind="completed" label="Send thanks" size="md" variant="secondary" className="rounded-full" />
-                    ) : null}
-
+                    <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} />
+                    <OrderNote notes={order.notes} />
                     <Link
                       href={`/admin/orders/${order.id}`}
                       aria-label="Open order"
-                      title="Open order"
                       className={buttonStyles({
-                        variant: "secondary",
+                        variant: "ghost",
                         size: "iconSm",
-                        className: "ml-auto rounded-full text-muted",
+                        className: "ml-auto h-7 w-7 rounded-full text-muted md:ml-0",
                       })}
                     >
                       <ChevronRight className="h-4 w-4" aria-hidden />
                     </Link>
                   </div>
-                </div>
-              </article>
-            );
-          })}
+                </li>
+              );
+            })}
+          </ul>
         </div>
       )}
     </>

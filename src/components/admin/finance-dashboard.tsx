@@ -366,9 +366,9 @@ export function FinanceDashboard() {
     setPeriod(parsePeriod(searchParams.get("period")));
   }, [searchParams]);
 
-  // Deep link: /admin/finances?add=expense opens the sheet once, then tidies the URL.
+  // Deep link: /admin/finances?new=1 or ?add=expense opens the sheet once, then tidies the URL.
   useEffect(() => {
-    if (searchParams.get("add") !== "expense") return;
+    if (searchParams.get("new") !== "1" && searchParams.get("add") !== "expense") return;
     setEditing({ expense: null, key: Date.now() });
     const nextPeriod = parsePeriod(searchParams.get("period"));
     const url = nextPeriod === "month" ? "/admin/finances" : `/admin/finances?period=${nextPeriod}`;
@@ -475,7 +475,7 @@ export function FinanceDashboard() {
         actions={
           <Button
             size="md"
-            className="h-10 rounded-full px-4"
+            className="hidden h-9 rounded-full px-4 lg:inline-flex"
             onClick={() => setEditing({ expense: null, key: Date.now() })}
           >
             <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden />

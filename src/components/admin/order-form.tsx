@@ -2,7 +2,6 @@
 
 import { useMemo, useState } from "react";
 import {
-  ArrowLeft,
   CalendarDays,
   ChevronDown,
   Clock,
@@ -743,32 +742,26 @@ export function OrderForm({
       </section>
 
       {/* Save bar */}
-      <section className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 rounded-[1.6rem] glass-card/95 p-4 shadow-lift backdrop-blur sm:p-5 lg:bottom-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="min-w-0">
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-faint">Order total</p>
-            <p className="mt-1 flex items-baseline gap-2">
-              <span className="font-display text-[1.8rem] font-semibold leading-none tabular-nums text-ink">
-                {formatINR(orderTotal)}
-              </span>
-              <span className="text-xs text-muted">
-                {pluralize(itemCount, "bake")}
-                {deliveryValid ? ` · ${date === todayKey ? "today" : date === tomorrowKey ? "tomorrow" : toDateInput(deliveryIso)}` : ""}
-              </span>
-            </p>
-          </div>
-          <div className="flex items-center gap-2.5">
-            {onCancel ? (
-              <Button variant="secondary" size="lg" onClick={onCancel} disabled={saving} className="rounded-2xl">
-                <ArrowLeft className="h-4 w-4" aria-hidden />
-                {cancelLabel}
-              </Button>
-            ) : null}
-            <Button size="lg" loading={saving} onClick={() => void handleSave()} className="flex-1 rounded-2xl px-6 sm:flex-none sm:min-w-[170px]">
-              {!saving ? <Save className="h-4 w-4" aria-hidden /> : null}
-              {saving ? "Saving…" : saveLabel}
+      <section className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 flex items-center justify-between gap-3 rounded-full border border-line/80 bg-paper/95 p-2 pl-5 shadow-lift backdrop-blur-md lg:bottom-4">
+        <div className="min-w-0 leading-tight">
+          <p className="font-display text-[1.45rem] font-semibold tabular-nums text-ink">
+            {formatINR(orderTotal)}
+          </p>
+          <p className="truncate text-[11px] text-muted">
+            {pluralize(itemCount, "item")}
+            {deliveryValid ? ` · ${date === todayKey ? "today" : date === tomorrowKey ? "tomorrow" : toDateInput(deliveryIso)}` : ""}
+          </p>
+        </div>
+        <div className="flex shrink-0 items-center gap-2">
+          {onCancel ? (
+            <Button variant="ghost" size="md" onClick={onCancel} disabled={saving} className="rounded-full">
+              {cancelLabel}
             </Button>
-          </div>
+          ) : null}
+          <Button size="lg" loading={saving} onClick={() => void handleSave()} className="h-11 rounded-full px-6">
+            {!saving ? <Save className="h-4 w-4" aria-hidden /> : null}
+            {saving ? "Saving…" : saveLabel}
+          </Button>
         </div>
       </section>
     </div>

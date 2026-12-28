@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Image from "next/image";
+import { useRouter, useSearchParams } from "next/navigation";
 import {
   Archive,
   ArchiveRestore,
@@ -718,6 +719,8 @@ function MenuItemSheet({
 }
 
 export function MenuManager() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const { menu, toggleMenuItemAvailability, setMenuItemArchived } = useStore();
   const [editing, setEditing] = useState<{ item: MenuItem | null; key: number } | null>(null);
   const [busyId, setBusyId] = useState<string | null>(null);
@@ -725,6 +728,12 @@ export function MenuManager() {
   const [archiving, setArchiving] = useState(false);
   const [category, setCategory] = useState<string>("all");
   const [showProfit, setShowProfit] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get("new") !== "1") return;
+    setEditing({ item: null, key: Date.now() });
+    router.replace("/admin/menu", { scroll: false });
+  }, [searchParams, router]);
 
   const activeItems = useMemo(() => menu.filter((item) => !item.is_archived), [menu]);
   const archivedItems = useMemo(() => menu.filter((item) => item.is_archived), [menu]);
@@ -772,54 +781,53 @@ export function MenuManager() {
       <AdminPageHeader
         title="Menu"
         actions={
-          <Button
-            size="md"
-            className="h-10 rounded-full px-4"
-            onClick={() => setEditing({ item: null, key: Date.now() })}
-          >
-            <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden />
-            Add item
-          </Button>
+          <>
+            <label className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-full glass-chip px-3 text-xs font-semibold text-muted">
+              <Switch checked={showProfit} onChange={setShowProfit} label="Show cost and profit" />
+              Profit
+            </label>
+            <Button
+              size="md"
+              className="hidden h-9 rounded-full px-4 lg:inline-flex"
+              onClick={() => setEditing({ item: null, key: Date.now() })}
+            >
+              <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden />
+              Add item
+            </Button>
+          </>
         }
       />
 
       {activeItems.length > 0 ? (
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <div className="no-scrollbar flex gap-2 overflow-x-auto" role="tablist" aria-label="Filter menu by category">
-            {[{ id: "all", label: "All" }, ...categories.map((entry) => ({ id: entry, label: entry }))].map((entry) => {
-              const active = category === entry.id;
-              return (
-                <button
-                  key={entry.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => setCategory(entry.id)}
+        <div className="no-scrollbar -mx-4 mt-5 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0" role="tablist" aria-label="Filter menu by category">
+          {[{ id: "all", label: "All" }, ...categories.map((entry) => ({ id: entry, label: entry }))].map((entry) => {
+            const active = category === entry.id;
+            return (
+              <button
+                key={entry.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setCategory(entry.id)}
+                className={cn(
+                  "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
+                  active
+                    ? "border-espresso bg-espresso text-paper"
+                    : "glass-chip text-muted hover:border-line-strong hover:text-ink",
+                )}
+              >
+                {entry.label}
+                <span
                   className={cn(
-                    "inline-flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
-                    active
-                      ? "border-espresso bg-espresso text-paper"
-                      : "glass-chip text-muted hover:border-line-strong hover:text-ink",
+                    "rounded-full px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums",
+                    active ? "bg-white/15 text-gold" : "bg-cream-deep text-muted",
                   )}
                 >
-                  {entry.label}
-                  <span
-                    className={cn(
-                      "rounded-full px-1.5 py-0.5 text-[10.5px] font-bold tabular-nums",
-                      active ? "bg-white/15 text-gold" : "bg-cream-deep text-muted",
-                    )}
-                  >
-                    {entry.id === "all" ? activeItems.length : activeItems.filter((item) => item.category === entry.id).length}
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-
-          <label className="inline-flex cursor-pointer items-center gap-2 rounded-full glass-chip px-3 py-1.5 text-xs font-semibold text-muted">
-            <Switch checked={showProfit} onChange={setShowProfit} label="Show cost and profit" />
-            Cost &amp; profit
-          </label>
+                  {entry.id === "all" ? activeItems.length : activeItems.filter((item) => item.category === entry.id).length}
+                </span>
+              </button>
+            );
+          })}
         </div>
       ) : null}
 
