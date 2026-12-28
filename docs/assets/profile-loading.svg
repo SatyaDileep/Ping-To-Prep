@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 410" width="1200" height="410" role="img" aria-labelledby="title desc">
+  <title id="title">How a Business Profile Loads and Resolves</title>
+  <desc>Resolution pipeline from NEXT_PUBLIC_PROFILE env var to src/profiles/index.ts to ACTIVE_PROFILE merged with runtime NEXT_PUBLIC_* overrides in src/lib/config.ts, powering UI copy, statuses, WhatsApp links, and Gemini prompts.</desc>
+  <defs>
+    <style>
+      .font-sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+      .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .title { font-size: 23px; font-weight: 700; fill: #2b1810; letter-spacing: -0.02em; }
+      .subtitle { font-size: 13px; fill: #7a6558; }
+      .step-num { font-size: 10.5px; font-weight: 800; fill: #5b3322; letter-spacing: 0.1em; }
+      .node-title { font-size: 14.5px; font-weight: 700; fill: #2b1810; }
+      .node-sub { font-size: 11.5px; fill: #6e594c; }
+    </style>
+    <filter id="s2" x="-5%" y="-8%" width="110%" height="122%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#3f2216" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#5b3322"/>
+    </marker>
+    <linearGradient id="bg2" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbf8f4"/>
+      <stop offset="100%" stop-color="#f2e8e1"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="410" rx="24" fill="url(#bg2)"/>
+  <rect x="1" y="1" width="1198" height="408" rx="23" fill="none" stroke="#e4d6cb" stroke-width="1.5"/>
+
+  <g class="font-sans">
+    <text x="48" y="54" class="title">How a Business Profile Loads at Build &amp; Runtime</text>
+    <text x="48" y="76" class="subtitle">Environment variables always win — so client contact details, keys, and databases stay 100% outside Git</text>
+  </g>
+
+  <!-- Step 1 -->
+  <g class="font-sans" filter="url(#s2)">
+    <rect x="48" y="122" width="210" height="148" rx="18" fill="#ffffff" stroke="#e4d6cb"/>
+  </g>
+  <g class="font-sans">
+    <text x="68" y="150" class="step-num">STEP 1 · ENV SELECT</text>
+    <text x="68" y="176" class="node-title">Vercel / .env.local</text>
+    <rect x="68" y="192" width="170" height="28" rx="8" fill="#f2e8e1"/>
+    <text x="153" y="210" text-anchor="middle" class="font-mono" font-size="10" font-weight="600" fill="#5b3322">NEXT_PUBLIC_PROFILE</text>
+    <text x="68" y="242" class="node-sub">If unset or unknown,</text>
+    <text x="68" y="258" class="node-sub">falls back to default</text>
+  </g>
+
+  <line x1="258" y1="196" x2="294" y2="196" stroke="#5b3322" stroke-width="2" marker-end="url(#arr2)"/>
+
+  <!-- Step 2 -->
+  <g class="font-sans" filter="url(#s2)">
+    <rect x="302" y="122" width="232" height="148" rx="18" fill="#ffffff" stroke="#e4d6cb"/>
+  </g>
+  <g class="font-sans">
+    <text x="322" y="150" class="step-num">STEP 2 · REGISTRY</text>
+    <text x="322" y="176" class="node-title">src/profiles/index.ts</text>
+    <text x="322" y="202" class="font-mono" font-size="10.5" fill="#5b3322">PROFILES = {</text>
+    <text x="334" y="218" class="font-mono" font-size="10.5" fill="#6e594c">&quot;umas-bakehub&quot;,</text>
+    <text x="334" y="234" class="font-mono" font-size="10.5" fill="#6e594c">&quot;tiffin-kitchen&quot;,</text>
+    <text x="334" y="250" class="font-mono" font-size="10.5" fill="#6e594c">&quot;local-retail&quot;</text>
+    <text x="322" y="263" class="font-mono" font-size="10.5" fill="#5b3322">}</text>
+  </g>
+
+  <line x1="534" y1="196" x2="570" y2="196" stroke="#5b3322" stroke-width="2" marker-end="url(#arr2)"/>
+
+  <!-- Step 3 -->
+  <g class="font-sans" filter="url(#s2)">
+    <rect x="578" y="122" width="246" height="148" rx="18" fill="#3f2216"/>
+  </g>
+  <g class="font-sans">
+    <text x="598" y="150" font-size="10.5" font-weight="800" fill="#e6c896" letter-spacing="0.1em">STEP 3 · MERGE OVERRIDES</text>
+    <text x="598" y="176" font-size="14.5" font-weight="700" fill="#ffffff">src/lib/config.ts</text>
+    <text x="598" y="200" class="font-mono" font-size="10.2" fill="#eadbcf">NEXT_PUBLIC_BUSINESS_NAME</text>
+    <text x="598" y="217" class="font-mono" font-size="10.2" fill="#eadbcf">NEXT_PUBLIC_OWNER_NAME</text>
+    <text x="598" y="234" class="font-mono" font-size="10.2" fill="#eadbcf">NEXT_PUBLIC_BUSINESS_CITY</text>
+    <text x="598" y="251" class="font-mono" font-size="10.2" fill="#e6c896">NEXT_PUBLIC_BUSINESS_WHATSAPP</text>
+  </g>
+
+  <line x1="824" y1="196" x2="860" y2="196" stroke="#5b3322" stroke-width="2" marker-end="url(#arr2)"/>
+
+  <!-- Step 4: Fan-out targets -->
+  <g class="font-sans" filter="url(#s2)">
+    <rect x="868" y="106" width="284" height="180" rx="18" fill="#ffffff" stroke="#b9dcc5" stroke-width="1.5"/>
+  </g>
+  <g class="font-sans">
+    <text x="888" y="132" font-size="10.5" font-weight="800" fill="#2f5e3e" letter-spacing="0.1em">STEP 4 · POWERS ENTIRE APP</text>
+    <rect x="888" y="144" width="244" height="28" rx="8" fill="#f2e8e1"/>
+    <text x="900" y="162" font-size="12" font-weight="600" fill="#2b1810">Storefront &amp; Admin Nav (vocab)</text>
+    <rect x="888" y="179" width="244" height="28" rx="8" fill="#f2e8e1"/>
+    <text x="900" y="197" font-size="12" font-weight="600" fill="#2b1810">Order Pipeline Labels (statusCopy)</text>
+    <rect x="888" y="214" width="244" height="28" rx="8" fill="#e6f2ea"/>
+    <text x="900" y="232" font-size="12" font-weight="600" fill="#2f5e3e">WhatsApp Deep Links (phone &amp; name)</text>
+    <rect x="888" y="249" width="244" height="28" rx="8" fill="#f8eedc"/>
+    <text x="900" y="267" font-size="12" font-weight="600" fill="#705018">Gemini Prompts (aiContext)</text>
+  </g>
+
+  <!-- Data isolation banner -->
+  <g class="font-sans">
+    <rect x="48" y="316" width="1104" height="58" rx="14" fill="#ffffff" stroke="#e4d6cb"/>
+    <text x="72" y="341" font-size="12.5" font-weight="700" fill="#2b1810">Isolated Multi-Business Deployment Model</text>
+    <text x="72" y="360" font-size="12" fill="#6e594c">Each client deploys the same GitHub repo on Vercel with its own free Supabase project, GEMINI_API_KEY, and NEXT_PUBLIC_PROFILE — zero cross-tenant data leaks, zero SaaS lock-in.</text>
+  </g>
+</svg>

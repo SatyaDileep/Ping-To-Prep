@@ -7,7 +7,7 @@ export const umasBakehubProfile: BusinessProfile = {
     ownerName: "Uma",
     city: "Hyderabad",
     tagline: "Homemade brownies and blondies, baked fresh to order.",
-    defaultWhatsapp: "919032015506",
+    defaultWhatsapp: "919876543210",
   },
   vocab: {
     catalogLabel: "Menu",

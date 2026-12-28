@@ -1,0 +1,142 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 560" width="1200" height="560" role="img" aria-labelledby="title desc">
+  <title id="title">One Engine, Many Micro-Business Personas</title>
+  <desc>Three built-in BusinessProfile personas powered by the exact same Ping-To-Prep codebase: Uma's Bakehub (home bakery), Lakshmi's Tiffin Kitchen (dosas and chutneys), and VoltEdge Batteries (local retail).</desc>
+  <defs>
+    <style>
+      .font-sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+      .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .title { font-size: 24px; font-weight: 700; fill: #2b1810; letter-spacing: -0.02em; }
+      .subtitle { font-size: 13px; fill: #7a6558; }
+      .card-title { font-size: 18px; font-weight: 700; fill: #2b1810; }
+      .card-sub { font-size: 12.5px; fill: #6e594c; }
+      .k-label { font-size: 10.5px; font-weight: 700; fill: #8c6b58; letter-spacing: 0.1em; }
+      .k-val { font-size: 12.5px; font-weight: 600; fill: #2b1810; }
+      .stage { font-size: 11px; font-weight: 700; }
+    </style>
+    <filter id="cardShadow" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="5" stdDeviation="10" flood-color="#3f2216" flood-opacity="0.07"/>
+    </filter>
+    <linearGradient id="pbg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbf8f4"/>
+      <stop offset="100%" stop-color="#f2e8e1"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="560" rx="24" fill="url(#pbg)"/>
+  <rect x="1" y="1" width="1198" height="558" rx="23" fill="none" stroke="#e4d6cb" stroke-width="1.5"/>
+
+  <g class="font-sans">
+    <text x="48" y="54" class="title">One Core Engine → Any WhatsApp Micro-Business</text>
+    <text x="48" y="76" class="subtitle">Zero fork-hell: swap NEXT_PUBLIC_PROFILE in Vercel to transform vocabulary, pipeline labels, and AI domain context</text>
+  </g>
+
+  <!-- PERSONA 1: HOME BAKERY -->
+  <g class="font-sans" filter="url(#cardShadow)">
+    <rect x="48" y="106" width="348" height="346" rx="22" fill="#ffffff" stroke="#e4d6cb"/>
+  </g>
+  <g class="font-sans">
+    <path d="M48 128 a22 22 0 0 1 22 -22 h304 a22 22 0 0 1 22 22 v66 h-348 z" fill="#5b3322"/>
+    <rect x="70" y="122" width="126" height="22" rx="11" fill="rgba(255,255,255,0.16)"/>
+    <text x="133" y="137" text-anchor="middle" class="font-mono" font-size="10.5" font-weight="700" fill="#f8eedc">umas-bakehub</text>
+    <rect x="274" y="122" width="100" height="22" rx="11" fill="#e6c896"/>
+    <text x="324" y="137" text-anchor="middle" font-size="9.5" font-weight="800" fill="#3f2216">FLAGSHIP LIVE</text>
+    <text x="70" y="174" font-size="20" font-weight="700" fill="#ffffff">Uma's Bakehub</text>
+    <text x="70" y="191" font-size="12" fill="#eadbcf">Small-batch home bakery · Hyderabad</text>
+
+    <text x="70" y="226" class="k-label">WORKSPACE TABS</text>
+    <text x="70" y="246" class="k-val">Today · Orders · Menu · Stock · Money</text>
+
+    <text x="70" y="280" class="k-label">NOTES &amp; UNIT LANGUAGE</text>
+    <text x="70" y="300" class="k-val">Kitchen notes · &quot;bake&quot;</text>
+
+    <text x="70" y="334" class="k-label">ORDER PIPELINE LABELS</text>
+    <rect x="70" y="346" width="60" height="24" rx="12" fill="#f8eedc"/>
+    <text x="100" y="362" text-anchor="middle" class="stage" fill="#8a621c">Lead</text>
+    <rect x="136" y="346" width="76" height="24" rx="12" fill="#e6f2ea"/>
+    <text x="174" y="362" text-anchor="middle" class="stage" fill="#2f5e3e">Approved</text>
+    <rect x="218" y="346" width="84" height="24" rx="12" fill="#f2e8e1"/>
+    <text x="260" y="362" text-anchor="middle" class="stage" fill="#5b3322">In progress</text>
+    <rect x="308" y="346" width="66" height="24" rx="12" fill="#ece6dd"/>
+    <text x="341" y="362" text-anchor="middle" class="stage" fill="#50453b">Done</text>
+
+    <line x1="70" y1="390" x2="374" y2="390" stroke="#eee4dc"/>
+    <text x="70" y="414" class="k-label">AI VOICE DOMAIN HINT</text>
+    <text x="70" y="434" font-size="11.5" fill="#6e594c">Brownies, blondies, egg/eggless, boxes</text>
+  </g>
+
+  <!-- PERSONA 2: TIFFIN KITCHEN -->
+  <g class="font-sans" filter="url(#cardShadow)">
+    <rect x="426" y="106" width="348" height="346" rx="22" fill="#ffffff" stroke="#e4d6cb"/>
+  </g>
+  <g class="font-sans">
+    <path d="M426 128 a22 22 0 0 1 22 -22 h304 a22 22 0 0 1 22 22 v66 h-348 z" fill="#8f5b1e"/>
+    <rect x="448" y="122" width="128" height="22" rx="11" fill="rgba(255,255,255,0.18)"/>
+    <text x="512" y="137" text-anchor="middle" class="font-mono" font-size="10.5" font-weight="700" fill="#fff7e8">tiffin-kitchen</text>
+    <rect x="668" y="122" width="84" height="22" rx="11" fill="rgba(255,255,255,0.22)"/>
+    <text x="710" y="137" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff">BUILT-IN</text>
+    <text x="448" y="174" font-size="20" font-weight="700" fill="#ffffff">Lakshmi's Tiffin Kitchen</text>
+    <text x="448" y="191" font-size="12" fill="#f7e4cb">Dosas, batters &amp; chutneys · Bengaluru</text>
+
+    <text x="448" y="226" class="k-label">WORKSPACE TABS</text>
+    <text x="448" y="246" class="k-val">Today · Orders · Menu · Pantry · Money</text>
+
+    <text x="448" y="280" class="k-label">NOTES &amp; UNIT LANGUAGE</text>
+    <text x="448" y="300" class="k-val">Spice &amp; packing notes · &quot;meal&quot;</text>
+
+    <text x="448" y="334" class="k-label">ORDER PIPELINE LABELS</text>
+    <rect x="448" y="346" width="58" height="24" rx="12" fill="#f8eedc"/>
+    <text x="477" y="362" text-anchor="middle" class="stage" fill="#8a621c">Lead</text>
+    <rect x="512" y="346" width="78" height="24" rx="12" fill="#e6f2ea"/>
+    <text x="551" y="362" text-anchor="middle" class="stage" fill="#2f5e3e">Confirmed</text>
+    <rect x="596" y="346" width="74" height="24" rx="12" fill="#f7e9d7"/>
+    <text x="633" y="362" text-anchor="middle" class="stage" fill="#8f5b1e">Cooking</text>
+    <rect x="676" y="346" width="76" height="24" rx="12" fill="#ece6dd"/>
+    <text x="714" y="362" text-anchor="middle" class="stage" fill="#50453b">Delivered</text>
+
+    <line x1="448" y1="390" x2="752" y2="390" stroke="#eee4dc"/>
+    <text x="448" y="414" class="k-label">AI VOICE DOMAIN HINT</text>
+    <text x="448" y="434" font-size="11.5" fill="#6e594c">Dosas, idli batter, chutneys, spice slots</text>
+  </g>
+
+  <!-- PERSONA 3: LOCAL RETAIL -->
+  <g class="font-sans" filter="url(#cardShadow)">
+    <rect x="804" y="106" width="348" height="346" rx="22" fill="#ffffff" stroke="#e4d6cb"/>
+  </g>
+  <g class="font-sans">
+    <path d="M804 128 a22 22 0 0 1 22 -22 h304 a22 22 0 0 1 22 22 v66 h-348 z" fill="#2c4a5e"/>
+    <rect x="826" y="122" width="114" height="22" rx="11" fill="rgba(255,255,255,0.18)"/>
+    <text x="883" y="137" text-anchor="middle" class="font-mono" font-size="10.5" font-weight="700" fill="#eef6fb">local-retail</text>
+    <rect x="1046" y="122" width="84" height="22" rx="11" fill="rgba(255,255,255,0.22)"/>
+    <text x="1088" y="137" text-anchor="middle" font-size="9.5" font-weight="800" fill="#ffffff">BUILT-IN</text>
+    <text x="826" y="174" font-size="20" font-weight="700" fill="#ffffff">VoltEdge Batteries</text>
+    <text x="826" y="191" font-size="12" fill="#d3e4ef">Batteries &amp; fitment retail · Pune</text>
+
+    <text x="826" y="226" class="k-label">WORKSPACE TABS</text>
+    <text x="826" y="246" class="k-val">Today · Orders · Catalog · Inventory · Money</text>
+
+    <text x="826" y="280" class="k-label">NOTES &amp; UNIT LANGUAGE</text>
+    <text x="826" y="300" class="k-val">Fitment &amp; warranty notes · &quot;unit&quot;</text>
+
+    <text x="826" y="334" class="k-label">ORDER PIPELINE LABELS</text>
+    <rect x="826" y="346" width="66" height="24" rx="12" fill="#f8eedc"/>
+    <text x="859" y="362" text-anchor="middle" class="stage" fill="#8a621c">Inquiry</text>
+    <rect x="898" y="346" width="78" height="24" rx="12" fill="#e6f2ea"/>
+    <text x="937" y="362" text-anchor="middle" class="stage" fill="#2f5e3e">Confirmed</text>
+    <rect x="982" y="346" width="70" height="24" rx="12" fill="#e3edf4"/>
+    <text x="1017" y="362" text-anchor="middle" class="stage" fill="#2c4a5e">Packing</text>
+    <rect x="1058" y="346" width="72" height="24" rx="12" fill="#ece6dd"/>
+    <text x="1094" y="362" text-anchor="middle" class="stage" fill="#50453b">Done</text>
+
+    <line x1="826" y1="390" x2="1130" y2="390" stroke="#eee4dc"/>
+    <text x="826" y="414" class="k-label">AI VOICE DOMAIN HINT</text>
+    <text x="826" y="434" font-size="11.5" fill="#6e594c">Ah ratings, exchange notes, warranty</text>
+  </g>
+
+  <!-- Shared Foundation Footer Bar -->
+  <g class="font-sans">
+    <rect x="48" y="476" width="1104" height="54" rx="16" fill="#3f2216"/>
+    <text x="600" y="508" text-anchor="middle" font-size="13" font-weight="600" fill="#f8eedc">
+      Shared Core:  Dual Checkout (WhatsApp + DB)   ·   Voice-to-Order (EN / HI / TE)   ·   Optimistic Sync   ·   Cost &amp; Margin RLS   ·   Daily Assistant   ·   Zero Meta API Fees
+    </text>
+  </g>
+</svg>

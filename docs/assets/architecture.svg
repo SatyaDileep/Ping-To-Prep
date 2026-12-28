@@ -1,0 +1,189 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 660" width="1200" height="660" role="img" aria-labelledby="title desc">
+  <title id="title">Ping-To-Prep System Architecture</title>
+  <desc>Three-layer architecture showing Clients and WhatsApp, Next.js 16 App Router with BusinessProfile Engine and Server APIs, and Free-Tier Infrastructure (Supabase Postgres with RLS, Gemini 3.5 Flash-Lite, and api.whatsapp.com).</desc>
+  <defs>
+    <style>
+      .font-sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+      .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .title { font-size: 24px; font-weight: 700; fill: #2b1810; letter-spacing: -0.02em; }
+      .subtitle { font-size: 13px; fill: #7a6558; }
+      .layer-label { font-size: 11px; font-weight: 700; fill: #8c6b58; letter-spacing: 0.14em; }
+      .card-title { font-size: 15px; font-weight: 700; fill: #2b1810; }
+      .card-sub { font-size: 12px; fill: #6e594c; }
+      .card-title-light { font-size: 15px; font-weight: 700; fill: #fdfaf6; }
+      .card-sub-light { font-size: 12px; fill: #e6d6c9; }
+      .pill-text { font-size: 10.5px; font-weight: 700; fill: #5b3322; }
+      .pill-text-green { font-size: 10.5px; font-weight: 700; fill: #2f5e3e; }
+      .pill-text-gold { font-size: 10.5px; font-weight: 700; fill: #705018; }
+      .code { font-size: 11px; fill: #5b3322; }
+      .arrow-label { font-size: 10.5px; font-weight: 600; fill: #7a6558; }
+    </style>
+    <filter id="shadow" x="-4%" y="-6%" width="108%" height="118%">
+      <feDropShadow dx="0" dy="4" stdDeviation="8" flood-color="#3f2216" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#8c6b58"/>
+    </marker>
+    <marker id="arrow-green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#2e7d4f"/>
+    </marker>
+    <marker id="arrow-gold" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#a8792d"/>
+    </marker>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbf8f4"/>
+      <stop offset="100%" stop-color="#f2e8e1"/>
+    </linearGradient>
+    <linearGradient id="espressoGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#5b3322"/>
+      <stop offset="100%" stop-color="#3f2216"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Background -->
+  <rect width="1200" height="660" rx="24" fill="url(#bg)"/>
+  <rect x="1" y="1" width="1198" height="658" rx="23" fill="none" stroke="#e4d6cb" stroke-width="1.5"/>
+
+  <!-- Header -->
+  <g class="font-sans">
+    <text x="48" y="54" class="title">Ping-To-Prep · System Architecture</text>
+    <text x="48" y="76" class="subtitle">Zero-subscription micro-business stack: public WhatsApp storefront + voice-first owner studio + server-side AI + Postgres RLS</text>
+    <rect x="978" y="34" width="174" height="30" rx="15" fill="#e6f2ea" stroke="#b9dcc5"/>
+    <text x="1065" y="53" text-anchor="middle" class="pill-text-green">₹0 / mo FREE-TIER STACK</text>
+  </g>
+
+  <!-- LAYER 1: CLIENTS & CHANNELS -->
+  <g class="font-sans">
+    <text x="48" y="120" class="layer-label">01 · USERS &amp; CHANNELS</text>
+
+    <!-- Customer Card -->
+    <g filter="url(#shadow)">
+      <rect x="48" y="134" width="320" height="106" rx="18" fill="#ffffff" stroke="#e4d6cb"/>
+    </g>
+    <rect x="68" y="154" width="40" height="40" rx="12" fill="#e6f2ea"/>
+    <circle cx="88" cy="170" r="6" fill="none" stroke="#2f5e3e" stroke-width="2"/>
+    <path d="M78 184 c2-5 18-5 20 0" fill="none" stroke="#2f5e3e" stroke-width="2" stroke-linecap="round"/>
+    <text x="122" y="170" class="card-title">Customer (No Login)</text>
+    <text x="122" y="190" class="card-sub">Browses public catalog on mobile</text>
+    <rect x="68" y="206" width="128" height="20" rx="10" fill="#e6f2ea"/>
+    <text x="132" y="220" text-anchor="middle" class="pill-text-green">WhatsApp checkout</text>
+    <rect x="204" y="206" width="144" height="20" rx="10" fill="#f2e8e1"/>
+    <text x="276" y="220" text-anchor="middle" class="pill-text">Direct DB request (anon)</text>
+
+    <!-- Owner Card -->
+    <g filter="url(#shadow)">
+      <rect x="440" y="134" width="320" height="106" rx="18" fill="#ffffff" stroke="#e4d6cb"/>
+    </g>
+    <rect x="460" y="154" width="40" height="40" rx="12" fill="#f2e8e1"/>
+    <rect x="472" y="164" width="16" height="20" rx="3" fill="none" stroke="#5b3322" stroke-width="2"/>
+    <line x1="476" y1="170" x2="484" y2="170" stroke="#5b3322" stroke-width="1.8" stroke-linecap="round"/>
+    <line x1="476" y1="175" x2="484" y2="175" stroke="#5b3322" stroke-width="1.8" stroke-linecap="round"/>
+    <text x="514" y="170" class="card-title">Owner Studio (PWA)</text>
+    <text x="514" y="190" class="card-sub">Phone &amp; laptop sync · installable</text>
+    <rect x="460" y="206" width="94" height="20" rx="10" fill="#f8eedc"/>
+    <text x="507" y="220" text-anchor="middle" class="pill-text-gold">EN · HI · TE voice</text>
+    <rect x="562" y="206" width="176" height="20" rx="10" fill="#f2e8e1"/>
+    <text x="650" y="220" text-anchor="middle" class="pill-text">Supabase Auth (Admin RLS)</text>
+
+    <!-- Local Demo Mode Card -->
+    <g filter="url(#shadow)">
+      <rect x="832" y="134" width="320" height="106" rx="18" fill="#ffffff" stroke="#e4d6cb" stroke-dasharray="5 4"/>
+    </g>
+    <rect x="852" y="154" width="40" height="40" rx="12" fill="#f8eedc"/>
+    <path d="M864 176 l8 -10 l8 10 l-4 0 l0 6 l-8 0 l0 -6 z" fill="none" stroke="#8a621c" stroke-width="2" stroke-linejoin="round"/>
+    <text x="906" y="170" class="card-title">Zero-Setup Demo Mode</text>
+    <text x="906" y="190" class="card-sub">Runs with no DB or API keys</text>
+    <rect x="852" y="206" width="136" height="20" rx="10" fill="#f8eedc"/>
+    <text x="920" y="220" text-anchor="middle" class="pill-text-gold">localStorage seed v4</text>
+    <rect x="996" y="206" width="136" height="20" rx="10" fill="#f2e8e1"/>
+    <text x="1064" y="220" text-anchor="middle" class="pill-text">Offline voice parser</text>
+  </g>
+
+  <!-- Vertical Connectors Layer 1 -> Layer 2 -->
+  <g fill="none" stroke-width="2">
+    <path d="M208 240 L208 292" stroke="#8c6b58" marker-end="url(#arrow)"/>
+    <path d="M600 240 L600 292" stroke="#8c6b58" marker-end="url(#arrow)"/>
+    <path d="M992 240 L992 292" stroke="#8c6b58" stroke-dasharray="5 4" marker-end="url(#arrow)"/>
+  </g>
+  <g class="font-sans">
+    <text x="218" y="272" class="arrow-label">HTTPS / Cart</text>
+    <text x="610" y="272" class="arrow-label">Optimistic UI + Auth</text>
+    <text x="1002" y="272" class="arrow-label">Auto-fallback</text>
+  </g>
+
+  <!-- LAYER 2: NEXT.JS 16 APPLICATION LAYER -->
+  <g class="font-sans">
+    <rect x="48" y="298" width="1104" height="162" rx="22" fill="url(#espressoGrad)" filter="url(#shadow)"/>
+    <text x="76" y="328" font-size="11" font-weight="700" fill="#e6c896" letter-spacing="0.14em">02 · VERCEL · NEXT.JS 16 (APP ROUTER · TURBOPACK) · REACT 19 · TAILWIND CSS 4</text>
+
+    <!-- Storefront Box -->
+    <rect x="76" y="346" width="240" height="92" rx="14" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.18)"/>
+    <text x="96" y="374" class="card-title-light">Public Storefront (/)</text>
+    <text x="96" y="395" class="card-sub-light">Catalog · variants · checkout sheet</text>
+    <text x="96" y="418" class="font-mono" font-size="10.5" fill="#e6c896">Dual: WhatsApp + DB RPC</text>
+
+    <!-- Admin Studio Box -->
+    <rect x="336" y="346" width="276" height="92" rx="14" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.18)"/>
+    <text x="356" y="374" class="card-title-light">Owner Workspace (/admin)</text>
+    <text x="356" y="395" class="card-sub-light">Today · Orders (5 tabs) · Menu · Stock</text>
+    <text x="356" y="418" class="font-mono" font-size="10.5" fill="#e6c896">Money · Voice Expense · AI Usage</text>
+
+    <!-- BusinessProfile Engine Box (Highlighted) -->
+    <rect x="632" y="346" width="248" height="92" rx="14" fill="#c99a5b" fill-opacity="0.22" stroke="#e6c896" stroke-width="1.5"/>
+    <text x="652" y="374" class="card-title-light">BusinessProfile Engine</text>
+    <text x="652" y="395" class="card-sub-light">Vocab · statuses · AI domain hint</text>
+    <text x="652" y="418" class="font-mono" font-size="10.5" fill="#f8eedc">src/profiles/index.ts</text>
+
+    <!-- Server APIs Box -->
+    <rect x="900" y="346" width="224" height="92" rx="14" fill="rgba(255,255,255,0.09)" stroke="rgba(255,255,255,0.18)"/>
+    <text x="920" y="374" class="card-title-light">Server API Routes</text>
+    <text x="920" y="395" class="font-mono" font-size="11" fill="#e6d6c9">POST /api/parse-order</text>
+    <text x="920" y="416" class="font-mono" font-size="11" fill="#e6d6c9">POST /api/assistant</text>
+  </g>
+
+  <!-- Vertical Connectors Layer 2 -> Layer 3 -->
+  <g fill="none" stroke-width="2">
+    <path d="M220 460 L220 508" stroke="#2e7d4f" marker-end="url(#arrow-green)"/>
+    <path d="M600 460 L600 508" stroke="#8c6b58" marker-end="url(#arrow)"/>
+    <path d="M1012 460 L1012 508" stroke="#a8792d" marker-end="url(#arrow-gold)"/>
+  </g>
+  <g class="font-sans">
+    <text x="230" y="490" class="arrow-label">Deep links (NFC emojis)</text>
+    <text x="610" y="490" class="arrow-label">SQL + RLS + Security Definer RPC</text>
+    <text x="1022" y="490" class="arrow-label">Server-only API key</text>
+  </g>
+
+  <!-- LAYER 3: EXTERNAL / FREE-TIER INFRASTRUCTURE -->
+  <g class="font-sans">
+    <text x="48" y="502" class="layer-label">03 · INTEGRATIONS &amp; PERSISTENCE</text>
+
+    <!-- WhatsApp Deep Links -->
+    <g filter="url(#shadow)">
+      <rect x="48" y="514" width="320" height="108" rx="18" fill="#ffffff" stroke="#b9dcc5" stroke-width="1.5"/>
+    </g>
+    <text x="72" y="546" class="card-title" fill="#2f5e3e">api.whatsapp.com</text>
+    <text x="72" y="568" class="card-sub">Zero Meta Cloud API fees or templates</text>
+    <text x="72" y="592" class="font-mono code" fill="#2f5e3e">NFC-encoded · pre-filled updates</text>
+
+    <!-- Supabase Postgres -->
+    <g filter="url(#shadow)">
+      <rect x="412" y="514" width="376" height="108" rx="18" fill="#ffffff" stroke="#e4d6cb" stroke-width="1.5"/>
+    </g>
+    <text x="436" y="546" class="card-title">Supabase PostgreSQL + Auth</text>
+    <text x="436" y="568" class="card-sub">menu_items · orders · ingredients · expenses</text>
+    <text x="436" y="592" class="font-mono code">public_menu_items · submit_order_request()</text>
+    <rect x="436" y="601" width="126" height="16" rx="8" fill="#f2e8e1"/>
+    <text x="499" y="613" text-anchor="middle" font-size="9.5" font-weight="700" fill="#5b3322">Private costs via RLS</text>
+    <rect x="570" y="601" width="150" height="16" rx="8" fill="#e6f2ea"/>
+    <text x="645" y="613" text-anchor="middle" font-size="9.5" font-weight="700" fill="#2f5e3e">Server-side re-pricing</text>
+
+    <!-- Gemini AI -->
+    <g filter="url(#shadow)">
+      <rect x="832" y="514" width="320" height="108" rx="18" fill="#ffffff" stroke="#ead3a8" stroke-width="1.5"/>
+    </g>
+    <text x="856" y="546" class="card-title" fill="#705018">Gemini 3.5 Flash-Lite</text>
+    <text x="856" y="568" class="card-sub">Audio/text → strict JSON + Q&amp;A summary</text>
+    <text x="856" y="592" class="font-mono code" fill="#705018">usageMetadata tokens + 429 alerts</text>
+    <text x="856" y="611" font-size="10.5" fill="#7a6558">No customer phone or PII sent to AI</text>
+  </g>
+</svg>

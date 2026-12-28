@@ -1,0 +1,127 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" width="1200" height="430" role="img" aria-labelledby="title desc">
+  <title id="title">Order Intake and Lifecycle Flow</title>
+  <desc>Three intake channels (Customer Storefront with WhatsApp + DB RPC, Push-to-Talk Voice in EN/HI/TE, and Manual Quick Entry) flowing into the 5-stage order pipeline (Lead/Requests, Approved, In progress, Dispatched, Completed) plus Cancelled/Rejected, with WhatsApp notifications and private margin tracking.</desc>
+  <defs>
+    <style>
+      .font-sans { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif; }
+      .font-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; }
+      .title { font-size: 23px; font-weight: 700; fill: #2b1810; letter-spacing: -0.02em; }
+      .subtitle { font-size: 13px; fill: #7a6558; }
+      .sec-label { font-size: 10.5px; font-weight: 800; fill: #8c6b58; letter-spacing: 0.14em; }
+      .card-t { font-size: 14px; font-weight: 700; fill: #2b1810; }
+      .card-s { font-size: 11.5px; fill: #6e594c; }
+      .stage-t { font-size: 13px; font-weight: 700; }
+      .stage-s { font-size: 10.5px; fill: #6e594c; }
+    </style>
+    <filter id="s3" x="-5%" y="-8%" width="110%" height="122%">
+      <feDropShadow dx="0" dy="3" stdDeviation="6" flood-color="#3f2216" flood-opacity="0.06"/>
+    </filter>
+    <marker id="arr3" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+      <path d="M 0 1.5 L 8.5 5 L 0 8.5 z" fill="#8c6b58"/>
+    </marker>
+    <linearGradient id="bg3" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#fbf8f4"/>
+      <stop offset="100%" stop-color="#f2e8e1"/>
+    </linearGradient>
+  </defs>
+
+  <rect width="1200" height="430" rx="24" fill="url(#bg3)"/>
+  <rect x="1" y="1" width="1198" height="428" rx="23" fill="none" stroke="#e4d6cb" stroke-width="1.5"/>
+
+  <g class="font-sans">
+    <text x="48" y="52" class="title">End-to-End Order Intake &amp; Fulfillment Pipeline</text>
+    <text x="48" y="74" class="subtitle">Every channel lands in the exact same structured board — with deterministic human review before anything is saved</text>
+
+    <!-- INTAKE ROW -->
+    <text x="48" y="112" class="sec-label">01 · THREE FRICTIONLESS INTAKE CHANNELS</text>
+
+    <g filter="url(#s3)">
+      <rect x="48" y="124" width="348" height="86" rx="16" fill="#ffffff" stroke="#b9dcc5" stroke-width="1.5"/>
+    </g>
+    <text x="70" y="152" class="card-t" fill="#2f5e3e">1. Public Storefront (No Login)</text>
+    <text x="70" y="172" class="card-s">Send on WhatsApp (saves DB + opens chat)</text>
+    <text x="70" y="191" class="font-mono" font-size="10.2" fill="#2f5e3e">or DB-only submit_order_request() RPC</text>
+
+    <g filter="url(#s3)">
+      <rect x="426" y="124" width="348" height="86" rx="16" fill="#ffffff" stroke="#ead3a8" stroke-width="1.5"/>
+    </g>
+    <text x="448" y="152" class="card-t" fill="#705018">2. Voice-to-Order (EN · HI · TE)</text>
+    <text x="448" y="172" class="card-s">Gemini 3.5 Flash-Lite + offline fallback</text>
+    <text x="448" y="191" class="font-mono" font-size="10.2" fill="#705018">Never auto-saves → editable draft form</text>
+
+    <g filter="url(#s3)">
+      <rect x="804" y="124" width="348" height="86" rx="16" fill="#ffffff" stroke="#e4d6cb" stroke-width="1.5"/>
+    </g>
+    <text x="826" y="152" class="card-t">3. Manual Quick-Entry</text>
+    <text x="826" y="172" class="card-s">Whom → When → What (+/− steppers)</text>
+    <text x="826" y="191" class="font-mono" font-size="10.2" fill="#5b3322">Optional &quot;Also save to menu&quot; checkbox</text>
+
+    <!-- Arrows down to pipeline -->
+    <g fill="none" stroke="#8c6b58" stroke-width="2">
+      <path d="M222 210 L222 238 L600 238 L600 256" marker-end="url(#arr3)"/>
+      <path d="M600 210 L600 256" marker-end="url(#arr3)"/>
+      <path d="M978 210 L978 238 L600 238" />
+    </g>
+
+    <!-- PIPELINE ROW -->
+    <text x="48" y="256" class="sec-label">02 · FIVE-STAGE STATUS PIPELINE</text>
+
+    <!-- Stage 1 -->
+    <g filter="url(#s3)">
+      <rect x="48" y="268" width="196" height="82" rx="16" fill="#fbf3e3" stroke="#e8cf9b"/>
+    </g>
+    <text x="146" y="298" text-anchor="middle" class="stage-t" fill="#8a621c">1. Requests / Leads</text>
+    <text x="146" y="317" text-anchor="middle" class="stage-s">status: pending</text>
+    <text x="146" y="335" text-anchor="middle" font-size="10" fill="#8a621c">Web req vs. owner lead</text>
+
+    <line x1="244" y1="309" x2="270" y2="309" stroke="#8c6b58" stroke-width="2" marker-end="url(#arr3)"/>
+
+    <!-- Stage 2 -->
+    <g filter="url(#s3)">
+      <rect x="275" y="268" width="196" height="82" rx="16" fill="#e6f2ea" stroke="#b9dcc5"/>
+    </g>
+    <text x="373" y="298" text-anchor="middle" class="stage-t" fill="#2f5e3e">2. Approved</text>
+    <text x="373" y="317" text-anchor="middle" class="stage-s">status: approved</text>
+    <text x="373" y="335" text-anchor="middle" font-size="10" fill="#2f5e3e">Queued in Today view</text>
+
+    <line x1="471" y1="309" x2="497" y2="309" stroke="#8c6b58" stroke-width="2" marker-end="url(#arr3)"/>
+
+    <!-- Stage 3 -->
+    <g filter="url(#s3)">
+      <rect x="502" y="268" width="196" height="82" rx="16" fill="#f2e8e1" stroke="#d5bfb0"/>
+    </g>
+    <text x="600" y="298" text-anchor="middle" class="stage-t" fill="#5b3322">3. In Progress</text>
+    <text x="600" y="317" text-anchor="middle" class="stage-s">status: in_progress</text>
+    <text x="600" y="335" text-anchor="middle" font-size="10" fill="#5b3322">Baking / Cooking / Packing</text>
+
+    <line x1="698" y1="309" x2="724" y2="309" stroke="#8c6b58" stroke-width="2" marker-end="url(#arr3)"/>
+
+    <!-- Stage 4 -->
+    <g filter="url(#s3)">
+      <rect x="729" y="268" width="196" height="82" rx="16" fill="#e4eff7" stroke="#b6d2e6"/>
+    </g>
+    <text x="827" y="298" text-anchor="middle" class="stage-t" fill="#245377">4. Dispatched</text>
+    <text x="827" y="317" text-anchor="middle" class="stage-s">status: dispatched</text>
+    <text x="827" y="335" text-anchor="middle" font-size="10" fill="#245377">Counted in revenue</text>
+
+    <line x1="925" y1="309" x2="951" y2="309" stroke="#8c6b58" stroke-width="2" marker-end="url(#arr3)"/>
+
+    <!-- Stage 5 -->
+    <g filter="url(#s3)">
+      <rect x="956" y="268" width="196" height="82" rx="16" fill="#3f2216"/>
+    </g>
+    <text x="1054" y="298" text-anchor="middle" class="stage-t" fill="#ffffff">5. Completed</text>
+    <text x="1054" y="317" text-anchor="middle" font-size="10.5" fill="#e6d6c9">status: completed</text>
+    <text x="1054" y="335" text-anchor="middle" font-size="10" fill="#e6c896">Profit &amp; margin finalized</text>
+
+    <!-- Bottom Strip -->
+    <rect x="48" y="368" width="360" height="40" rx="12" fill="#fbe4e1" stroke="#ecc2bc"/>
+    <text x="228" y="393" text-anchor="middle" font-size="12" font-weight="600" fill="#8f3427">Cancel / Reject → Visible in dedicated Cancelled tab</text>
+
+    <rect x="424" y="368" width="360" height="40" rx="12" fill="#e6f2ea" stroke="#b9dcc5"/>
+    <text x="604" y="393" text-anchor="middle" font-size="12" font-weight="600" fill="#2f5e3e">1-Tap WhatsApp Status Template at every stage</text>
+
+    <rect x="800" y="368" width="352" height="40" rx="12" fill="#ffffff" stroke="#e4d6cb"/>
+    <text x="976" y="393" text-anchor="middle" font-size="12" font-weight="600" fill="#5b3322">Optimistic UI → 0ms updates across all tabs</text>
+  </g>
+</svg>
