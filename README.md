@@ -1,76 +1,82 @@
-# Proof — Order & Cost Tracker (Home Business Edition)
+# Uma's Bakehub — Order & Cost Tracker for Home Bakeries
 
-A mobile-first PWA for home bakeries: a public price menu, Google sign-in order requests, an owner studio with a visual order pipeline and one-click WhatsApp replies, WhatsApp-screenshot order intake, per-order costing, an ingredient stock drawer with a shopping list, monthly money summaries and CSV exports.
+**Every order, from chat to warm box.**
 
-Brand in the demo: **Proof** for **Maya's Bakehouse** (Bengaluru, owner Maya Iyer).
+A calm, mobile-first app for home bakers. Share a live menu, take orders on WhatsApp or by screenshot, see what needs baking today, and know what each bake really earns you.
+
+Built for small-batch bakers who run on WhatsApp and a notebook. Now the notebook thinks back.
 
 ---
 
-## Try it in 60 seconds (demo mode)
+## Why it helps
 
-No accounts, keys or database needed. Everything is stored in your browser's `localStorage`.
+- **You look professional.** A lovely menu page with your bakes, prices and sizes. No more "send me the price list".
+- **Orders come in faster.** Customers send their bag on WhatsApp in one tap. Chat screenshots become a ready-to-check order form.
+- **Your day is clear.** Open Today and see what to approve, what to bake and what goes out.
+- **You know your money.** Each order shows its cost and margin. Stock, shopping lists and monthly totals live in the same place.
+- **Your customers feel the love.** Warm, cheerful WhatsApp updates are written for you. You just press send.
 
-```powershell
-cd F:\Coding\order-cost-tracker
-npm install          # already done on this machine
+---
+
+## Try the demo
+
+No accounts, keys or database needed. Everything stays in your browser (`localStorage`).
+
+```bash
+npm install
 npm run dev          # http://localhost:3000
 ```
 
-For a production-like preview (Service Worker, PWA install, offline page):
-
-```powershell
-npm run build
-npm run start        # http://localhost:3000
-```
-
-Open `http://localhost:3000/login` and pick a side:
+Open `http://localhost:3000/login`. The demo owner login is pre-filled:
 
 | Role | Demo identity | What you can do |
 | --- | --- | --- |
-| Customer | Aarav Kapoor | Browse the menu, pick sizes, add to bag, request a delivery slot, follow requests in **My orders**. |
-| Owner | Maya Iyer | Dashboard, order board, approve/bake/dispatch/complete, WhatsApp messages, screenshot & manual intake, menu pricing, stock, finances, CSV. |
+| Owner | Uma (`uma@umasbakehub.in` / `uma123`) | Today, orders, menu, stock, money, WhatsApp updates, CSV exports. |
+| Customer | Aarav Kapoor | Browse the menu, build a bag and send the order on WhatsApp. Follow requests in **My orders**. |
 
-Reset the demo at any time from **Account → Reset demo data** (bottom of the page). Admin screens live under `/admin`; a signed-in customer who opens `/admin` sees a friendly access gate, never owner data.
+Admin screens live under `/admin`. A non-owner user who opens `/admin` sees a friendly access gate, never owner data.
 
-The project starts in **demo mode** whenever Supabase credentials are absent. Add them to `.env.local` to switch to **live mode** — no code changes required.
+You can reset the demo any time from **Account → Reset demo data**.
+
+The app runs in **demo mode** when Supabase keys are absent. Add them to `.env.local` to switch to **live mode** — no code changes needed.
 
 ---
 
 ## What's inside
 
 ### Customer storefront (`/`)
-- Editorial hero, category tabs, search, size/variant picker on every bake, sold-out badges, install-app button.
-- Floating bag → checkout bottom sheet: **Step 1** review bag, **Step 2** delivery date/time + notes and phone. In live mode this requires Google sign-in; requests are re-priced server-side.
-- Success sheet with a clear "what happens next" and a link to `/orders`.
-- **My orders** (`/orders`): five-step progress tracker, delivery details, status explanation. Costs and profit never appear here.
-- **Account** (`/account`): demo mode switch, install steps, reset demo data.
+- Warm hero, category tabs, search, size and pack picker, sold-out badges and an install-app button.
+- Floating bag → checkout sheet: review the bag, pick a delivery date and time, add notes and a phone number.
+- **Send on WhatsApp** opens the chat with the full order written out, cheerful and ready to send.
+- **My orders** (`/orders`): a five-step progress tracker, delivery details and plain-language status. Costs and profit never appear here.
+- **Account** (`/account`): install steps and demo reset.
 
 ### Owner studio (`/admin`)
-- **Today** (`/admin`): pending approvals with inline Approve + WhatsApp reply, today's baking queue, stock pulse, month money snapshot.
-- **Orders** (`/admin/orders`): filter tabs (All, Pending, Upcoming, Dispatched, Completed, Closed), search, advance status, WhatsApp quick-send. Order detail (`/admin/orders/[id]`) has the full pipeline stepper (`pending → approved → in_progress → dispatched → completed`, plus `rejected` / `cancelled` / restore), cost breakdown, editable items, WhatsApp composer with message variants, and delete.
+- **Today** (`/admin`): pending approvals with inline Approve + WhatsApp reply, today's baking queue, stock pulse and a month snapshot.
+- **Orders** (`/admin/orders`): filter tabs, search, quick status moves and WhatsApp updates. Order cards stay clean — phone opens with a tap on the phone icon, notes open behind the message icon.
+- **Order detail** (`/admin/orders/[id]`): pipeline stepper (`pending → approved → in_progress → dispatched → completed`, plus reject, cancel and restore), one clear total, editable details, a WhatsApp composer with message types, and delete.
 - **New order** (`/admin/orders/new`):
-  - **Quick entry** — manual order form prefilled from the menu; add custom lines, override price/cost, extra costs, delivery slot, notes.
-  - **WhatsApp screenshot** — upload/drop/paste a chat screenshot. `/api/parse-order` sends it to Gemini with a strict JSON schema, fuzzy-matches extracted items to your menu, and pre-fills the same order form for you to check and edit.
-  - **Hard guardrail:** extraction never saves anything. An order exists only after you press **Save order**.
-- **Menu** (`/admin/menu`): add/edit/archive/restore items, multiple sizes/packs per item with selling price, base cost and live margin; availability toggle; photo presets or custom URL. Costs are owner-only.
-- **Stock** (`/admin/inventory`): ingredient list with in stock / low / out status, restock budget, search, add/edit/delete, and a **Shopping list** view with copy-to-clipboard and a pre-written WhatsApp share link.
-- **Money** (`/admin/finances`): This week / This month / Last 30 days. Revenue, estimated order costs, estimated profit and margin, logged expenses, a revenue/profit/expense bar chart, spend-by-category bars, per-order profit list, expense log (add/edit/delete, optional link to an order or ingredient) and **Orders CSV** / **Expenses CSV** downloads.
+  - **Quick entry** — manual order form prefilled from your menu. Add custom lines, override price or cost, add extra costs, set the delivery slot.
+  - **WhatsApp screenshot** — drop or paste a chat screenshot. `/api/parse-order` reads it with Gemini, matches the items to your menu and fills the form for you to check.
+  - **Safe by design:** reading a screenshot never saves an order. An order exists only after you press **Save order**.
+- **Menu** (`/admin/menu`): add, edit, archive and restore bakes. Sizes and packs with selling price, base cost and live margin. Toggle availability and pick a photo.
+- **Stock** (`/admin/inventory`): ingredients with in stock / low / out status, restock budget, search, a shopping list with copy-to-clipboard and a WhatsApp share link.
+- **Money** (`/admin/finances`): week, month or last 30 days. Revenue, costs, profit and margin (hidden until you choose to show them), expenses, charts, per-order profit and **Orders CSV** / **Expenses CSV** exports.
 
-### PWA
-- Installable manifest (`/manifest.webmanifest`), generated icons, Apple touch icon, theme colour, standalone display.
-- Service worker (`public/sw.js`): precached shell + `/offline`, cached pages and static assets, network-first navigation with offline fallback.
-- `/offline` page with retry, custom 404 page.
-- Private paths (`/admin`, `/api`, `/auth`) are never cached by the service worker.
+### App feel
+- Installable on phones (PWA manifest, icons, standalone display).
+- Service worker precaches the app shell and `/offline`, caches pages, and falls back gracefully when the network drops.
+- Private areas (`/admin`, `/api`, `/auth`) are never cached.
 
 ---
 
 ## How money is calculated
 
-- **Revenue** is recognised when an order is `dispatched` or `completed`, dated by its delivery time. Pending, approved, in-progress, rejected and cancelled orders do not count.
-- **Estimated order cost** = sum of each line's menu-variant base cost × quantity (or the overridden unit cost) + the order's extra cost.
-- **Estimated profit** = revenue − estimated order cost. It is *not* reduced again by logged expenses.
-- **Logged expenses** are real cash outflows recorded in the expense ledger. They are shown separately so a purchase is never double-counted.
-- **CSV exports** cover the selected period and include a UTF-8 BOM so `₹`, names and notes open cleanly in Excel, Google Sheets or Numbers.
+- **Revenue** counts when an order is `dispatched` or `completed`, dated by its delivery time. Pending, approved, in-progress, rejected and cancelled orders do not count.
+- **Estimated order cost** = each line's base cost × quantity (or the overridden unit cost) + the order's extra cost.
+- **Estimated profit** = revenue − estimated order cost. Logged expenses are not subtracted again.
+- **Logged expenses** are real cash outflows in the expense ledger. They stay separate so a purchase is never double-counted.
+- **CSV exports** cover the selected period and include a UTF-8 BOM, so `₹`, names and notes open cleanly in Excel, Google Sheets or Numbers.
 
 ---
 
@@ -83,33 +89,30 @@ The project starts in **demo mode** whenever Supabase credentials are absent. Ad
 | `npm run start` | Serve the production build. |
 | `npm run typecheck` | `tsc --noEmit`. |
 | `npm run lint` | ESLint. |
-| `npm run generate:icons` | Re-render `public/icons/*` from the source mark (uses `sharp`). |
+| `npm run generate:icons` | Re-render `public/icons/*` from the source mark. |
 
-Requires Node.js 20.9+ (built and verified on Node 24, npm 11).
+Requires Node.js 20.9 or newer.
 
 ---
 
-## Going live (Supabase + Google + Gemini + Vercel)
+## Go live (Supabase + Google + Gemini + Vercel)
 
-The target is the free tier of each service. Budget roughly 30–40 minutes.
+Each service has a free tier. Plan about 30–40 minutes.
 
-### 1. Supabase project
+### 1. Supabase
 1. Create a project at [supabase.com](https://supabase.com).
-2. In **SQL Editor → New query**, paste and run [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql).
-3. Optional: run [`supabase/seed.sql`](supabase/seed.sql) to load the starter Maya's Bakehouse menu (edit names, prices, costs and image paths afterwards from **Menu**).
-4. Register yourself as the owner. Replace the email with the Google account you will sign in with:
+2. Run [`supabase/migrations/0001_init.sql`](supabase/migrations/0001_init.sql) in the SQL Editor.
+3. Optional: run [`supabase/seed.sql`](supabase/seed.sql) for a starter menu. Edit it later from **Menu**.
+4. Add the owner's email to `admin_users`:
    ```sql
    insert into public.admin_users (email) values ('you@example.com');
    ```
-   Only emails in `admin_users` can read or write orders, costs, stock, expenses or the menu. Everyone else is a customer.
+   Only emails in `admin_users` can read or change orders, costs, stock, expenses or the menu. Everyone else is a customer.
 
 ### 2. Google sign-in
-1. In Supabase: **Authentication → Providers → Google** → enable and paste a Google OAuth Client ID + Secret from [Google Cloud Console](https://console.cloud.google.com/apis/credentials).
-2. Add the authorised redirect URI shown by Supabase (`https://<project-ref>.supabase.co/auth/v1/callback`) to the Google OAuth client.
-3. In Supabase: **Authentication → URL Configuration**:
-   - Site URL: your production URL (e.g. `https://proof-yourbakery.vercel.app`).
-   - Redirect URLs: add `http://localhost:3000/auth/callback` and `https://<your-domain>/auth/callback`.
-4. The app redirects to `/auth/callback?next=…`; `/auth/callback` exchanges the code for a session cookie.
+1. Enable the Google provider in Supabase and paste a Client ID + Secret from [Google Cloud Console](https://console.cloud.google.com/apis/credentials).
+2. Add the redirect URI shown by Supabase (`https://<project-ref>.supabase.co/auth/v1/callback`) to the Google OAuth client.
+3. In Supabase **Authentication → URL Configuration**, set the Site URL to your production URL and add `http://localhost:3000/auth/callback` and `https://<your-domain>/auth/callback` as redirect URLs.
 
 ### 3. Environment variables
 Copy `.env.example` to `.env.local` and fill in:
@@ -119,47 +122,47 @@ NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=<anon public key>
 GEMINI_API_KEY=<server-only key from Google AI Studio>
 GEMINI_MODEL=gemini-2.5-flash
-NEXT_PUBLIC_BUSINESS_NAME=Maya's Bakehouse
-NEXT_PUBLIC_OWNER_NAME=Maya Iyer
-NEXT_PUBLIC_BUSINESS_CITY=Bengaluru
-NEXT_PUBLIC_BUSINESS_WHATSAPP=919845012345
+NEXT_PUBLIC_BUSINESS_NAME=Uma's Bakehub
+NEXT_PUBLIC_OWNER_NAME=Uma
+NEXT_PUBLIC_BUSINESS_CITY=Hyderabad
+NEXT_PUBLIC_OWNER_EMAIL=uma@umasbakehub.in
+NEXT_PUBLIC_OWNER_PASSWORD=uma123
+NEXT_PUBLIC_BUSINESS_WHATSAPP=919876543210
 NEXT_PUBLIC_SITE_URL=http://localhost:3000
 ```
 
-- Both `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY` are required to leave demo mode.
-- `GEMINI_API_KEY` is only read by the server route `/api/parse-order`. Never prefix it with `NEXT_PUBLIC_`.
-- `NEXT_PUBLIC_BUSINESS_*` values change the branding shown across the storefront, WhatsApp templates and page titles.
-- `NEXT_PUBLIC_BUSINESS_WHATSAPP` must be digits only with country code (used for public contact links, e.g. the shopping-list share).
-- `NEXT_PUBLIC_SITE_URL` drives canonical URLs, Open Graph metadata and absolute links.
+- Both Supabase values are needed to leave demo mode.
+- `GEMINI_API_KEY` is read only by `/api/parse-order`. Never prefix it with `NEXT_PUBLIC_`.
+- `NEXT_PUBLIC_BUSINESS_*` values set the brand across the storefront, WhatsApp messages and page titles.
+- `NEXT_PUBLIC_BUSINESS_WHATSAPP` takes digits only, with country code.
+- `NEXT_PUBLIC_SITE_URL` drives canonical URLs, Open Graph data and absolute links.
 
 ### 4. Vercel
-1. Push this repository to GitHub, then **Import Project** in Vercel.
-2. Add the same environment variables in **Project → Settings → Environment Variables** (set `NEXT_PUBLIC_SITE_URL` to the production URL).
-3. Deploy. `/api/parse-order` is dynamic and declares `maxDuration = 45`.
-4. Add the Vercel production domain to Supabase **URL Configuration** and update `NEXT_PUBLIC_SITE_URL`.
-5. Optional custom domain: add it in Vercel and repeat step 4.
+1. Import the GitHub repo in Vercel.
+2. Add the same variables in **Project → Settings → Environment Variables**.
+3. Deploy. `/api/parse-order` is dynamic and allows up to 45 seconds.
+4. Add the Vercel domain to Supabase redirect URLs and set `NEXT_PUBLIC_SITE_URL` to it.
 
-PWA install prompts and the service worker need HTTPS (Vercel provides it) or `localhost`.
+PWA install and the service worker need HTTPS (Vercel gives you this) or `localhost`.
 
-### 5. First live run checklist
-- [ ] `/` shows the public menu (no costs, no archived items).
-- [ ] Sign in with the owner's Google account → `/admin` opens; sign in with any other Google account → access gate.
-- [ ] Submit a request as a customer → it appears on `/admin` pending, with the price computed by the database.
-- [ ] Approve it and open the WhatsApp button → the chat opens with the pre-written message.
-- [ ] Upload a screenshot in **Import screenshot** → fields fill in → nothing exists until **Save order**.
-- [ ] Add an expense and download both CSVs.
+### 5. First live check
+- [ ] `/` shows the menu. No costs, no archived bakes.
+- [ ] Owner Google account opens `/admin`. Any other account sees the access gate.
+- [ ] A customer request appears on `/admin` as pending, with prices set by the database.
+- [ ] Approving opens WhatsApp with a warm message ready to send.
+- [ ] A screenshot fills the order form. Nothing is saved until **Save order**.
+- [ ] An expense and both CSV downloads work.
 
 ---
 
-## Security model
+## Security in plain words
 
-- **Admin = Google user whose email is in `public.admin_users`.** `is_admin()` is a `security definer` check used by every owner policy; `get_my_role()` tells the client whether to render the studio.
-- **Owner-only tables:** `admin_users`, `menu_items`, `orders`, `ingredients`, `expenses` — RLS restricts all operations to admins, and the anon/authenticated grants are revoked before admin policies are applied.
-- **Customer-readable views:** `public_menu_items` (non-archived items, selling prices and variants only — no `base_estimated_cost`) and `public_customer_orders` (the signed-in user's own orders, stripped of estimated costs, extra costs and per-line unit costs). Both views are owner-rights projections marked `security_barrier = true`: they read the admin-only base tables without granting table access, and expose only public-safe columns.
-- **Order requests** are created only through `submit_order_request()`, a `security definer` RPC granted to `authenticated`. It validates inputs, re-computes every line price from `menu_items` / variant tables, ignores any client-supplied prices, inserts the order as `pending` / `web_request`, and returns a cost-free order row.
-- **Screenshot parsing** (`/api/parse-order`): in live mode it requires an authenticated session whose `get_my_role()` is `admin` (401/403 otherwise), accepts JPEG/PNG/WebP/HEIC up to 6 MB, asks Gemini for schema-validated JSON only, and returns extraction data to the browser. No order is written by the API.
-- **Service worker** never caches `/admin`, `/api` or `/auth` responses.
-- **Demo mode** is deliberately client-side and is not a security boundary; it exists so the whole product can be explored without credentials.
+- **Owner access** = a Google account whose email is in `public.admin_users`. Every owner rule checks this on the database side.
+- **Private tables** (`admin_users`, `menu_items`, `orders`, `ingredients`, `expenses`) are readable and writable only by the owner.
+- **Customers** see only public-safe views: the menu without costs, and their own orders without costs or margins.
+- **Order requests** go through `submit_order_request()`. It checks the input, re-prices every line from the menu and ignores any price sent by the browser.
+- **Screenshot parsing** needs an owner session in live mode, accepts JPEG/PNG/WebP/HEIC up to 6 MB, asks Gemini for strict JSON and never writes an order.
+- **Demo mode** is client-side only. It is for exploring the product, not for real customer data.
 
 ---
 
@@ -168,9 +171,9 @@ PWA install prompts and the service worker need HTTPS (Vercel provides it) or `l
 ```
 src/
   app/
-    (shop)/              public storefront, /orders, /account, shop layout
-    login/               sign-in screen (Google + demo roles)
-    admin/               owner studio (layout + Today, Orders, New, Menu, Stock, Money)
+    (shop)/              storefront, /orders, /account
+    login/               sign-in screen
+    admin/               owner studio (Today, Orders, New, Menu, Stock, Money)
     api/parse-order/     Gemini screenshot extraction route (JSON only)
     auth/callback/       Supabase OAuth code exchange
     manifest.ts          PWA manifest
@@ -178,39 +181,24 @@ src/
   components/
     admin/               dashboard, orders-list, order-detail, order-form, order-new,
                          menu-manager, inventory-manager, finance-dashboard, shell
-    shop/                storefront, order-sheet (bag/checkout), orders-view, account-view,
-                         login-view, chrome (header, bottom nav, install)
-    ui.tsx, brand.tsx   shared buttons, fields, sheets, Switch, Segmented, EmptyState…
+    shop/                storefront, order-sheet, orders-view, account-view,
+                         login-view, chrome
+    ui.tsx, brand.tsx    shared buttons, fields, sheets, pills, empty states
   lib/
-    store.tsx            mode detection, demo + live data access, auth, mutations
+    store.tsx            demo + live data access, auth, mutations
     demo-data.ts         demo bakery, menu, orders, stock, expenses
-    ocr.ts, ocr-match.ts prompt + schema, fuzzy menu matching for extraction
+    ocr.ts, ocr-match.ts screenshot prompt + schema, fuzzy menu matching
     finance.ts, csv.ts   period math, summaries, CSV builders
-    whatsapp.ts          message templates + wa.me URLs
-    status.ts, format.ts labels, money/date formatting
+    whatsapp.ts          message templates + wa.me links
+    status.ts, format.ts labels, money and date formatting
     supabase/            browser, server, mapper and config helpers
-    pwa.tsx, cart.tsx    service-worker registration / install prompt, demo cart
+    pwa.tsx, cart.tsx    service-worker registration, install prompt, demo cart
 supabase/
   migrations/0001_init.sql   schema, triggers, RLS, views, RPC
   seed.sql                   optional starter menu
 public/
   sw.js, icons/, images/menu/
 scripts/generate-icons.mjs
-```
-
----
-
-## Linking to GitHub later
-
-Git is already initialised in this folder with the Next.js scaffold commit, and the finished app is in the working tree. When your empty GitHub repository is ready:
-
-```powershell
-cd F:\Coding\order-cost-tracker
-git add -A
-git commit -m "Build Proof order & cost tracker PWA"
-git branch -M main
-git remote add origin https://github.com/<you>/<repo>.git
-git push -u origin main
 ```
 
 `.env*` is git-ignored except `.env.example`, so no secrets are committed.

@@ -52,15 +52,15 @@ export function buildWhatsAppMessage(order: Order, kind: WhatsAppMessageKind) {
 
   switch (kind) {
     case "approved":
-      return `Hi ${name}, your order for ${items} on ${when} is confirmed! Total: ${total}. ${signature}`;
+      return `Hi ${name}! 🎉 Great news — your order for ${items} on ${when} is confirmed! ✨\nTotal: ${total}\nWe can't wait to bake this for you. 💛\n${signature}`;
     case "in_progress":
-      return `Hi ${name}, a little update from the kitchen — your order for ${items} is being made now. We'll message you as soon as it's ready. ${signature}`;
+      return `Hi ${name}! 👩‍🍳 Your order for ${items} is in the kitchen right now — the warm, buttery kind of progress. 🧁✨\nWe'll message you the moment it's ready. 💛\n${signature}`;
     case "dispatched":
-      return `Hi ${name}, good news — your order for ${items} is ready to go today! Total: ${total}. ${signature}`;
+      return `Hi ${name}! 🛵✨ Your order for ${items} is on its way today!\nTotal: ${total}\nGet ready for something delicious. 🎂💛\n${signature}`;
     case "completed":
-      return `Hi ${name}, hope you're enjoying your ${items}! Thank you for ordering from ${BUSINESS.name} — we'd love to hear how it was. ${signature}`;
+      return `Hi ${name}! 💛 Hope you're enjoying every bite of your ${items} 🎂✨\nThank you for letting ${BUSINESS.name} be part of your moment. We'd love to hear how it was! 🙏\n${signature}`;
     case "reminder":
-      return `Hi ${name}, a quick reminder about your order for ${items}, planned for ${when}. ${signature}`;
+      return `Hi ${name}! 🌸 Just a friendly reminder about your order for ${items}, planned for ${when}.\nReply here if you'd like to change anything. 💛\n${signature}`;
   }
 }
 
@@ -91,7 +91,7 @@ export function buildCustomerOrderMessage(input: CustomerOrderMessageInput) {
     )
     .join("\n");
   const parts = [
-    `Hi ${BUSINESS.ownerFirstName}, I'd like to place an order.`,
+    `Hi ${BUSINESS.ownerFirstName}! 👋 I'd love to place an order. 🎂✨`,
     "",
     items,
     "",
@@ -101,7 +101,7 @@ export function buildCustomerOrderMessage(input: CustomerOrderMessageInput) {
     `My WhatsApp: ${input.customerPhone}`,
   ];
   if (input.notes.trim()) parts.push(`Notes: ${input.notes.trim()}`);
-  parts.push("", `Sent from ${BUSINESS.name}`);
+  parts.push("", `Sent with love from ${BUSINESS.name} 💛`);
   return parts.join("\n");
 }
 
