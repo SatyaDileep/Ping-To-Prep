@@ -25,7 +25,8 @@ import { toast } from "sonner";
 import { BakeryMark, BrandMark, ProofLockup } from "@/components/brand";
 import { Avatar, Button, buttonStyles } from "@/components/ui";
 import { BUSINESS } from "@/lib/config";
-import { cn, pluralize } from "@/lib/format";
+import { deliveryDayKey } from "@/lib/admin-format";
+import { cn, pluralize, toDateInput } from "@/lib/format";
 import { useStore } from "@/lib/store";
 
 const NAV_ITEMS: Array<{
@@ -174,6 +175,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
   if (ready && user.role !== "admin") return <AccessGate kind="forbidden" />;
   if (!ready) return <AdminSplash />;
 
+  const todayKey = toDateInput(new Date());
+  const todayCount = orders.filter(
+    (order) =>
+      deliveryDayKey(order.delivery_datetime) === todayKey &&
+      order.status !== "completed" &&
+      order.status !== "cancelled" &&
+      order.status !== "rejected",
+  ).length;
   const pendingCount = orders.filter((order) => order.status === "pending").length;
 
   async function handleSignOut() {
@@ -221,6 +230,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = isActive(pathname, item.href, item.exact);
+            const badgeCount =
+              item.href === "/admin" ? todayCount : item.href === "/admin/orders" ? pendingCount : 0;
             return (
               <Link
                 key={item.href}
@@ -243,14 +254,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
                   <Icon className="h-[15px] w-[15px]" />
                 </span>
                 <span className="flex-1">{item.label}</span>
-                {item.href === "/admin/orders" && pendingCount > 0 ? (
+                {badgeCount > 0 ? (
                   <span
                     className={cn(
-                      "inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-bold",
-                      active ? "bg-brand text-white" : "bg-brand/85 text-white",
+                      "inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-bold tabular-nums",
+                      item.href === "/admin" ? "bg-white/15 text-gold" : "bg-brand/90 text-white",
                     )}
                   >
-                    {pendingCount}
+                    {badgeCount}
                   </span>
                 ) : null}
               </Link>
@@ -320,6 +331,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = isActive(pathname, item.href, item.exact);
+              const badgeCount =
+                item.href === "/admin" ? todayCount : item.href === "/admin/orders" ? pendingCount : 0;
               return (
                 <Link
                   key={item.href}
@@ -338,14 +351,19 @@ export function AdminShell({ children }: { children: ReactNode }) {
                       strokeWidth={active ? 2.2 : 1.85}
                       aria-hidden
                     />
-                    {item.href === "/admin/orders" && pendingCount > 0 ? (
+                    {badgeCount > 0 ? (
                       <span
                         className={cn(
-                          "absolute -right-2.5 -top-1 inline-flex h-[14px] min-w-[14px] items-center justify-center rounded-full bg-brand px-1 text-[9px] font-bold leading-none text-white ring-2",
-                          active ? "ring-espresso" : "ring-white/90",
+                          "absolute -right-2.5 -top-1 inline-flex h-[14px] min-w-[14px] items-center justify-center rounded-full px-1 text-[9px] font-bold leading-none tabular-nums ring-2",
+                          item.href === "/admin"
+                            ? active
+                              ? "bg-gold text-espresso ring-espresso"
+                              : "bg-espresso text-paper ring-white/90"
+                            : "bg-brand text-white",
+                          item.href === "/admin/orders" && (active ? "ring-espresso" : "ring-white/90"),
                         )}
                       >
-                        {pendingCount}
+                        {badgeCount}
                       </span>
                     ) : null}
                   </span>

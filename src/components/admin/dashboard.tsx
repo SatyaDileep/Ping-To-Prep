@@ -10,6 +10,7 @@ import {
   Check,
   ChefHat,
   ChevronRight,
+  Clock,
   PackageCheck,
   Plus,
   Send,
@@ -18,7 +19,7 @@ import { toast } from "sonner";
 import { OrderNote, OrderPhoneIcon } from "@/components/admin/order-card-parts";
 import { AdminPageHeader } from "@/components/admin/shell";
 import { WhatsAppButton } from "@/components/admin/whatsapp-button";
-import { Button, EmptyState, StatusPill, buttonStyles } from "@/components/ui";
+import { Avatar, Button, EmptyState, StatusPill, buttonStyles } from "@/components/ui";
 import {
   DELIVERY_PRIORITY_META,
   cn,
@@ -72,67 +73,62 @@ function OrderCard({
   const time = formatTime(order.delivery_datetime);
 
   return (
-    <article className={cn("group relative overflow-hidden rounded-[1.5rem] glass-card", isCompleted && "opacity-80")}>
-      <span
-        className={cn("absolute inset-y-0 left-0 w-1.5", isCompleted ? "bg-sage" : priorityMeta.barClassName)}
-        aria-hidden
-      />
-      <div className="p-4 pl-5 sm:p-5 sm:pl-6">
-        <div className="flex items-start gap-3.5">
-          {/* Time block */}
-          <div
+    <article className={cn("overflow-hidden rounded-[1.5rem] glass-card transition-shadow duration-200 hover:shadow-lift", isCompleted && "opacity-75")}>
+      <div className="p-4 sm:p-5">
+        <div className="flex flex-wrap items-center gap-2">
+          <StatusPill status={order.status} />
+          <span
             className={cn(
-              "flex h-[48px] w-[76px] shrink-0 items-center justify-center rounded-xl leading-none",
-              isCompleted ? "bg-sage-soft text-sage" : priority === "later" ? "bg-cream text-ink" : priorityMeta.className,
+              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tabular-nums",
+              isCompleted || priority === "later" ? "bg-cream text-muted" : priorityMeta.className,
             )}
           >
-            <span className="whitespace-nowrap font-display text-[0.95rem] font-semibold tabular-nums">{time}</span>
-          </div>
+            <Clock className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden />
+            {time}
+          </span>
+          <span className="ml-auto flex shrink-0 items-center gap-1.5">
+            <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} />
+          </span>
+        </div>
 
-          <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-x-1.5 gap-y-1">
-              <Link
-                href={`/admin/orders/${order.id}`}
-                className="mr-0.5 truncate font-display text-[1.2rem] font-semibold leading-tight text-ink transition hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-              >
-                {order.customer_name}
-              </Link>
-              <StatusPill status={order.status} showDot={false} className="px-2 py-0.5 text-[10px]" />
-              <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} />
-              <OrderNote notes={order.notes} />
-            </div>
+        <div className="mt-3.5 flex flex-wrap items-center gap-3">
+          <Avatar name={order.customer_name} size="md" tone={order.status === "pending" ? "warm" : "sage"} />
+          <div className="flex min-w-0 flex-1 items-center gap-1.5">
+            <Link
+              href={`/admin/orders/${order.id}`}
+              className="truncate font-display text-[1.25rem] font-semibold leading-tight text-ink transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+            >
+              {order.customer_name}
+            </Link>
+            <OrderNote notes={order.notes} />
           </div>
-
-          <p className="shrink-0 self-start pt-0.5 font-display text-[1.25rem] font-semibold leading-none tabular-nums text-ink">
+          <p className="shrink-0 font-display text-[1.3rem] font-semibold leading-none tabular-nums text-ink">
             {formatINR(order.total_price)}
           </p>
         </div>
 
-        {/* Items */}
-        <ul className="mt-3.5 space-y-1 rounded-2xl bg-white/45 px-3.5 py-2.5 ring-1 ring-line/60">
+        <p className="mt-3 rounded-2xl bg-white/45 px-3.5 py-2.5 text-[13px] leading-relaxed text-ink ring-1 ring-line/60">
           {order.items_json.map((item, index) => (
-            <li key={`${item.name}-${index}`} className="flex items-baseline justify-between gap-3 text-[13px]">
-              <span className="min-w-0 truncate text-ink">
-                <span className="font-semibold">{item.name}</span>
-                <span className="text-muted">
-                  {" "}
-                  · {item.variant_label} × {item.quantity}
-                </span>
+            <span key={`${item.name}-${index}`}>
+              {index > 0 ? <span className="text-faint"> · </span> : null}
+              <span className="font-semibold">{item.name}</span>
+              <span className="text-muted">
+                {" "}
+                · {item.variant_label} × {item.quantity}
               </span>
-              <span className="shrink-0 tabular-nums text-muted">{formatINR(item.unit_price * item.quantity)}</span>
-            </li>
+            </span>
           ))}
-        </ul>
+        </p>
 
-        <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-line/70 pt-3">
+        <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line/70 pt-3.5">
           {next ? (
             <Button
-              size="sm"
-              className="flex-1 rounded-full px-4 sm:flex-none"
+              size="md"
+              className="flex-1 rounded-full sm:flex-none sm:px-5"
               loading={busy}
               onClick={() => onAdvance(order, next.status)}
             >
-              {!busy ? <next.icon className="h-3.5 w-3.5" aria-hidden /> : null}
+              {!busy ? <next.icon className="h-4 w-4" aria-hidden /> : null}
               {next.label}
             </Button>
           ) : null}
@@ -141,7 +137,7 @@ function OrderCard({
               order={order}
               kind={WA_KIND[order.status]!}
               label={order.status === "completed" ? "Send thanks" : "Notify"}
-              size="sm"
+              size="md"
               variant="secondary"
               className={cn("rounded-full", next ? "flex-1 sm:flex-none" : "")}
             />
@@ -194,18 +190,6 @@ export function AdminDashboard() {
         .sort((a, b) => (a.status === "out" ? -1 : 1) - (b.status === "out" ? -1 : 1)),
     [ingredients],
   );
-
-  const daySummary = useMemo(() => {
-    const active = dayOrders.filter((order) => order.status !== "completed");
-    const bakes = active.reduce(
-      (sum, order) => sum + order.items_json.reduce((count, item) => count + item.quantity, 0),
-      0,
-    );
-    return {
-      active: active.length,
-      bakes,
-    };
-  }, [dayOrders]);
 
   async function advance(order: Order, status: OrderStatus) {
     setBusyId(order.id);
@@ -299,15 +283,6 @@ export function AdminDashboard() {
               <ChevronRight className="h-4 w-4" aria-hidden />
             </button>
           </div>
-
-          {dayOrders.length > 0 ? (
-            <p className="text-[13px] text-muted sm:text-right">
-              <span className="font-semibold text-ink">{dayOrders.length}</span>{" "}
-              {dayOrders.length === 1 ? "order" : "orders"} ·{" "}
-              <span className="font-semibold text-ink">{daySummary.bakes}</span>{" "}
-              {daySummary.bakes === 1 ? "bake" : "bakes"}
-            </p>
-          ) : null}
         </div>
       </section>
 
