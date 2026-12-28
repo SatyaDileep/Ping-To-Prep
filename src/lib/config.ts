@@ -1,17 +1,21 @@
+import { ACTIVE_PROFILE } from "@/profiles";
+
 function env(value: string | undefined, fallback: string) {
   return value && value.trim().length > 0 ? value.trim() : fallback;
 }
 
+export const PROFILE = ACTIVE_PROFILE;
+
 export const BUSINESS = {
-  name: env(process.env.NEXT_PUBLIC_BUSINESS_NAME, "Uma's Bakehub"),
-  ownerName: env(process.env.NEXT_PUBLIC_OWNER_NAME, "Uma"),
-  ownerFirstName: env(process.env.NEXT_PUBLIC_OWNER_NAME, "Uma").split(" ")[0],
-  city: env(process.env.NEXT_PUBLIC_BUSINESS_CITY, "Hyderabad"),
+  name: env(process.env.NEXT_PUBLIC_BUSINESS_NAME, ACTIVE_PROFILE.business.name),
+  ownerName: env(process.env.NEXT_PUBLIC_OWNER_NAME, ACTIVE_PROFILE.business.ownerName),
+  ownerFirstName: env(process.env.NEXT_PUBLIC_OWNER_NAME, ACTIVE_PROFILE.business.ownerName).split(" ")[0],
+  city: env(process.env.NEXT_PUBLIC_BUSINESS_CITY, ACTIVE_PROFILE.business.city),
   // Default WhatsApp order destination. Override with NEXT_PUBLIC_BUSINESS_WHATSAPP if needed.
-  whatsapp: (process.env.NEXT_PUBLIC_BUSINESS_WHATSAPP ?? "919032015506").replace(/[^\d]/g, ""),
-  // Optional Google Maps review link appended to WhatsApp updates when set.
+  whatsapp: (process.env.NEXT_PUBLIC_BUSINESS_WHATSAPP ?? ACTIVE_PROFILE.business.defaultWhatsapp).replace(/[^\d]/g, ""),
+  // Optional Google Maps review link appended when set.
   googleReviewUrl: (process.env.NEXT_PUBLIC_GOOGLE_REVIEW_URL ?? "").trim(),
-  tagline: "Homemade brownies and blondies, baked fresh to order.",
+  tagline: env(process.env.NEXT_PUBLIC_BUSINESS_TAGLINE, ACTIVE_PROFILE.business.tagline),
 } as const;
 
 /**

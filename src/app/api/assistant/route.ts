@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { BUSINESS } from "@/lib/config";
+import { BUSINESS, PROFILE } from "@/lib/config";
 
 export const maxDuration = 20;
 
@@ -54,7 +54,7 @@ export async function POST(request: Request) {
     .join("\n");
 
   const prompt = [
-    `You are the calm, concise daily assistant for "${BUSINESS.name}", a small-batch home bakery run by ${BUSINESS.ownerFirstName}.`,
+    `You are the calm, concise daily assistant for "${BUSINESS.name}", ${PROFILE.aiContext.businessKind} run by ${BUSINESS.ownerFirstName}.`,
     "Use ONLY the snapshot below to answer. Keep answers to 2-4 short lines, warm and practical.",
     "Do not invent orders or prices. Do not use markdown tables.",
     "",
