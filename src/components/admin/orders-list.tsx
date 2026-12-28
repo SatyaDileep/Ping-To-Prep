@@ -23,9 +23,9 @@ import {
 import { toast } from "sonner";
 import { OrderNote, OrderPhoneIcon } from "@/components/admin/order-card-parts";
 import { AdminPageHeader } from "@/components/admin/shell";
-import { WhatsAppButton, WhatsAppIcon } from "@/components/admin/whatsapp-button";
+import { WhatsAppButton } from "@/components/admin/whatsapp-button";
 import { Avatar, Button, EmptyState, StatusPill, buttonStyles } from "@/components/ui";
-import { cn, firstName, formatDeliveryLabel, formatINR, pluralize, shortOrderId } from "@/lib/format";
+import { cn, firstName, formatDeliveryLabel, formatINR, shortOrderId } from "@/lib/format";
 import { DELIVERY_PRIORITY_META, deliveryPriority } from "@/lib/admin-format";
 import { useStore } from "@/lib/store";
 import type { Order, OrderStatus } from "@/lib/types";
@@ -151,14 +151,13 @@ export function OrdersList() {
                 : "completed";
         toast.success(
           status === "approved"
-            ? `${firstName(order.customer_name)}'s order is approved.`
+            ? `${firstName(order.customer_name)}'s order approved.`
             : status === "in_progress"
-              ? `Started baking ${firstName(order.customer_name)}'s order.`
+              ? `Baking ${firstName(order.customer_name)}'s order.`
               : status === "dispatched"
-                ? `${firstName(order.customer_name)}'s order is on the way.`
-                : `${firstName(order.customer_name)}'s order is complete.`,
+                ? `${firstName(order.customer_name)}'s order dispatched.`
+                : `${firstName(order.customer_name)}'s order completed.`,
           {
-            description: "Send the WhatsApp update while it's fresh.",
             duration: 6500,
             action: {
               label: "Notify on WhatsApp",
@@ -176,7 +175,7 @@ export function OrdersList() {
 
   return (
     <>
-      <AdminPageHeader eyebrow="Order board" title="All orders" />
+      <AdminPageHeader title="Orders" />
 
       {/* Toolbar */}
       <div className="mt-6 space-y-3">
@@ -258,13 +257,9 @@ export function OrdersList() {
               ? tab === "all"
                 ? "Try a shorter search."
                 : `Nothing in “${activeTab.label}” matches.`
-              : tab === "open"
-                ? "New orders show here."
-                : tab === "pending"
-                  ? "New requests land here."
-                  : tab === "closed"
-                    ? "Cancelled and rejected orders stay here."
-                    : "Add a quick order to get started."
+              : tab === "all"
+                ? "Add a quick order to get started."
+                : undefined
           }
           action={
             normalizedQuery && tab !== "all" ? (
@@ -283,7 +278,7 @@ export function OrdersList() {
             ) : tab === "open" || tab === "pending" || tab === "completed" ? (
               <Link href="/admin/orders/new" className={buttonStyles({ size: "md", className: "rounded-full px-5" })}>
                 <Plus className="h-4 w-4" aria-hidden />
-                Add an order
+                New order
               </Link>
             ) : undefined
           }
@@ -421,15 +416,6 @@ export function OrdersList() {
           })}
         </div>
       )}
-
-      {visible.length > 0 ? (
-        <p className="mt-6 flex items-center justify-center gap-1.5 text-xs text-faint">
-          <WhatsAppIcon className="h-3.5 w-3.5 text-sage" />
-          Showing {pluralize(visible.length, "order")}
-          {activeTab.id !== "all" ? ` in ${activeTab.label}` : ""}
-          {normalizedQuery ? " matching your search" : ""}
-        </p>
-      ) : null}
     </>
   );
 }

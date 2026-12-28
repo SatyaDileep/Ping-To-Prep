@@ -18,6 +18,7 @@ import {
 import { toast } from "sonner";
 import { OrderNote, OrderPhoneIcon } from "@/components/admin/order-card-parts";
 import { AdminPageHeader } from "@/components/admin/shell";
+import { WhatsAppButton } from "@/components/admin/whatsapp-button";
 import { Button, EmptyState, StatusPill, buttonStyles } from "@/components/ui";
 import {
   DELIVERY_PRIORITY_META,
@@ -34,13 +35,20 @@ import { toDateInput as dateInput } from "@/lib/format";
 import { INGREDIENT_STATUS_META } from "@/lib/status";
 import { useStore } from "@/lib/store";
 import type { Order, OrderStatus } from "@/lib/types";
-import { buildWhatsAppUrl } from "@/lib/whatsapp";
+import { buildWhatsAppUrl, type WhatsAppMessageKind } from "@/lib/whatsapp";
 
 const NEXT_STEP: Partial<Record<OrderStatus, { status: OrderStatus; label: string; icon: typeof Check }>> = {
   pending: { status: "approved", label: "Approve", icon: Check },
   approved: { status: "in_progress", label: "Start baking", icon: ChefHat },
-  in_progress: { status: "dispatched", label: "Mark dispatched", icon: Send },
-  dispatched: { status: "completed", label: "Mark completed", icon: PackageCheck },
+  in_progress: { status: "dispatched", label: "Dispatch", icon: Send },
+  dispatched: { status: "completed", label: "Complete", icon: PackageCheck },
+};
+
+const WA_KIND: Partial<Record<OrderStatus, WhatsAppMessageKind>> = {
+  approved: "approved",
+  in_progress: "in_progress",
+  dispatched: "dispatched",
+  completed: "completed",
 };
 
 function shiftDay(dayKey: string, days: number) {
@@ -76,12 +84,11 @@ function OrderCard({
           {/* Time block */}
           <div
             className={cn(
-              "flex h-[52px] w-[76px] shrink-0 flex-col items-center justify-center rounded-xl leading-none",
+              "flex h-[48px] w-[76px] shrink-0 items-center justify-center rounded-xl leading-none",
               isCompleted ? "bg-sage-soft text-sage" : priority === "later" ? "bg-cream text-ink" : priorityMeta.className,
             )}
           >
-            <span className="text-[9px] font-bold uppercase tracking-[0.12em] opacity-70">Due</span>
-            <span className="mt-1.5 whitespace-nowrap font-display text-[0.95rem] font-semibold tabular-nums">{time}</span>
+            <span className="whitespace-nowrap font-display text-[0.95rem] font-semibold tabular-nums">{time}</span>
           </div>
 
           <div className="min-w-0 flex-1">
@@ -119,27 +126,35 @@ function OrderCard({
           ))}
         </ul>
 
-        <div className="mt-3.5 flex items-center justify-end gap-2 border-t border-line/70 pt-3">
-          <div className="flex items-center gap-2">
-            {next ? (
-              <Button
-                size="sm"
-                className="flex-1 rounded-full px-4 sm:flex-none"
-                loading={busy}
-                onClick={() => onAdvance(order, next.status)}
-              >
-                {!busy ? <next.icon className="h-3.5 w-3.5" aria-hidden /> : null}
-                {next.label}
-              </Button>
-            ) : null}
-            <Link
-              href={`/admin/orders/${order.id}`}
-              className={buttonStyles({ variant: "secondary", size: "iconSm", className: "rounded-full text-muted" })}
+        <div className="mt-3.5 flex flex-wrap items-center gap-2 border-t border-line/70 pt-3">
+          {next ? (
+            <Button
+              size="sm"
+              className="flex-1 rounded-full px-4 sm:flex-none"
+              loading={busy}
+              onClick={() => onAdvance(order, next.status)}
             >
-              <span className="sr-only">Open order</span>
-              <ChevronRight className="h-4 w-4" aria-hidden />
-            </Link>
-          </div>
+              {!busy ? <next.icon className="h-3.5 w-3.5" aria-hidden /> : null}
+              {next.label}
+            </Button>
+          ) : null}
+          {WA_KIND[order.status] ? (
+            <WhatsAppButton
+              order={order}
+              kind={WA_KIND[order.status]!}
+              label={order.status === "completed" ? "Send thanks" : "Notify"}
+              size="sm"
+              variant="secondary"
+              className={cn("rounded-full", next ? "flex-1 sm:flex-none" : "")}
+            />
+          ) : null}
+          <Link
+            href={`/admin/orders/${order.id}`}
+            aria-label="Open order"
+            className={buttonStyles({ variant: "secondary", size: "iconSm", className: "ml-auto rounded-full text-muted" })}
+          >
+            <ChevronRight className="h-4 w-4" aria-hidden />
+          </Link>
         </div>
       </div>
     </article>
@@ -174,14 +189,6 @@ export function AdminDashboard() {
     });
   }, [orders, selectedDay]);
 
-  const pendingElsewhere = useMemo(
-    () =>
-      orders.filter(
-        (order) => order.status === "pending" && deliveryDayKey(order.delivery_datetime) !== selectedDay,
-      ).length,
-    [orders, selectedDay],
-  );
-
   const stockIssues = useMemo(
     () =>
       ingredients
@@ -199,7 +206,6 @@ export function AdminDashboard() {
     return {
       active: active.length,
       bakes,
-      nextTime: active.length > 0 ? formatTime(active[0].delivery_datetime) : null,
     };
   }, [dayOrders]);
 
@@ -218,14 +224,13 @@ export function AdminDashboard() {
               : "completed";
       const message =
         status === "approved"
-          ? `${firstName(order.customer_name)}'s order is approved.`
+          ? `${firstName(order.customer_name)}'s order approved.`
           : status === "in_progress"
-            ? `Started baking ${firstName(order.customer_name)}'s order.`
+            ? `Baking ${firstName(order.customer_name)}'s order.`
             : status === "dispatched"
-              ? `${firstName(order.customer_name)}'s order is on the way.`
-              : `${firstName(order.customer_name)}'s order is complete.`;
+              ? `${firstName(order.customer_name)}'s order dispatched.`
+              : `${firstName(order.customer_name)}'s order completed.`;
       toast.success(message, {
-        description: "Send the WhatsApp update while it's fresh.",
         duration: 6500,
         action: {
           label: "Notify on WhatsApp",
@@ -304,49 +309,30 @@ export function AdminDashboard() {
             </button>
           </div>
 
-          <p className="text-[13px] text-muted sm:text-right">
-            <span className="font-semibold text-ink">{dayOrders.length}</span>{" "}
-            {dayOrders.length === 1 ? "order" : "orders"} for{" "}
-            <span className="font-semibold text-ink">{dayLabel.toLowerCase()}</span> ·{" "}
-            <span className="font-semibold text-ink">{daySummary.bakes}</span>{" "}
-            {daySummary.bakes === 1 ? "bake" : "bakes"}
-            {daySummary.nextTime ? ` · first due ${daySummary.nextTime}` : ""}
-          </p>
+          {dayOrders.length > 0 ? (
+            <p className="text-[13px] text-muted sm:text-right">
+              <span className="font-semibold text-ink">{dayOrders.length}</span>{" "}
+              {dayOrders.length === 1 ? "order" : "orders"} ·{" "}
+              <span className="font-semibold text-ink">{daySummary.bakes}</span>{" "}
+              {daySummary.bakes === 1 ? "bake" : "bakes"}
+            </p>
+          ) : null}
         </div>
       </section>
-
-      {pendingElsewhere > 0 ? (
-        <Link
-          href="/admin/orders?tab=pending"
-          className="glass-card mt-4 flex animate-rise items-center justify-between gap-3 rounded-full border-[#f0d9a9] px-4 py-3 text-[13px] text-[#745213] transition hover:border-[#e6c88c]"
-        >
-          <span>
-            <span className="font-semibold">
-              {pendingElsewhere} {pendingElsewhere === 1 ? "request needs" : "requests need"} approval
-            </span>{" "}
-            on other days.
-          </span>
-          <span className="inline-flex shrink-0 items-center gap-1 font-semibold">
-            Review
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-          </span>
-        </Link>
-      ) : null}
 
       {/* Orders for the selected day */}
       <div className="mt-5">
         {dayOrders.length === 0 ? (
           <EmptyState
             icon={ChefHat}
-            title={`Nothing to bake for ${dayLabel.toLowerCase()}.`}
-            description="Add an order for this day."
+            title={`Nothing for ${dayLabel.toLowerCase()}.`}
             action={
               <Link
                 href={`/admin/orders/new?date=${selectedDay}`}
                 className={buttonStyles({ size: "md", className: "rounded-full px-5" })}
               >
                 <Plus className="h-4 w-4" aria-hidden />
-                Add an order
+                New order
               </Link>
             }
           />
@@ -365,18 +351,16 @@ export function AdminDashboard() {
           className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-2xl glass-card px-4 py-3 text-[13px] transition hover:border-line-strong"
         >
           <Boxes className="h-4 w-4 shrink-0 text-amber" aria-hidden />
-          <span className="font-semibold text-ink">
-            {stockIssues.length} {stockIssues.length === 1 ? "stock item needs" : "stock items need"} a top-up:
-          </span>
+          <span className="font-semibold text-ink">{stockIssues.length} low stock</span>
           <span className="min-w-0 flex-1 truncate text-muted">
             {stockIssues
               .slice(0, 3)
               .map((item) => `${item.name} (${INGREDIENT_STATUS_META[item.status].label.toLowerCase()})`)
               .join(" · ")}
-            {stockIssues.length > 3 ? ` · +${stockIssues.length - 3} more` : ""}
+            {stockIssues.length > 3 ? ` · +${stockIssues.length - 3}` : ""}
           </span>
           <span className="ml-auto inline-flex shrink-0 items-center gap-1 font-semibold text-brand">
-            Shopping list
+            List
             <ArrowRight className="h-3.5 w-3.5" aria-hidden />
           </span>
         </Link>

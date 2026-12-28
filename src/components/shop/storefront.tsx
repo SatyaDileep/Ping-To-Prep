@@ -37,16 +37,6 @@ function HeroVisual() {
           sizes="(max-width: 1024px) 92vw, 500px"
           className="object-cover"
         />
-        <div
-          className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-espresso/50 via-espresso/12 to-transparent"
-          aria-hidden
-        />
-        <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 sm:bottom-6 sm:left-6 sm:right-6">
-          <span className="inline-flex items-center gap-2 rounded-full bg-white/88 px-3.5 py-1.5 text-[11px] font-semibold text-ink shadow-sm backdrop-blur-md">
-            <span className="h-1.5 w-1.5 rounded-full bg-sage" aria-hidden />
-            Small-batch · {BUSINESS.city}
-          </span>
-        </div>
       </div>
 
       {/* Secondary overlapping bake card */}
@@ -60,10 +50,9 @@ function HeroVisual() {
             className="object-cover"
           />
         </div>
-        <div className="px-2 pb-1 pt-2">
-          <p className="font-display text-[13px] font-semibold leading-tight text-ink">Golden blondies</p>
-          <p className="mt-0.5 text-[11px] text-muted">Egg &amp; eggless</p>
-        </div>
+        <p className="px-2 pb-1.5 pt-2 font-display text-[13px] font-semibold leading-tight text-ink">
+          Blondies
+        </p>
       </div>
     </div>
   );
@@ -72,18 +61,18 @@ function HeroVisual() {
 const ORDER_STEPS = [
   {
     step: "01",
-    title: "Pick your bakes",
-    description: "Choose your favourites and pick a box size — egg or eggless.",
+    title: "Pick your box",
+    description: "Choose a flavour and size.",
   },
   {
     step: "02",
-    title: "Share your details",
-    description: "Add your name, phone number, and preferred pickup or delivery day.",
+    title: "Choose a day",
+    description: "Add your name, phone, and time.",
   },
   {
     step: "03",
-    title: "Baked fresh for you",
-    description: "Confirm on WhatsApp and pick up warm from the kitchen.",
+    title: "We confirm on WhatsApp",
+    description: "Baked fresh and ready for pickup or delivery.",
   },
 ];
 
@@ -278,19 +267,19 @@ export function Storefront() {
                 {BUSINESS.ownerName}&apos;s kitchen · {BUSINESS.city}
               </div>
 
-              <h1 className="mt-6 font-display text-[2.75rem] font-semibold leading-[1.0] tracking-[-0.032em] text-ink min-[390px]:text-[3.15rem] sm:text-[4.2rem] lg:text-[4.5rem]">
-                Baked slow,
+              <h1 className="mt-6 font-display text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.032em] text-ink min-[390px]:text-[3.15rem] sm:text-[4.2rem] lg:text-[4.5rem]">
+                Fresh brownies,
                 <br />
-                <span className="font-light italic text-brand">shared warm.</span>
+                <span className="font-light italic text-brand">straight from home.</span>
               </h1>
 
               <p className="mt-5 max-w-[26rem] text-[15.5px] leading-relaxed text-muted sm:text-[17px]">
-                Homemade brownies and blondies by {BUSINESS.ownerFirstName} — pick your box, place your order, and I&apos;ll bake it fresh.
+                Pick your box and order in a minute. {BUSINESS.ownerFirstName} bakes it fresh for pickup or delivery.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
                 <a href="#menu" className={buttonStyles({ size: "lg", className: "group rounded-full px-7 shadow-[0_14px_28px_-14px_rgba(200,75,44,0.65)]" })}>
-                  Browse menu
+                  Order now
                   <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden />
                 </a>
                 <a
@@ -315,7 +304,7 @@ export function Storefront() {
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-brand" aria-hidden />
                   <dt className="sr-only">Updates</dt>
-                  <dd>Confirmed on WhatsApp</dd>
+                  <dd>WhatsApp updates</dd>
                 </div>
               </dl>
             </div>
@@ -348,15 +337,12 @@ export function Storefront() {
         {/* Menu */}
         <section id="menu" className="scroll-mt-24">
           <div className="mx-auto max-w-6xl px-4 pb-5 pt-14 sm:px-6 sm:pt-16 lg:px-8">
-            <Reveal className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-              <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand">The menu</p>
-                <h2 className="mt-2 max-w-xl font-display text-[2.1rem] font-semibold leading-[1.06] text-ink sm:text-[2.6rem]">
-                  Pick your favourites.
-                </h2>
-              </div>
-              <p className="text-sm text-muted sm:text-right">
-                {visibleMenu.length > 0 ? `${visibleMenu.length} freshly baked options` : "Menu coming soon."}
+            <Reveal className="flex items-end justify-between gap-4">
+              <h2 className="font-display text-[2.1rem] font-semibold leading-[1.06] text-ink sm:text-[2.6rem]">
+                Menu
+              </h2>
+              <p className="text-sm text-muted">
+                {visibleMenu.length > 0 ? `${visibleMenu.length} items` : "Coming soon"}
               </p>
             </Reveal>
 

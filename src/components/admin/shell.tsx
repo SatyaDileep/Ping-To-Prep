@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useState, type ReactNode } from "react";
+import { useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -168,29 +168,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const { ready, authLoading, dataError, user, orders, refresh, signOut } = useStore();
   const [signingOut, setSigningOut] = useState(false);
-  const [hideTopBar, setHideTopBar] = useState(false);
-
-  useEffect(() => {
-    let lastY = window.scrollY;
-    let frame = 0;
-    const onScroll = () => {
-      if (frame) return;
-      frame = window.requestAnimationFrame(() => {
-        const y = window.scrollY;
-        const diff = y - lastY;
-        if (Math.abs(diff) > 8) {
-          setHideTopBar(diff > 0 && y > 80);
-          lastY = y;
-        }
-        frame = 0;
-      });
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (frame) window.cancelAnimationFrame(frame);
-    };
-  }, []);
 
   if (authLoading) return <AdminSplash label="Checking your access…" />;
   if (!user) return <AccessGate kind="signed_out" />;
@@ -314,49 +291,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      {/* Mobile top bar */}
-      <header
-        className={cn(
-          "sticky top-0 z-40 px-3 pt-3 transition-transform duration-300 ease-out will-change-transform lg:hidden",
-          hideTopBar ? "-translate-y-[130%]" : "translate-y-0",
-        )}
-      >
-        <div className="glass-nav flex h-[56px] items-center justify-between gap-2 rounded-full pl-3 pr-1.5">
-          <Link href="/admin" className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" aria-label="Dashboard home">
-            <ProofLockup markClassName="h-8 w-8" wordClassName="whitespace-nowrap text-[1.05rem]" />
-          </Link>
-          <div className="flex items-center gap-1">
-            <Link
-              href="/admin/orders/new"
-              aria-label="New order"
-              title="New order"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-b from-[#d65a39] to-brand text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] transition active:scale-95"
-            >
-              <Plus className="h-[18px] w-[18px]" aria-hidden />
-            </Link>
-            <Link
-              href="/"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="Open storefront"
-              title="Open storefront"
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-muted transition hover:bg-white/60 hover:text-ink"
-            >
-              <Store className="h-[18px] w-[18px]" aria-hidden />
-            </Link>
-            <Link
-              href="/account"
-              className="inline-flex items-center gap-1 rounded-full p-0.5 text-xs font-semibold text-ink"
-              aria-label="Owner account"
-            >
-              <Avatar name={user.name} src={user.avatar_url} size="sm" tone="warm" />
-            </Link>
-          </div>
-        </div>
-      </header>
-
       <div className="lg:pl-[270px]">
-        <main className="mx-auto w-full max-w-[1340px] px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8 xl:px-10">
+        <main className="mx-auto w-full max-w-[1340px] px-4 pb-28 pt-6 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8 xl:px-10">
           {dataError ? (
             <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-[#f0c9c3] bg-[#fbe4e1] px-4 py-3 text-[13px] text-[#8f3427] sm:flex-row sm:items-center sm:justify-between">
               <p>
@@ -374,39 +310,54 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      {/* Mobile bottom navigation */}
+      {/* Mobile bottom glass dock */}
       <nav
-        className="pb-safe fixed inset-x-0 bottom-0 z-40 px-3 pb-3 lg:hidden"
+        className="pb-safe pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-3 lg:hidden"
         aria-label="Bakery navigation"
       >
-        <div className="glass-nav mx-auto grid h-[64px] max-w-md grid-cols-5 gap-0.5 rounded-full p-1.5">
-          {NAV_ITEMS.map((item) => {
-            const Icon = item.icon;
-            const active = isActive(pathname, item.href, item.exact);
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={cn(
-                  "relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35",
-                  active
-                    ? "bg-espresso text-paper shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_10px_20px_-12px_rgba(31,25,21,0.7)]"
-                    : "text-muted hover:bg-white/60 hover:text-ink",
-                )}
-                aria-current={active ? "page" : undefined}
-              >
-                <span className="relative">
-                  <Icon className={cn("h-[19px] w-[19px]", active && "text-gold")} strokeWidth={active ? 2.2 : 1.9} aria-hidden />
-                  {item.href === "/admin/orders" && pendingCount > 0 ? (
-                    <span className="absolute -right-2.5 -top-1.5 inline-flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-brand px-1 text-[9px] font-bold leading-none text-white ring-2 ring-white/80">
-                      {pendingCount}
-                    </span>
-                  ) : null}
-                </span>
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
+        <div className="pointer-events-auto mx-auto flex max-w-md items-center gap-2">
+          <div className="glass-dock grid h-[58px] flex-1 grid-cols-5 gap-0.5 rounded-full p-1">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = isActive(pathname, item.href, item.exact);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  className={cn(
+                    "relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold leading-none transition-colors duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35",
+                    active
+                      ? "bg-espresso text-paper shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_6px_14px_-8px_rgba(31,25,21,0.75)]"
+                      : "text-muted hover:text-ink",
+                  )}
+                  aria-current={active ? "page" : undefined}
+                >
+                  <span className="relative">
+                    <Icon
+                      className={cn("h-[18px] w-[18px]", active && "text-gold")}
+                      strokeWidth={active ? 2.25 : 1.85}
+                      aria-hidden
+                    />
+                    {item.href === "/admin/orders" && pendingCount > 0 ? (
+                      <span className="absolute -right-2.5 -top-1.5 inline-flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-brand px-1 text-[9px] font-bold leading-none text-white ring-2 ring-white/85">
+                        {pendingCount}
+                      </span>
+                    ) : null}
+                  </span>
+                  <span>{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+
+          <Link
+            href="/admin/orders/new"
+            aria-label="New order"
+            title="New order"
+            className="inline-flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#d85e3c] to-brand text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.34),0_12px_28px_-10px_rgba(200,75,44,0.65)] ring-1 ring-white/40 transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
+          >
+            <Plus className="h-6 w-6" strokeWidth={2.25} aria-hidden />
+          </Link>
         </div>
       </nav>
     </div>
