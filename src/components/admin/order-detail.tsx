@@ -486,7 +486,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-2">
+      <div className="flex items-center justify-between gap-2 pr-[88px] lg:pr-0">
         <Link
           href="/admin/orders"
           className="inline-flex h-9 items-center gap-1.5 rounded-full pr-2 text-[13px] font-semibold text-muted transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
@@ -494,8 +494,8 @@ export function OrderDetail({ orderId }: { orderId: string }) {
           <ArrowLeft className="h-4 w-4" aria-hidden />
           Orders
         </Link>
-        <div className="flex items-center gap-1.5">
-          <span className="mr-1 hidden text-[11px] font-bold uppercase tracking-[0.14em] text-faint sm:inline">
+        <div className="hidden items-center gap-1.5 lg:flex">
+          <span className="mr-1 text-[11px] font-bold uppercase tracking-[0.14em] text-faint">
             #{shortOrderId(order.id)}
           </span>
           <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} className="h-9 w-9" />
@@ -518,14 +518,35 @@ export function OrderDetail({ orderId }: { orderId: string }) {
         </div>
       </div>
 
-      <div className="mt-2 min-w-0">
-        <h1 className="font-display text-[1.85rem] font-semibold leading-[1.06] tracking-[-0.028em] text-ink sm:text-[2.3rem]">
-          {order.customer_name}
-        </h1>
-        <p className="mt-1 text-sm text-muted">
-          <span className="sm:hidden">#{shortOrderId(order.id)} · </span>
-          {formatRelative(order.created_at)} · {formatDeliveryLabel(order.delivery_datetime)}
-        </p>
+      <div className="mt-2.5 flex flex-wrap items-start justify-between gap-3">
+        <div className="min-w-0 flex-1">
+          <h1 className="font-display text-[1.85rem] font-semibold leading-[1.06] tracking-[-0.028em] text-ink sm:text-[2.3rem]">
+            {order.customer_name}
+          </h1>
+          <p className="mt-1 text-sm text-muted">
+            <span className="lg:hidden">#{shortOrderId(order.id)} · </span>
+            {formatRelative(order.created_at)} · {formatDeliveryLabel(order.delivery_datetime)}
+          </p>
+        </div>
+        <div className="flex items-center gap-1.5 lg:hidden">
+          <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} className="h-9 w-9" />
+          <OrderWhatsAppIcon order={order} kind={effectiveKind} className="h-9 w-9" />
+          <button
+            type="button"
+            onClick={() => setEditOpen(true)}
+            aria-label="Edit order"
+            title="Edit order"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line/70 bg-white/70 text-muted transition-colors hover:border-line-strong hover:bg-white hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+          >
+            <SquarePen className="h-4 w-4" aria-hidden />
+          </button>
+          <OrderActionsMenu
+            order={order}
+            cancelling={busyStatus === "cancelled"}
+            onCancel={() => void changeStatus("cancelled")}
+            className="h-9 w-9"
+          />
+        </div>
       </div>
 
       {/* Horizontal chevron progress pipeline */}

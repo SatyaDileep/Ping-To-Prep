@@ -339,27 +339,15 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex-1 lg:pl-[270px]">
-        {/* Mobile sticky top bar — visible across every admin screen */}
-        <header className="sticky top-0 z-30 border-b border-line/70 bg-white/95 backdrop-blur-md lg:hidden">
-          <div className="mx-auto grid h-14 max-w-lg grid-cols-[1fr_auto_1fr] items-center px-3">
-            <div className="flex items-center justify-start">
-              <BakehubAssistantButton compact />
-            </div>
-            <Link
-              href="/admin"
-              className="inline-flex items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-            >
-              <BakehubLockup markClassName="h-7 w-7" wordClassName="whitespace-nowrap text-[1.08rem]" />
-            </Link>
-            <div className="flex items-center justify-end">
-              <OwnerMenuButton compact />
-            </div>
-          </div>
-        </header>
+        {/* Persistent floating AI Assist + Owner buttons (no top header bar) */}
+        <div className="fixed right-3 top-[max(0.75rem,env(safe-area-inset-top,0px))] z-30 flex items-center gap-1.5 lg:hidden">
+          <BakehubAssistantButton compact />
+          <OwnerMenuButton compact />
+        </div>
 
         <main
           className={cn(
-            "mx-auto w-full max-w-[1340px] px-4 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8 xl:px-10",
+            "mx-auto w-full max-w-[1340px] px-4 pt-4 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8 xl:px-10",
             pathname === "/admin/orders/new" ? "pb-8" : "pb-6",
           )}
         >
@@ -478,7 +466,7 @@ export function AdminPageHeader({
   className?: string;
 }) {
   return (
-    <div className={cn("flex items-center justify-between gap-3", className)}>
+    <div className={cn("flex items-center justify-between gap-3 pr-[88px] lg:pr-0", className)}>
       <div className="min-w-0">
         {eyebrow ? <p className="mb-1 text-[11px] font-bold uppercase tracking-[0.2em] text-brand">{eyebrow}</p> : null}
         <h1 className="font-display text-[1.95rem] font-semibold leading-[1.06] tracking-[-0.028em] text-ink sm:text-[2.4rem]">
