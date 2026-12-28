@@ -62,7 +62,7 @@ export function AccountView() {
             <EmptyState
               icon={User}
               title="You're browsing as a guest"
-              description="Sign in to send order requests, follow their status and keep your order history in one place."
+              description="Sign in to send and track order requests."
               action={
                 <Link href="/login?next=/account" className={buttonStyles({ size: "lg", className: "rounded-full px-6" })}>
                   Sign in

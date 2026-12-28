@@ -321,7 +321,7 @@ export function OrdersView() {
                   icon={Sparkles}
                   className="mt-6"
                   title="No active requests right now"
-                  description="When you send an order request from the menu, it will appear here so you can follow every step."
+                  description="Requests you send from the menu will appear here."
                   action={
                     <Link href="/" className={buttonStyles({ size: "md", className: "rounded-full px-5" })}>
                       Browse the menu
@@ -334,7 +334,7 @@ export function OrdersView() {
                   icon={ClipboardList}
                   className="mt-6"
                   title="No past orders yet"
-                  description="Once an order is delivered, it will settle here with its full history."
+                  description="Completed orders show here."
                 />
               )
             ) : (

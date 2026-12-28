@@ -9,11 +9,9 @@ import {
   ArrowRight,
   Check,
   ChefHat,
-  ClipboardCheck,
   LoaderCircle,
   Lock,
   LogOut,
-  PackageCheck,
   Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -29,7 +27,7 @@ export function LoginView() {
   const { mode, user, authLoading, signInOwner, signInWithGoogle, signOut } = useStore();
 
   const [email, setEmail] = useState(OWNER_LOGIN.email);
-  const [password, setPassword] = useState(OWNER_LOGIN.password);
+  const [password, setPassword] = useState("");
   const [busy, setBusy] = useState<"owner" | "google" | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
@@ -111,27 +109,8 @@ export function LoginView() {
             <span className="font-light italic text-[#f0b39c]">to warm box.</span>
           </h2>
           <p className="mt-5 max-w-md animate-rise text-[15px] leading-relaxed text-paper/65 [animation-delay:80ms]">
-            A calmer way to run {BUSINESS.name}. Type an order in seconds, see what needs baking today, and keep every
-            rupee in one place.
+            Orders, baking and money — in one calm place.
           </p>
-
-          <div className="mt-9 grid animate-rise gap-3.5 [animation-delay:160ms]">
-            {[
-              { icon: ClipboardCheck, text: "Type an order in seconds — pick bakes, set the day, done." },
-              { icon: PackageCheck, text: "See today's and tomorrow's orders at a glance." },
-              { icon: ChefHat, text: "Prices and estimated profit live on your menu." },
-            ].map((item) => {
-              const Icon = item.icon;
-              return (
-                <div key={item.text} className="flex items-center gap-3 text-sm text-paper/80">
-                  <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white/[0.07] text-gold ring-1 ring-white/10">
-                    <Icon className="h-4 w-4" aria-hidden />
-                  </span>
-                  {item.text}
-                </div>
-              );
-            })}
-          </div>
         </div>
 
         <div className="relative z-10 flex items-center gap-3 p-10 text-xs text-paper/40 xl:p-14">
@@ -217,9 +196,6 @@ export function LoginView() {
                 <h1 className="mt-4 font-display text-[2.25rem] font-semibold leading-[1.04] text-ink sm:text-[2.65rem]">
                   Welcome back, {BUSINESS.ownerFirstName}.
                 </h1>
-                <p className="mt-3 text-[15px] leading-relaxed text-muted">
-                  Sign in to create orders and see what needs baking today.
-                </p>
 
                 {errorMessage ? (
                   <div
@@ -284,9 +260,7 @@ export function LoginView() {
                   </button>
 
                   <p className="mt-3 text-center text-[11px] leading-relaxed text-faint">
-                    {mode === "demo"
-                      ? "Demo access is pre-filled. Just tap the button to enter."
-                      : "Use the owner email and password for this bakery."}
+                    {mode === "demo" ? "Enter the owner password to continue." : "Use your owner email and password."}
                   </p>
                 </form>
 

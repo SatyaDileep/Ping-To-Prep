@@ -264,9 +264,7 @@ export function Storefront() {
                 </h2>
               </div>
               <p className="max-w-[15rem] text-xs leading-relaxed text-muted sm:text-right">
-                {visibleMenu.length > 0
-                  ? `${visibleMenu.length} bakes · tap one to add it to your bag`
-                  : "The menu is being freshly prepared."}
+                {visibleMenu.length > 0 ? `${visibleMenu.length} bakes` : "Menu coming soon."}
               </p>
             </Reveal>
 
@@ -303,7 +301,7 @@ export function Storefront() {
               <EmptyState
                 icon={ChefHat}
                 title="The oven is just warming up"
-                description="Nothing on the menu in this category yet. Try another category or check back soon — good things are baking."
+                description="Nothing in this category yet. Try another one."
                 className="mt-4"
               />
             ) : (

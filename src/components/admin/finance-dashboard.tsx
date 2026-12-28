@@ -471,9 +471,7 @@ export function FinanceDashboard() {
   return (
     <>
       <AdminPageHeader
-        eyebrow="Money"
         title="Money"
-        subtitle="Sales, profit and spending for the selected period."
         actions={
           <>
             <Button variant="secondary" size="md" className="rounded-full" onClick={handleOrdersCsv}>

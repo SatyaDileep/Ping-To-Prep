@@ -716,7 +716,7 @@ export function OrderForm({
               htmlFor="order-extra"
               error={errors.extra}
               optional
-              hint="Topper, packaging or delivery. Used in your profit view."
+              hint="Topper, packaging or delivery."
             >
               <div className="relative">
                 <IndianRupee className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden />

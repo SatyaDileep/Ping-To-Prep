@@ -246,9 +246,8 @@ export function AdminDashboard() {
   return (
     <>
       <AdminPageHeader
-        eyebrow="Today"
         title={`Hello, ${firstName(user?.name ?? "Uma")}.`}
-        subtitle={`${formatLongDate(now)} · Here is what needs baking.`}
+        subtitle={formatLongDate(now)}
       />
 
       {/* Day picker */}
@@ -340,7 +339,7 @@ export function AdminDashboard() {
           <EmptyState
             icon={ChefHat}
             title={`Nothing to bake for ${dayLabel.toLowerCase()}.`}
-            description="Create an order for this day, or pick another date above to see what is coming next."
+            description="Add an order for this day."
             action={
               <Link
                 href={`/admin/orders/new?date=${selectedDay}`}

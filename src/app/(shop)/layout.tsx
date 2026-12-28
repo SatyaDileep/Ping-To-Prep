@@ -1,9 +1,9 @@
 import { Suspense, type ReactNode } from "react";
 import { cacheLife } from "next/cache";
-import { CartBar, ShopBottomNav, ShopFooter } from "@/components/shop/chrome";
+import { CartBar, ShopFooter } from "@/components/shop/chrome";
 import { OrderSheet } from "@/components/shop/order-sheet";
 
-// The storefront chrome (bag bar, bottom tabs, checkout sheet) depends on the
+// The storefront chrome (bag bar, checkout sheet) depends on the
 // current route and browser-stored bag, which only exist at request time.
 export const instant = false;
 
@@ -19,7 +19,6 @@ export default async function ShopLayout({ children }: { children: ReactNode }) 
     <div className="flex min-h-dvh flex-col">
       <div className="flex-1">{children}</div>
       <ShopFooter year={year} />
-      <ShopBottomNav />
       <CartBar />
       <Suspense fallback={null}>
         <OrderSheet />

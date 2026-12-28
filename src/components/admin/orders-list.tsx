@@ -176,11 +176,7 @@ export function OrdersList() {
 
   return (
     <>
-      <AdminPageHeader
-        eyebrow="Order board"
-        title="All orders"
-        subtitle="One list for every order. Move each order to its next step."
-      />
+      <AdminPageHeader eyebrow="Order board" title="All orders" />
 
       {/* Toolbar */}
       <div className="mt-6 space-y-3">
@@ -260,12 +256,12 @@ export function OrdersList() {
           description={
             normalizedQuery
               ? tab === "all"
-                ? "Try a shorter search, or check the spelling."
-                : `Nothing in “${activeTab.label}” matches that. Search all orders instead?`
+                ? "Try a shorter search."
+                : `Nothing in “${activeTab.label}” matches.`
               : tab === "open"
-                ? "New orders show here until they are completed or closed."
+                ? "New orders show here."
                 : tab === "pending"
-                  ? "New website requests and pending entries land here."
+                  ? "New requests land here."
                   : tab === "closed"
                     ? "Cancelled and rejected orders stay here."
                     : "Add a quick order to get started."

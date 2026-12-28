@@ -159,7 +159,7 @@ function EditOrderSheet({ order, onClose }: { order: Order; onClose: () => void 
       onClose={onClose}
       eyebrow={`Order #${shortOrderId(order.id)}`}
       title="Edit order"
-      description="Update contact, delivery or pricing. The items themselves stay as agreed."
+      description="Contact, delivery and pricing."
       size="lg"
       footer={
         <div className="flex gap-3">
@@ -326,7 +326,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
         <EmptyState
           icon={ReceiptText}
           title="We couldn't find that order."
-          description="It may have been deleted, or the link is out of date. Your order board has everything that's current."
+          description="It may have been deleted."
           action={
             <Link href="/admin/orders" className={buttonStyles({ size: "md", className: "rounded-full px-5" })}>
               <ArrowLeft className="h-4 w-4" aria-hidden />
@@ -607,10 +607,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                 <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-soft text-brand">
                   <ReceiptText className="h-4 w-4" aria-hidden />
                 </span>
-                <div>
-                  <h2 className="font-display text-[1.35rem] font-semibold leading-none text-ink">Order items</h2>
-                  <p className="mt-1 text-xs text-muted">What the customer ordered.</p>
-                </div>
+                <h2 className="font-display text-[1.35rem] font-semibold leading-none text-ink">Order items</h2>
               </div>
             </div>
 
@@ -670,10 +667,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                 <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-soft text-amber">
                   <MessageCircle className="h-4 w-4" aria-hidden />
                 </span>
-                <div>
-                  <h2 className="font-display text-[1.35rem] font-semibold leading-none text-ink">Kitchen notes</h2>
-                  <p className="mt-1 text-xs text-muted">Anything the kitchen needs to know.</p>
-                </div>
+                <h2 className="font-display text-[1.35rem] font-semibold leading-none text-ink">Kitchen notes</h2>
               </div>
               <Button variant="ghost" size="sm" className="rounded-full" onClick={() => setEditOpen(true)}>
                 <SquarePen className="h-3.5 w-3.5" aria-hidden />
@@ -689,7 +683,6 @@ export function OrderDetail({ orderId }: { orderId: string }) {
             ) : (
               <div className="mt-4 rounded-2xl border border-dashed border-line-strong bg-white/35 px-4 py-6 text-center">
                 <p className="text-sm font-semibold text-ink">No notes on this order.</p>
-                <p className="mt-1 text-xs text-muted">Add a cake message, allergy note or delivery detail.</p>
                 <Button variant="secondary" size="sm" className="mt-3 rounded-full" onClick={() => setEditOpen(true)}>
                   <SquarePen className="h-3.5 w-3.5" aria-hidden />
                   Add notes
@@ -759,10 +752,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                 <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#e3f4ea] text-[#1f8f55]">
                   <WhatsAppGlyph className="h-4 w-4" />
                 </span>
-                <div>
-                  <h2 className="font-display text-[1.25rem] font-semibold leading-none text-ink">WhatsApp update</h2>
-                  <p className="mt-1 text-xs text-muted">One tap opens the chat, pre-written.</p>
-                </div>
+                <h2 className="font-display text-[1.25rem] font-semibold leading-none text-ink">WhatsApp update</h2>
               </div>
             </div>
 
@@ -839,7 +829,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
         onConfirm={handleDelete}
         loading={deleting}
         title={`Delete ${firstName(order.customer_name)}'s order?`}
-        description="The order disappears from your board, customer history and revenue reports. Any linked expenses stay in your ledger with the order link removed."
+        description="It is removed from your board and reports."
         confirmLabel="Delete order"
         cancelLabel="Keep order"
       />

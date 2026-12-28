@@ -6,7 +6,6 @@ import { usePathname } from "next/navigation";
 import {
   ArrowRight,
   ChefHat,
-  Croissant,
   Lock,
   ShoppingCart,
   Smartphone,
@@ -166,51 +165,6 @@ export function PublicHeader() {
   );
 }
 
-export function ShopBottomNav() {
-  const pathname = usePathname();
-  const { user } = useStore();
-  const isAdmin = user?.role === "admin";
-  const items = [
-    { href: "/", label: "Menu", icon: Croissant, active: pathname === "/" },
-    {
-      href: isAdmin ? "/admin" : "/login",
-      label: isAdmin ? "Dashboard" : "Owner login",
-      icon: isAdmin ? ChefHat : Lock,
-      active: pathname.startsWith("/login") || pathname.startsWith("/admin"),
-    },
-  ];
-
-  return (
-    <nav
-      className="pb-safe fixed inset-x-0 bottom-0 z-40 px-4 pb-3 md:hidden"
-      aria-label="Bakery navigation"
-    >
-      <div className="glass-nav mx-auto grid h-[60px] max-w-[260px] grid-cols-2 gap-1 rounded-full p-1.5">
-        {items.map((item) => {
-          const Icon = item.icon;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              aria-label={item.label}
-              className={cn(
-                "relative flex items-center justify-center gap-2 rounded-full text-[12px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35",
-                item.active
-                  ? "bg-espresso text-paper shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_10px_20px_-12px_rgba(31,25,21,0.7)]"
-                  : "text-muted hover:bg-white/60 hover:text-ink",
-              )}
-              aria-current={item.active ? "page" : undefined}
-            >
-              <Icon className={cn("h-[19px] w-[19px]", item.active ? "text-gold" : "")} strokeWidth={item.active ? 2.2 : 1.9} aria-hidden />
-              <span>{item.label}</span>
-            </Link>
-          );
-        })}
-      </div>
-    </nav>
-  );
-}
-
 export function CartBar() {
   const pathname = usePathname();
   const { hydrated, count, subtotal, isCheckoutOpen, openCheckout } = useCart();
@@ -218,7 +172,7 @@ export function CartBar() {
   if (!hydrated || count === 0 || isCheckoutOpen || pathname !== "/") return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom)+14px)] z-40 px-3 md:bottom-6 md:px-0">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(12px+env(safe-area-inset-bottom))] z-40 px-3 md:bottom-6 md:px-0">
       <div className="glass-pill-dark pointer-events-auto mx-auto flex max-w-lg animate-rise items-center gap-3 rounded-full p-2 pl-3 text-paper">
         <span className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">
           <ShoppingCart className="h-5 w-5" aria-hidden />
@@ -251,7 +205,7 @@ export function ShopFooter({ year }: { year: number }) {
   const showOwnerLink = mode === "demo" || user?.role === "admin";
 
   return (
-    <footer className="mt-20 border-t border-line/70 pb-28 pt-10 md:pb-10">
+    <footer className="mt-20 border-t border-line/70 pb-24 pt-10 md:pb-10">
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 sm:px-6 md:flex-row md:items-end md:justify-between lg:px-8">
         <div className="max-w-sm">
           <ProofLockup markClassName="h-8 w-8" wordClassName="text-[1.2rem]" />

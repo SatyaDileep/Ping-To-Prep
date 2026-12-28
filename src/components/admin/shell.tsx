@@ -64,13 +64,8 @@ function AdminSplash({ label = "Opening the studio…" }: { label?: string }) {
 
 function AccessGate({ kind }: { kind: "signed_out" | "forbidden" }) {
   const router = useRouter();
-  const { mode, user, signInDemo, signInWithGoogle, signOut } = useStore();
+  const { mode, user, signInWithGoogle, signOut } = useStore();
   const [busy, setBusy] = useState(false);
-
-  async function handleDemoOwner() {
-    signInDemo("admin");
-    toast.success("Welcome back, Uma.");
-  }
 
   async function handleGoogle() {
     setBusy(true);
@@ -113,14 +108,13 @@ function AccessGate({ kind }: { kind: "signed_out" | "forbidden" }) {
             <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-espresso text-gold">
               {kind === "signed_out" ? <Lock className="h-5 w-5" aria-hidden /> : <ShieldCheck className="h-5 w-5" aria-hidden />}
             </span>
-            <p className="mt-5 text-[11px] font-bold uppercase tracking-[0.2em] text-brand">Sign in</p>
-            <h1 className="mt-2 font-display text-[2rem] font-semibold leading-[1.05] text-ink sm:text-[2.35rem]">
-              {kind === "signed_out" ? "This part of the bakery is private." : "This account isn't on the owner list."}
+            <h1 className="mt-5 font-display text-[2rem] font-semibold leading-[1.05] text-ink sm:text-[2.35rem]">
+              {kind === "signed_out" ? "Owner access only." : "Not an owner account."}
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-muted sm:text-[15px]">
               {kind === "signed_out"
-                ? "Sign in to manage orders, costs, the menu and kitchen stock. Customers can keep browsing the public menu without signing in."
-                : `You're signed in as ${user?.email ?? "a customer"}. The studio unlocks only for the bakery owner's account.`}
+                ? "Enter your owner password to open the studio."
+                : `Signed in as ${user?.email ?? "a customer"}. Use the owner account to continue.`}
             </p>
 
             {kind === "forbidden" && user ? (
@@ -137,11 +131,12 @@ function AccessGate({ kind }: { kind: "signed_out" | "forbidden" }) {
               {mode === "demo" ? (
                 <button
                   type="button"
-                  onClick={handleDemoOwner}
+                  disabled={busy}
+                  onClick={() => void handleSwitch()}
                   className={buttonStyles({ variant: "dark", size: "lg", className: "flex-1 rounded-2xl" })}
                 >
                   <ChefHat className="h-4 w-4 text-gold" aria-hidden />
-                  Switch to owner account
+                  Owner sign in
                   <ArrowRight className="h-4 w-4" aria-hidden />
                 </button>
               ) : kind === "signed_out" ? (
@@ -161,9 +156,6 @@ function AccessGate({ kind }: { kind: "signed_out" | "forbidden" }) {
               )}
             </div>
 
-            <p className="mt-4 text-xs leading-relaxed text-muted">
-              {`Owner access is checked against the admin_users table for ${BUSINESS.name}.`}
-            </p>
           </div>
         </div>
       </main>
@@ -319,9 +311,6 @@ export function AdminShell({ children }: { children: ReactNode }) {
               {signingOut ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden /> : <LogOut className="h-4 w-4" aria-hidden />}
             </button>
           </div>
-          <p className="px-3 text-[10px] text-paper/25">
-            {BUSINESS.name} · {BUSINESS.city}
-          </p>
         </div>
       </aside>
 

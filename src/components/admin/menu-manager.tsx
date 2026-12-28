@@ -427,7 +427,6 @@ function MenuItemSheet({
       }}
       eyebrow={item ? "Edit menu item" : "New menu item"}
       title={item ? item.name : "Add a bake to your menu"}
-      description="Customers see the name, photo, description and price. Cost stays private."
       size="xl"
       footer={
         <div className="flex gap-3">
@@ -536,7 +535,7 @@ function MenuItemSheet({
           </Field>
         </div>
 
-        <Field label="Description" htmlFor="menu-description" error={errors.description} hint="A sentence or two about what makes it special. Shown on the public menu.">
+        <Field label="Description" htmlFor="menu-description" error={errors.description} hint="Shown on the public menu.">
           <Textarea
             id="menu-description"
             value={draft.description}
@@ -556,7 +555,7 @@ function MenuItemSheet({
           <div className="mb-2.5 flex items-end justify-between gap-3">
             <div>
               <p className="text-[13px] font-semibold text-ink">Sizes, packs & pricing</p>
-              <p className="mt-0.5 text-xs text-muted">Selling price is public. Base cost is only ever visible to you.</p>
+              <p className="mt-0.5 text-xs text-muted">Selling price is public. Cost is private.</p>
             </div>
             <span className="text-[11px] font-medium text-faint">{pluralize(draft.variants.length, "option")}</span>
           </div>
@@ -663,7 +662,7 @@ function MenuItemSheet({
         {/* Image */}
         <section>
           <p className="text-[13px] font-semibold text-ink">Photo</p>
-          <p className="mt-0.5 text-xs text-muted">Pick one of your bakery photos, or paste a link to a new one.</p>
+          <p className="mt-0.5 text-xs text-muted">Pick a photo or paste a link.</p>
           <div className="mt-2.5 grid grid-cols-4 gap-2 sm:grid-cols-8">
             {IMAGE_PRESETS.map((preset) => {
               const active = draft.imageUrl.trim() === preset.src;
@@ -715,9 +714,7 @@ function MenuItemSheet({
           <div>
             <p className="text-[13px] font-semibold text-ink">Available to order today</p>
             <p className="mt-0.5 text-xs leading-relaxed text-muted">
-              {draft.isAvailable
-                ? "Customers can add this to their bag right now."
-                : "It stays visible on the menu marked as sold out, but can't be ordered."}
+              {draft.isAvailable ? "Customers can order it now." : "Shown as sold out on the menu."}
             </p>
           </div>
           <Switch
@@ -774,11 +771,7 @@ export function MenuManager() {
     setBusyId(item.id);
     try {
       await toggleMenuItemAvailability(item.id, next);
-      toast.success(next ? `${item.name} is available again.` : `${item.name} is marked sold out.`, {
-        description: next
-          ? "Customers can order it from the menu right away."
-          : "It stays on the menu with a sold-out badge so nobody gets a surprise.",
-      });
+      toast.success(next ? `${item.name} is available again.` : `${item.name} is marked sold out.`);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Couldn't update availability. Try again.");
     } finally {
@@ -792,14 +785,7 @@ export function MenuManager() {
     try {
       const restoring = Boolean(archiveTarget.is_archived);
       await setMenuItemArchived(archiveTarget.id, !restoring);
-      toast.success(
-        restoring ? `${archiveTarget.name} is back on the menu.` : `${archiveTarget.name} moved to archive.`,
-        {
-          description: restoring
-            ? "Re-enable availability when you're ready to take orders for it."
-            : "It's hidden from customers and keeps its place for when you bring it back.",
-        },
-      );
+      toast.success(restoring ? `${archiveTarget.name} is back on the menu.` : `${archiveTarget.name} moved to archive.`);
       setArchiveTarget(null);
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Couldn't update the menu item. Try again.");
@@ -811,9 +797,7 @@ export function MenuManager() {
   return (
     <>
       <AdminPageHeader
-          eyebrow="Menu"
         title="Menu & pricing"
-        subtitle="Set the price and cost for each bake."
         actions={
           <Button
             size="md"
@@ -890,7 +874,7 @@ export function MenuManager() {
           icon={BookOpen}
           className="mt-6"
           title="Your menu is empty."
-          description="Add your first bake with a photo, sizes and prices. It appears on the public storefront the moment you save it."
+          description="Add a photo, sizes and prices."
           action={
             <Button size="md" className="rounded-full px-5" onClick={() => setEditing({ item: null, key: Date.now() })}>
               <Plus className="h-4 w-4" aria-hidden />
@@ -904,7 +888,7 @@ export function MenuManager() {
           className="mt-6"
           compact
           title={`No bakes in ${category} right now.`}
-          description="Try another category to see the rest of your menu."
+          description="Try another category."
           action={
             <Button variant="secondary" size="md" className="rounded-full" onClick={() => setCategory("all")}>
               Show all bakes
@@ -929,11 +913,7 @@ export function MenuManager() {
 
       {archivedItems.length > 0 ? (
         <section className="mt-10">
-          <SectionHeading
-            title="Archived"
-            count={archivedItems.length}
-            subtitle="Hidden from the storefront and from new orders. Restore any item whenever it's back for the season."
-          />
+          <SectionHeading title="Archived" count={archivedItems.length} />
           <div className="overflow-hidden rounded-[1.6rem] glass-card">
             <ul className="divide-y divide-line/70">
               {archivedItems.map((item) => {
@@ -982,11 +962,7 @@ export function MenuManager() {
           onClose={() => setEditing(null)}
           onSaved={(name, isNew) => {
             setEditing(null);
-            toast.success(isNew ? `${name} is live on your menu.` : `${name} updated.`, {
-              description: isNew
-                ? "Customers can see it on the storefront straight away."
-                : "New prices and costs apply to future orders. Existing orders keep what was agreed.",
-            });
+            toast.success(isNew ? `${name} is live on your menu.` : `${name} updated.`);
           }}
         />
       ) : null}
@@ -1006,8 +982,8 @@ export function MenuManager() {
         }
         description={
           archiveTarget?.is_archived
-            ? "It returns to your menu, hidden from customers until you toggle it as available. You can then update its photo, prices and costs."
-            : "It disappears from the public storefront and can't be ordered. Existing orders that include it are not affected. You can restore it any time."
+            ? "It returns to the menu as sold out until you mark it available."
+            : "Hidden from the storefront. Existing orders stay as they are."
         }
         confirmLabel={archiveTarget?.is_archived ? "Restore item" : "Archive item"}
         cancelLabel="Keep it as is"

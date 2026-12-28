@@ -443,7 +443,6 @@ export function OrderNew() {
       <AdminPageHeader
         eyebrow="New order"
         title="New order"
-        subtitle="Tap the bakes, add the customer, save. It takes about 15 seconds."
         actions={
           <Link
             href="/admin/orders"

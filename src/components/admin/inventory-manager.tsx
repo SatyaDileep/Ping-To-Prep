@@ -158,7 +158,6 @@ function IngredientSheet({
       }}
       eyebrow={ingredient ? "Edit ingredient" : "New ingredient"}
       title={ingredient ? ingredient.name : "Add an ingredient"}
-      description="Update it as you shop or bake."
       size="md"
       footer={
         <div className="flex gap-3">
@@ -202,7 +201,7 @@ function IngredientSheet({
               invalid={Boolean(errors.quantity)}
             />
           </Field>
-          <Field label="Last price paid (₹)" htmlFor="ing-cost" error={errors.cost} hint="Used for the restock budget.">
+          <Field label="Last price paid (₹)" htmlFor="ing-cost" error={errors.cost}>
             <Input
               id="ing-cost"
               type="number"
@@ -230,13 +229,6 @@ function IngredientSheet({
                 label: entry === "in_stock" ? "In stock" : entry === "low" ? "Running low" : "Out of stock",
               }))}
             />
-            <p className="mt-2 text-xs leading-relaxed text-muted">
-              {status === "in_stock"
-                ? "Stays off your shopping list."
-                : status === "low"
-                  ? "Shows on your shopping list as low."
-                  : "Shows at the top of your shopping list."}
-            </p>
           </div>
         </Field>
       </div>
@@ -428,9 +420,7 @@ export function InventoryManager() {
   return (
     <>
       <AdminPageHeader
-        eyebrow="Stock"
         title="Stock"
-        subtitle="What's in your kitchen. Mark items low or out, then share a shopping list."
         actions={
           <Button
             size="md"
@@ -538,7 +528,7 @@ export function InventoryManager() {
               icon={Boxes}
               className="mt-6"
               title="Your pantry list is empty."
-              description="Add what you bake with most and mark it low or out as you go."
+              description="Add what you bake with most."
               action={
                 <Button size="md" className="rounded-full px-5" onClick={() => setEditing({ ingredient: null, key: Date.now() })}>
                   <Plus className="h-4 w-4" aria-hidden />
@@ -552,7 +542,6 @@ export function InventoryManager() {
               className="mt-6"
               compact
               title={`No ingredients match “${query.trim()}”`}
-              description="Try a shorter word, or clear the search to see everything in your pantry."
               action={
                 <Button variant="secondary" size="md" className="rounded-full" onClick={() => setQuery("")}>
                   Clear search
@@ -586,11 +575,7 @@ export function InventoryManager() {
               icon={CheckCircle2}
               className="mt-6"
               title={query.trim() ? "Nothing on your shopping list matches." : "Your kitchen is fully stocked."}
-              description={
-                query.trim()
-                  ? "Only low and out-of-stock items show on the shopping list. Clear the search to see them, or switch to All stock."
-                  : "Nothing is running low or out of stock right now. When something needs restocking, mark it low or out and it will appear here."
-              }
+              description={query.trim() ? "Only low and out-of-stock items show here." : "Items marked low or out will appear here."}
               action={
                 query.trim() ? (
                   <Button variant="secondary" size="md" className="rounded-full" onClick={() => setQuery("")}>
@@ -726,7 +711,7 @@ export function InventoryManager() {
         onConfirm={confirmDelete}
         loading={deleting}
         title={`Delete ${deleteTarget?.name ?? "this ingredient"}?`}
-        description="It disappears from your stock list and shopping list. Any logged expenses linked to it stay in your ledger, just without the link."
+        description="It is removed from your stock and shopping lists."
         confirmLabel="Delete ingredient"
         cancelLabel="Keep it"
       />

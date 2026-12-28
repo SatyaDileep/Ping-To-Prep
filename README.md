@@ -27,7 +27,7 @@ npm install
 npm run dev          # http://localhost:3000
 ```
 
-Open `http://localhost:3000/login`. The demo owner login is pre-filled:
+Open `http://localhost:3000/login`. The owner login needs the email and password below (the password is not pre-filled):
 
 | Role | Demo identity | What you can do |
 | --- | --- | --- |
