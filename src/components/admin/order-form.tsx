@@ -351,14 +351,8 @@ export function OrderForm({
 
   return (
     <div className="flex flex-col gap-4">
-      {/* Type switch: Confirmed order vs Probable lead */}
-      <div className="order-0 flex items-center justify-between gap-3 rounded-[1.4rem] glass-card px-4 py-3 sm:px-5">
-        <div className="min-w-0">
-          <p className="text-[13px] font-semibold text-ink">{isLead ? "Lead" : "Order"}</p>
-          <p className="text-[11.5px] text-muted">
-            {isLead ? "Phone & items optional" : "Goes to your baking queue"}
-          </p>
-        </div>
+      {/* Type switch + top Save button */}
+      <div className="order-0 sticky top-2 z-20 flex flex-wrap items-center justify-between gap-2.5 rounded-[1.4rem] glass-card border border-line/80 bg-paper/95 px-3.5 py-2.5 shadow-sm backdrop-blur-md sm:px-5">
         <div className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-cream-deep p-1" role="radiogroup" aria-label="Order type">
           <button
             type="button"
@@ -391,6 +385,16 @@ export function OrderForm({
             Lead
           </button>
         </div>
+
+        <Button
+          size="sm"
+          loading={saving}
+          onClick={() => void handleSave()}
+          className="h-9 shrink-0 rounded-full px-4 text-xs"
+        >
+          <Save className="h-3.5 w-3.5" aria-hidden />
+          {isLead ? "Save lead" : saveLabel}
+        </Button>
       </div>
 
       {/* What */}

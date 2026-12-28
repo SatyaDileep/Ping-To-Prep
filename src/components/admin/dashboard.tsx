@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { BakehubAssistantButton } from "@/components/admin/bakehub-assistant";
+import { OwnerMenuButton } from "@/components/admin/owner-menu";
 import { OrderCard } from "@/components/admin/order-card-parts";
 import { AdminPageHeader } from "@/components/admin/shell";
 import { EmptyState, buttonStyles } from "@/components/ui";
@@ -105,7 +106,12 @@ export function AdminDashboard() {
       <AdminPageHeader
         title={`Hello, ${firstName(user?.name ?? "Uma")}.`}
         subtitle={formatLongDate(now)}
-        actions={<BakehubAssistantButton />}
+        actions={
+          <div className="flex items-center gap-1.5">
+            <BakehubAssistantButton />
+            <OwnerMenuButton compact />
+          </div>
+        }
       />
 
       {/* Day picker */}

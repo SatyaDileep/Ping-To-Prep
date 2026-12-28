@@ -52,6 +52,7 @@ import {
   toDateInput,
   toTimeInput,
 } from "@/lib/format";
+import { recordAiUsage } from "@/lib/ai-usage";
 import { BUSINESS } from "@/lib/config";
 import { ORDER_FLOW, ORDER_STATUS_META } from "@/lib/status";
 import { useStore } from "@/lib/store";
@@ -389,6 +390,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
         throw new Error(payload.error || "Could not craft message right now.");
       }
       const data = (await response.json()) as { message: string };
+      recordAiUsage("whatsappDrafts");
       let personalized = data.message.replace(/\{\{NAME\}\}/g, customerFirst);
       if (BUSINESS.googleReviewUrl) {
         personalized = personalized.replace(/\{\{REVIEW_URL\}\}/g, BUSINESS.googleReviewUrl);

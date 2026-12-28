@@ -22,6 +22,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
+import { OwnerMenuButton } from "@/components/admin/owner-menu";
 import { BakeryMark, BrandMark, BakehubLockup } from "@/components/brand";
 import { Avatar, Button, buttonStyles } from "@/components/ui";
 import { BUSINESS } from "@/lib/config";
@@ -332,22 +333,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             <ExternalLink className="h-3.5 w-3.5" aria-hidden />
           </Link>
 
-          <div className="flex items-center gap-2.5 rounded-2xl bg-white/[0.05] p-2.5 ring-1 ring-white/[0.07]">
-            <Avatar name={user.name} src={user.avatar_url} size="sm" tone="warm" />
-            <div className="min-w-0 flex-1 leading-tight">
-              <p className="truncate text-[13px] font-semibold text-paper">{user.name}</p>
-              <p className="mt-0.5 truncate text-[11px] text-paper/40">{user.email}</p>
-            </div>
-            <button
-              type="button"
-              onClick={() => void handleSignOut()}
-              disabled={signingOut}
-              className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-paper/50 transition hover:bg-white/10 hover:text-paper focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40 disabled:opacity-50"
-              aria-label="Sign out"
-            >
-              {signingOut ? <LoaderCircle className="h-4 w-4 animate-spin" aria-hidden /> : <LogOut className="h-4 w-4" aria-hidden />}
-            </button>
-          </div>
+          <OwnerMenuButton />
         </div>
       </aside>
 

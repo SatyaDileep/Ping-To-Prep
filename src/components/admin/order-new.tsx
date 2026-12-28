@@ -17,11 +17,12 @@ import { toast } from "sonner";
 import { AdminPageHeader } from "@/components/admin/shell";
 import { OrderForm, type FormLine, type OrderFormInitial } from "@/components/admin/order-form";
 import { Button, buttonStyles } from "@/components/ui";
+import { recordAiUsage } from "@/lib/ai-usage";
 import { cn, formatINR, toDateInput } from "@/lib/format";
 import { matchParsedItemToMenu } from "@/lib/ocr-match";
 import { useStore } from "@/lib/store";
 import type { MenuItem, ParsedOrder } from "@/lib/types";
-import { VOICE_EXAMPLES, parseOrderFromTranscript } from "@/lib/voice-order";
+import { parseOrderFromTranscript } from "@/lib/voice-order";
 
 type EntryMode = "voice" | "manual";
 type LangCode = "en-IN" | "hi-IN" | "te-IN";
@@ -271,6 +272,9 @@ export function OrderNew() {
           if (payload.data) {
             resolved = payload.data;
             sourceMeta = payload.meta?.source === "gemini" ? "gemini" : "local";
+            if (sourceMeta === "gemini") {
+              recordAiUsage("voiceParses");
+            }
           }
         } else if (response.status === 503) {
           setAiAvailable(false);
@@ -524,16 +528,6 @@ export function OrderNew() {
     setParsedMeta(null);
   }
 
-  function applyExample(kind: "order" | "lead") {
-    const sample = VOICE_EXAMPLES[kind];
-    setTranscript(sample);
-    baseTranscriptRef.current = sample;
-    sessionFinalRef.current = "";
-    setInterim("");
-    setMicHint(null);
-    void runParse(sample, null);
-  }
-
   const displayedTranscript = interim ? `${transcript} ${interim}`.trim() : transcript;
   const matchedCount = parsed
     ? parsed.items.filter((item) => matchParsedItemToMenu(item, menu).menuItem).length
@@ -685,34 +679,13 @@ export function OrderNew() {
                   className="w-full resize-none rounded-2xl glass-input px-4 py-3 text-[14px] leading-relaxed text-ink placeholder:text-faint focus:border-brand/50 focus:outline-none focus:ring-4 focus:ring-brand/10"
                 />
 
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <button
-                      type="button"
-                      disabled={listening || parsing}
-                      onClick={() => applyExample("order")}
-                      className="inline-flex h-8 items-center gap-1 rounded-full glass-chip px-3 text-xs font-semibold text-muted transition hover:text-ink disabled:opacity-50"
-                    >
-                      <Sparkles className="h-3 w-3 text-brand" aria-hidden />
-                      Order example
-                    </button>
-                    <button
-                      type="button"
-                      disabled={listening || parsing}
-                      onClick={() => applyExample("lead")}
-                      className="inline-flex h-8 items-center gap-1 rounded-full glass-chip px-3 text-xs font-semibold text-muted transition hover:text-ink disabled:opacity-50"
-                    >
-                      <Sparkles className="h-3 w-3 text-amber" aria-hidden />
-                      Lead example
-                    </button>
-                  </div>
-
+                <div className="flex justify-end">
                   <Button
                     size="md"
                     disabled={listening || parsing || transcript.trim().length < 3}
                     loading={parsing}
                     onClick={() => void runParse(transcript, null)}
-                    className="h-9 rounded-full px-5"
+                    className="h-10 w-full rounded-full px-5 sm:h-9 sm:w-auto"
                   >
                     Create draft
                   </Button>

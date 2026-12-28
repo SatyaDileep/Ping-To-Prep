@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Check, LoaderCircle, Mic, Send, Sparkles, Volume2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button, Sheet } from "@/components/ui";
+import { recordAiUsage } from "@/lib/ai-usage";
 import { deliveryDayKey } from "@/lib/admin-format";
 import { BUSINESS } from "@/lib/config";
 import { cn, formatINR, formatTime, toDateInput } from "@/lib/format";
@@ -241,6 +242,7 @@ export function BakehubAssistantButton() {
       });
       if (!response.ok) throw new Error("Assistant unavailable");
       const data = (await response.json()) as { reply: string };
+      recordAiUsage("assistantQueries");
       setMessages((prev) => [
         ...prev,
         { id: `a-${Date.now()}`, role: "assistant", text: data.reply },
