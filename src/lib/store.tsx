@@ -490,8 +490,15 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const result = check(await supabase.from("menu_items").insert(row).select("*").single());
         savedRow = result.data as unknown as MenuRow;
       }
+      const savedItem = rowToMenuItem(savedRow, true);
+      setMenu((prev) => {
+        const exists = prev.some((item) => item.id === savedItem.id);
+        return exists
+          ? prev.map((item) => (item.id === savedItem.id ? savedItem : item))
+          : [...prev, savedItem];
+      });
       setTick((value) => value + 1);
-      return rowToMenuItem(savedRow, true);
+      return savedItem;
     },
     [demoRole, reloadDemo, supabase],
   );
@@ -511,12 +518,26 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (!supabase) throw new Error("Supabase is not configured.");
-      check(
-        await supabase
-          .from("menu_items")
-          .update(archived ? { is_archived: true, is_available: false } : { is_archived: false })
-          .eq("id", id),
-      );
+      let prevSnapshot: MenuItem[] | null = null;
+      setMenu((prev) => {
+        prevSnapshot = prev;
+        return prev.map((item) =>
+          item.id === id
+            ? { ...item, is_archived: archived, is_available: archived ? false : item.is_available }
+            : item,
+        );
+      });
+      try {
+        check(
+          await supabase
+            .from("menu_items")
+            .update(archived ? { is_archived: true, is_available: false } : { is_archived: false })
+            .eq("id", id),
+        );
+      } catch (err) {
+        if (prevSnapshot) setMenu(prevSnapshot);
+        throw err;
+      }
       setTick((value) => value + 1);
     },
     [demoRole, reloadDemo, supabase],
@@ -536,7 +557,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (!supabase) throw new Error("Supabase is not configured.");
-      check(await supabase.from("menu_items").update({ is_available: available }).eq("id", id));
+      let prevSnapshot: MenuItem[] | null = null;
+      setMenu((prev) => {
+        prevSnapshot = prev;
+        return prev.map((item) => (item.id === id ? { ...item, is_available: available } : item));
+      });
+      try {
+        check(await supabase.from("menu_items").update({ is_available: available }).eq("id", id));
+      } catch (err) {
+        if (prevSnapshot) setMenu(prevSnapshot);
+        throw err;
+      }
       setTick((value) => value + 1);
     },
     [demoRole, reloadDemo, supabase],
@@ -710,8 +741,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
       if (!supabase) throw new Error("Supabase is not configured.");
       const row = ingredientInputToRow(input);
-      if (input.id) check(await supabase.from("ingredients").update(row).eq("id", input.id));
-      else check(await supabase.from("ingredients").insert(row));
+      if (input.id) {
+        const result = check(
+          await supabase.from("ingredients").update(row).eq("id", input.id).select("*").single(),
+        );
+        const saved = rowToIngredient(result.data as unknown as IngredientRow);
+        setIngredients((prev) => prev.map((entry) => (entry.id === saved.id ? saved : entry)));
+      } else {
+        const result = check(await supabase.from("ingredients").insert(row).select("*").single());
+        const saved = rowToIngredient(result.data as unknown as IngredientRow);
+        setIngredients((prev) => [...prev, saved]);
+      }
       setTick((value) => value + 1);
     },
     [demoRole, reloadDemo, supabase],
@@ -731,7 +771,19 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         return;
       }
       if (!supabase) throw new Error("Supabase is not configured.");
-      check(await supabase.from("ingredients").update({ status }).eq("id", id));
+      let prevSnapshot: Ingredient[] | null = null;
+      setIngredients((prev) => {
+        prevSnapshot = prev;
+        return prev.map((entry) =>
+          entry.id === id ? { ...entry, status, updated_at: new Date().toISOString() } : entry,
+        );
+      });
+      try {
+        check(await supabase.from("ingredients").update({ status }).eq("id", id));
+      } catch (err) {
+        if (prevSnapshot) setIngredients(prevSnapshot);
+        throw err;
+      }
       setTick((value) => value + 1);
     },
     [demoRole, reloadDemo, supabase],
@@ -752,6 +804,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
       if (!supabase) throw new Error("Supabase is not configured.");
       check(await supabase.from("ingredients").delete().eq("id", id));
+      setIngredients((prev) => prev.filter((entry) => entry.id !== id));
       setTick((value) => value + 1);
     },
     [demoRole, reloadDemo, supabase],
@@ -780,8 +833,17 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
       if (!supabase) throw new Error("Supabase is not configured.");
       const row = expenseInputToRow(input);
-      if (input.id) check(await supabase.from("expenses").update(row).eq("id", input.id));
-      else check(await supabase.from("expenses").insert(row));
+      if (input.id) {
+        const result = check(
+          await supabase.from("expenses").update(row).eq("id", input.id).select("*").single(),
+        );
+        const saved = rowToExpense(result.data as unknown as ExpenseRow);
+        setExpenses((prev) => prev.map((entry) => (entry.id === saved.id ? saved : entry)));
+      } else {
+        const result = check(await supabase.from("expenses").insert(row).select("*").single());
+        const saved = rowToExpense(result.data as unknown as ExpenseRow);
+        setExpenses((prev) => [saved, ...prev]);
+      }
       setTick((value) => value + 1);
     },
     [demoRole, reloadDemo, supabase],
@@ -799,6 +861,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
       if (!supabase) throw new Error("Supabase is not configured.");
       check(await supabase.from("expenses").delete().eq("id", id));
+      setExpenses((prev) => prev.filter((entry) => entry.id !== id));
       setTick((value) => value + 1);
     },
     [demoRole, reloadDemo, supabase],

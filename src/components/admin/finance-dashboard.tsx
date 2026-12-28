@@ -12,6 +12,7 @@ import {
   Coins,
   FileDown,
   Link2,
+  Mic,
   Plus,
   ReceiptText,
   SquarePen,
@@ -134,6 +135,43 @@ function ChartTooltip({
 /* Expense sheet                                                       */
 /* ------------------------------------------------------------------ */
 
+function parseExpenseNote(raw: string): {
+  title: string;
+  amount: string;
+  category: ExpenseCategory;
+} | null {
+  const text = raw.trim();
+  if (!text) return null;
+  const amountMatch =
+    text.match(/(?:₹|rs\.?|inr)\s*([0-9][0-9,]*(?:\.\d{1,2})?)/i) ??
+    text.match(/\b([0-9][0-9,]*(?:\.\d{1,2})?)\s*(?:rs\.?|rupees?|inr|bucks)\b/i) ??
+    text.match(/(?:for|spent|paid|cost)?\s*([1-9][0-9,]*(?:\.\d{1,2})?)\s*$/i);
+  const amount = amountMatch ? amountMatch[1].replace(/,/g, "") : "";
+  const lower = text.toLowerCase();
+  const category: ExpenseCategory =
+    /box|boxes|pack|packing|packaging|ribbon|label|sticker|bag|tray/.test(lower)
+      ? "packaging"
+      : /delivery|auto|rider|courier|porter|dunzo|rapido|petrol|fuel|shipping/.test(lower)
+        ? "delivery"
+        : /chocolate|flour|butter|cream|cheese|egg|eggs|cocoa|sugar|vanilla|nut|almond|pista|biscoff|nutella|milk|oil|ingredient/.test(
+              lower,
+            )
+          ? "ingredients"
+          : "other";
+  const cleanedTitle = text
+    .replace(/(?:bought|purchased|spent|paid)\s+/i, "")
+    .replace(/(?:for\s+)?(?:₹|rs\.?|inr)\s*[0-9][0-9,]*(?:\.\d{1,2})?/gi, "")
+    .replace(/\b[0-9][0-9,]*(?:\.\d{1,2})?\s*(?:rs\.?|rupees?|inr|bucks)\b/gi, "")
+    .replace(/\s+(?:for|at)\s+[1-9][0-9,]*(?:\.\d{1,2})?\s*$/i, "")
+    .replace(/\s+[1-9][0-9,]*(?:\.\d{1,2})?\s*$/, "")
+    .replace(/\s+/g, " ")
+    .trim();
+  const finalTitle = cleanedTitle
+    ? cleanedTitle.charAt(0).toUpperCase() + cleanedTitle.slice(1)
+    : text;
+  return { title: finalTitle.slice(0, 90), amount, category };
+}
+
 function ExpenseSheet({
   expense,
   onClose,
@@ -151,8 +189,59 @@ function ExpenseSheet({
   const [linkedOrderId, setLinkedOrderId] = useState(expense?.linked_order_id ?? "");
   const [ingredientId, setIngredientId] = useState(expense?.ingredient_id ?? "");
   const [notes, setNotes] = useState(expense?.notes ?? "");
+  const [quickNote, setQuickNote] = useState("");
+  const [listening, setListening] = useState(false);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
+
+  function applyQuickNote(textOverride?: string) {
+    const parsed = parseExpenseNote(textOverride ?? quickNote);
+    if (!parsed) return;
+    if (parsed.title) setTitle(parsed.title);
+    if (parsed.amount) setAmountText(parsed.amount);
+    setCategory(parsed.category);
+    setErrors({});
+    setQuickNote("");
+    toast.success("Filled from note — double-check and save.");
+  }
+
+  function handleVoiceExpense() {
+    if (typeof window === "undefined") return;
+    const win = window as unknown as {
+      SpeechRecognition?: new () => {
+        lang: string;
+        onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+        onerror: (() => void) | null;
+        onend: (() => void) | null;
+        start: () => void;
+      };
+      webkitSpeechRecognition?: new () => {
+        lang: string;
+        onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+        onerror: (() => void) | null;
+        onend: (() => void) | null;
+        start: () => void;
+      };
+    };
+    const Ctor = win.SpeechRecognition ?? win.webkitSpeechRecognition;
+    if (!Ctor) {
+      toast.error("Voice input isn't supported on this browser.");
+      return;
+    }
+    const rec = new Ctor();
+    rec.lang = "en-IN";
+    setListening(true);
+    rec.onresult = (event) => {
+      const spoken = event.results?.[0]?.[0]?.transcript?.trim();
+      if (spoken) {
+        setQuickNote(spoken);
+        applyQuickNote(spoken);
+      }
+    };
+    rec.onerror = () => setListening(false);
+    rec.onend = () => setListening(false);
+    rec.start();
+  }
 
   const orderOptions = useMemo(
     () =>
@@ -226,6 +315,48 @@ function ExpenseSheet({
       }
     >
       <div className="space-y-4">
+        {!expense ? (
+          <div className="flex items-center gap-2 rounded-2xl border border-line/70 bg-cream/60 p-2">
+            <input
+              type="text"
+              value={quickNote}
+              onChange={(event) => setQuickNote(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  applyQuickNote();
+                }
+              }}
+              placeholder="Say or type: Large packing boxes 450"
+              aria-label="Natural language expense note"
+              className="h-9 min-w-0 flex-1 bg-transparent px-2 text-[13px] text-ink placeholder:text-faint focus:outline-none"
+            />
+            <button
+              type="button"
+              onClick={handleVoiceExpense}
+              aria-label="Speak expense"
+              className={cn(
+                "inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border transition",
+                listening
+                  ? "animate-pulse border-brand bg-brand text-white"
+                  : "border-line/80 bg-white text-muted hover:text-brand",
+              )}
+            >
+              <Mic className="h-4 w-4" aria-hidden />
+            </button>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={quickNote.trim().length < 2}
+              onClick={() => applyQuickNote()}
+              className="h-9 shrink-0 rounded-full px-3 text-xs"
+            >
+              Fill
+            </Button>
+          </div>
+        ) : null}
+
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)]">
           <Field label="Expense title" htmlFor="expense-title" error={errors.title}>
             <Input

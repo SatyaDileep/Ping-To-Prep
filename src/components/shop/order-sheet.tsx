@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, Minus, Plus, Trash2 } from "lucide-react";
+import { toast } from "sonner";
 import { Button, Field, Input, Sheet, Textarea, buttonStyles } from "@/components/ui";
 import { useCart } from "@/lib/cart";
 import {
@@ -123,7 +124,7 @@ export function OrderSheet() {
     return Object.keys(nextErrors).length === 0;
   }
 
-  async function handleSubmit() {
+  async function handleSubmit(openWhatsApp: boolean) {
     if (!validate() || saving) return;
     setSaving(true);
 
@@ -142,9 +143,11 @@ export function OrderSheet() {
       subtotal,
     });
     const url = buildCustomerOrderUrl(message);
-    // Open WhatsApp in the same tap, so the browser does not block the new tab.
-    window.open(url, "_blank", "noopener,noreferrer");
     setWaUrl(url);
+    if (openWhatsApp) {
+      // Open WhatsApp in the same tap, so the browser does not block the new tab.
+      window.open(url, "_blank", "noopener,noreferrer");
+    }
 
     const request = {
       customer_name: name.trim(),
@@ -158,15 +161,23 @@ export function OrderSheet() {
       })),
     };
 
-    clear();
-    setStep("sent");
-    setNameTouched(false);
-
     try {
       const order = await submitOrderRequest(request);
       setCreatedOrder(order);
-    } catch {
-      // The WhatsApp message still reaches Uma even if saving the request fails.
+      clear();
+      setStep("sent");
+      setNameTouched(false);
+    } catch (error) {
+      if (openWhatsApp) {
+        clear();
+        setStep("sent");
+        setNameTouched(false);
+        toast.error("Opened WhatsApp, but couldn't save a copy in Orders.");
+      } else {
+        toast.error(
+          error instanceof Error ? error.message : "Couldn't save your order request. Please try WhatsApp instead.",
+        );
+      }
     } finally {
       setSaving(false);
     }
@@ -177,17 +188,19 @@ export function OrderSheet() {
       ? "Your order"
       : step === "details"
         ? "Your details"
-        : user
-          ? `On its way, ${firstName(user.name)}.`
-          : "On its way.";
+        : createdOrder
+          ? "Request received."
+          : user
+            ? `On its way, ${firstName(user.name)}.`
+            : "On its way.";
   const sheetEyebrow =
-    step === "bag" ? "Step 1 of 2" : step === "details" ? "Step 2 of 2" : "WhatsApp";
+    step === "bag" ? "Step 1 of 2" : step === "details" ? "Step 2 of 2" : createdOrder ? "Saved" : "WhatsApp";
   const sheetDescription =
     step === "bag"
-      ? "Check your bakes and quantities."
+      ? "Check your items and quantities."
       : step === "details"
         ? `${pluralize(count, "item")} · ${formatINR(subtotal)}. No payment now.`
-        : "Send the message in WhatsApp to confirm your order with Uma.";
+        : "We'll confirm shortly on your WhatsApp number.";
 
   const footer =
     step === "sent" ? undefined : step === "bag" ? (
@@ -202,15 +215,24 @@ export function OrderSheet() {
         </Button>
       )
     ) : (
-      <div className="flex gap-3">
-        <Button variant="secondary" size="lg" onClick={() => setStep("bag")} disabled={saving} aria-label="Back to order">
-          <ArrowLeft className="h-4 w-4" aria-hidden />
-          <span className="hidden sm:inline">Back</span>
-        </Button>
-        <Button variant="whatsapp" size="lg" className="flex-1" loading={saving} onClick={() => void handleSubmit()}>
-          {!saving ? <WhatsAppGlyph className="h-4 w-4" /> : null}
-          {saving ? "Opening WhatsApp…" : "Send on WhatsApp"}
-        </Button>
+      <div className="space-y-2">
+        <div className="flex gap-2.5">
+          <Button variant="secondary" size="lg" onClick={() => setStep("bag")} disabled={saving} aria-label="Back to order">
+            <ArrowLeft className="h-4 w-4" aria-hidden />
+          </Button>
+          <Button variant="whatsapp" size="lg" className="flex-1" loading={saving} onClick={() => void handleSubmit(true)}>
+            {!saving ? <WhatsAppGlyph className="h-4 w-4" /> : null}
+            {saving ? "Saving…" : "Send on WhatsApp"}
+          </Button>
+        </div>
+        <button
+          type="button"
+          disabled={saving}
+          onClick={() => void handleSubmit(false)}
+          className="w-full py-1.5 text-center text-xs font-semibold text-muted underline underline-offset-4 transition hover:text-ink disabled:opacity-50"
+        >
+          Or request without WhatsApp (saves to our orders)
+        </button>
       </div>
     );
 
