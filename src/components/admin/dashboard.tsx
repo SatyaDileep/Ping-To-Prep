@@ -67,7 +67,7 @@ function OrderCard({
   return (
     <article
       className={cn(
-        "group relative animate-rise overflow-hidden rounded-[1.5rem] border border-line/80 bg-paper shadow-card transition duration-200 hover:shadow-lift",
+        "group relative animate-rise overflow-hidden rounded-[1.5rem] glass-card transition duration-200 hover:shadow-lift",
         isCompleted && "opacity-80",
       )}
     >
@@ -107,7 +107,7 @@ function OrderCard({
         </div>
 
         {/* Items */}
-        <ul className="mt-3.5 space-y-1 rounded-2xl bg-paper-warm px-3.5 py-2.5 ring-1 ring-line/60">
+        <ul className="mt-3.5 space-y-1 rounded-2xl bg-white/45 px-3.5 py-2.5 ring-1 ring-line/60">
           {order.items_json.map((item, index) => (
             <li key={`${item.name}-${index}`} className="flex items-baseline justify-between gap-3 text-[13px]">
               <span className="min-w-0 truncate text-ink">
@@ -144,10 +144,10 @@ function OrderCard({
             ) : null}
             <Link
               href={`/admin/orders/${order.id}`}
-              className={buttonStyles({ variant: "ghost", size: "sm", className: "rounded-full text-muted" })}
+              className={buttonStyles({ variant: "secondary", size: "iconSm", className: "rounded-full text-muted" })}
             >
-              Open
-              <ChevronRight className="h-3.5 w-3.5" aria-hidden />
+              <span className="sr-only">Open order</span>
+              <ChevronRight className="h-4 w-4" aria-hidden />
             </Link>
           </div>
         </div>
@@ -268,7 +268,7 @@ export function AdminDashboard() {
       {/* Day picker */}
       <section className="mt-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex w-full items-center justify-between gap-0.5 rounded-full border border-line bg-paper p-1 shadow-sm sm:w-fit sm:justify-start sm:gap-1">
+          <div className="glass-nav flex w-full items-center justify-between gap-0.5 rounded-full p-1.5 sm:w-fit sm:justify-start sm:gap-1">
             <button
               type="button"
               onClick={() => setSelectedDay(shiftDay(selectedDay, -1))}
@@ -333,7 +333,7 @@ export function AdminDashboard() {
       {pendingElsewhere > 0 ? (
         <Link
           href="/admin/orders?tab=pending"
-          className="mt-4 flex animate-rise items-center justify-between gap-3 rounded-2xl border border-[#f0d9a9] bg-[#fbf3e3] px-4 py-3 text-[13px] text-[#745213] transition hover:bg-[#f8edd7]"
+          className="glass-card mt-4 flex animate-rise items-center justify-between gap-3 rounded-full border-[#f0d9a9] px-4 py-3 text-[13px] text-[#745213] transition hover:border-[#e6c88c]"
         >
           <span>
             <span className="font-semibold">
@@ -379,7 +379,7 @@ export function AdminDashboard() {
       {stockIssues.length > 0 ? (
         <Link
           href="/admin/inventory?tab=shopping"
-          className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-2xl border border-line/80 bg-paper px-4 py-3 text-[13px] shadow-card transition hover:border-line-strong"
+          className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-2xl glass-card px-4 py-3 text-[13px] transition hover:border-line-strong"
         >
           <Boxes className="h-4 w-4 shrink-0 text-amber" aria-hidden />
           <span className="font-semibold text-ink">

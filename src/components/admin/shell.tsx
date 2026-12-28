@@ -9,7 +9,6 @@ import {
   BookOpen,
   Boxes,
   ChefHat,
-  ChevronRight,
   ClipboardList,
   ExternalLink,
   LayoutDashboard,
@@ -107,7 +106,7 @@ function AccessGate({ kind }: { kind: "signed_out" | "forbidden" }) {
       </header>
 
       <main className="flex flex-1 items-center justify-center px-4 pb-16">
-        <div className="relative w-full max-w-lg overflow-hidden rounded-[2.2rem] border border-line/80 bg-paper p-6 shadow-lift sm:p-9">
+        <div className="relative w-full max-w-lg overflow-hidden rounded-[2.2rem] glass-card p-6 shadow-lift sm:p-9">
           <div className="pointer-events-none absolute -right-20 -top-20 h-56 w-56 rounded-full bg-brand-soft" aria-hidden />
           <div className="pointer-events-none absolute -bottom-24 -left-16 h-52 w-52 rounded-full bg-sage-soft/80" aria-hidden />
           <div className="relative">
@@ -125,7 +124,7 @@ function AccessGate({ kind }: { kind: "signed_out" | "forbidden" }) {
             </p>
 
             {kind === "forbidden" && user ? (
-              <div className="mt-5 flex items-center gap-3 rounded-2xl bg-paper-warm px-4 py-3 ring-1 ring-line/70">
+              <div className="mt-5 flex items-center gap-3 rounded-2xl bg-white/45 px-4 py-3 ring-1 ring-line/70">
                 <Avatar name={user.name} src={user.avatar_url} size="sm" />
                 <div className="min-w-0 leading-tight">
                   <p className="truncate text-sm font-semibold text-ink">{user.name}</p>
@@ -223,15 +222,16 @@ export function AdminShell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh bg-cream">
       {/* Desktop sidebar */}
-      <aside className="fixed inset-y-0 left-0 z-50 hidden w-[264px] flex-col overflow-hidden bg-espresso px-5 pb-5 pt-6 text-paper lg:flex">
-        <div className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-brand/20 blur-3xl" aria-hidden />
+      <aside className="glass-dark fixed inset-y-3 left-3 z-50 hidden w-[258px] flex-col overflow-hidden rounded-[2rem] px-4 pb-4 pt-5 text-paper lg:flex">
+        <div className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-brand/30 blur-3xl" aria-hidden />
+        <div className="pointer-events-none absolute -right-16 top-10 h-48 w-48 rounded-full bg-gold/15 blur-3xl" aria-hidden />
         <div className="relative flex items-center justify-between px-1">
           <Link href="/admin" className="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50">
             <ProofLockup tone="paper" markClassName="h-9 w-9" wordClassName="whitespace-nowrap text-[1.18rem]" />
           </Link>
         </div>
 
-        <div className="relative mt-6 flex items-center gap-3 rounded-2xl bg-white/[0.055] p-3 ring-1 ring-white/[0.07]">
+        <div className="relative mt-5 flex items-center gap-3 rounded-2xl bg-white/[0.06] p-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] ring-1 ring-white/[0.08]">
           <BakeryMark className="h-10 w-10 text-[1.05rem]" />
           <div className="min-w-0 leading-tight">
             <p className="truncate font-display text-[1.05rem] font-semibold">{BUSINESS.name}</p>
@@ -257,15 +257,22 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "group relative flex h-11 items-center gap-3 rounded-xl px-3 text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40",
+                  "group relative flex h-11 items-center gap-3 rounded-full pl-3 pr-3 text-sm font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/40",
                   active
-                    ? "bg-white/[0.09] text-paper shadow-[inset_0_1px_0_rgba(255,255,255,0.06)]"
-                    : "text-paper/55 hover:bg-white/[0.045] hover:text-paper",
+                    ? "bg-white/[0.13] text-paper shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_10px_22px_-14px_rgba(0,0,0,0.7)]"
+                    : "text-paper/55 hover:bg-white/[0.06] hover:text-paper",
                 )}
                 aria-current={active ? "page" : undefined}
               >
-                {active ? <span className="absolute left-0 top-1/2 h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-brand" aria-hidden /> : null}
-                <Icon className={cn("h-[18px] w-[18px]", active ? "text-gold" : "text-paper/45 group-hover:text-paper/75")} aria-hidden />
+                <span
+                  className={cn(
+                    "inline-flex h-7 w-7 items-center justify-center rounded-full transition",
+                    active ? "bg-brand text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]" : "bg-white/[0.05] text-paper/55 group-hover:text-paper/80",
+                  )}
+                  aria-hidden
+                >
+                  <Icon className="h-[15px] w-[15px]" />
+                </span>
                 <span className="flex-1">{item.label}</span>
                 {item.href === "/admin/orders" && pendingCount > 0 ? (
                   <span
@@ -321,35 +328,45 @@ export function AdminShell({ children }: { children: ReactNode }) {
       {/* Mobile top bar */}
       <header
         className={cn(
-          "sticky top-0 z-40 flex h-[60px] items-center justify-between border-b border-line/70 bg-cream/95 px-4 transition-transform duration-300 ease-out will-change-transform lg:hidden",
-          hideTopBar ? "-translate-y-full" : "translate-y-0",
+          "sticky top-0 z-40 px-3 pt-3 transition-transform duration-300 ease-out will-change-transform lg:hidden",
+          hideTopBar ? "-translate-y-[130%]" : "translate-y-0",
         )}
       >
-        <Link href="/admin" className="rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" aria-label="Dashboard home">
-            <ProofLockup markClassName="h-8 w-8" wordClassName="whitespace-nowrap text-[1.1rem]" />
+        <div className="glass-nav flex h-[56px] items-center justify-between gap-2 rounded-full pl-3 pr-1.5">
+          <Link href="/admin" className="rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40" aria-label="Dashboard home">
+            <ProofLockup markClassName="h-8 w-8" wordClassName="whitespace-nowrap text-[1.05rem]" />
           </Link>
-        <div className="flex items-center gap-1.5">
-          <Link
-            href="/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-muted transition hover:bg-ink/[0.05] hover:text-ink"
-          >
-            <Store className="h-4 w-4" aria-hidden />
-            <span className="hidden min-[380px]:inline">Storefront</span>
-          </Link>
-          <Link
-            href="/account"
-            className="inline-flex items-center gap-1.5 rounded-full border border-line bg-paper p-1 pr-2 text-xs font-semibold text-ink shadow-sm"
-            aria-label="Owner account"
-          >
-            <Avatar name={user.name} src={user.avatar_url} size="xs" tone="warm" />
-            <ChevronRight className="h-3.5 w-3.5 text-faint" aria-hidden />
-          </Link>
+          <div className="flex items-center gap-1">
+            <Link
+              href="/admin/orders/new"
+              aria-label="New order"
+              title="New order"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-b from-[#d65a39] to-brand text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)] transition active:scale-95"
+            >
+              <Plus className="h-[18px] w-[18px]" aria-hidden />
+            </Link>
+            <Link
+              href="/"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open storefront"
+              title="Open storefront"
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full text-muted transition hover:bg-white/60 hover:text-ink"
+            >
+              <Store className="h-[18px] w-[18px]" aria-hidden />
+            </Link>
+            <Link
+              href="/account"
+              className="inline-flex items-center gap-1 rounded-full p-0.5 text-xs font-semibold text-ink"
+              aria-label="Owner account"
+            >
+              <Avatar name={user.name} src={user.avatar_url} size="sm" tone="warm" />
+            </Link>
+          </div>
         </div>
       </header>
 
-      <div className="lg:pl-[264px]">
+      <div className="lg:pl-[270px]">
         <main className="mx-auto w-full max-w-[1340px] px-4 pb-28 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8 xl:px-10">
           {dataError ? (
             <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-[#f0c9c3] bg-[#fbe4e1] px-4 py-3 text-[13px] text-[#8f3427] sm:flex-row sm:items-center sm:justify-between">
@@ -370,10 +387,10 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
       {/* Mobile bottom navigation */}
       <nav
-        className="fixed inset-x-0 bottom-0 z-40 border-t border-line/80 bg-paper/95 shadow-[0_-10px_30px_-20px_rgba(34,27,22,0.3)] backdrop-blur-xl lg:hidden"
+        className="pb-safe fixed inset-x-0 bottom-0 z-40 px-3 pb-3 lg:hidden"
         aria-label="Bakery navigation"
       >
-        <div className="pb-safe mx-auto grid h-[64px] max-w-lg grid-cols-5">
+        <div className="glass-nav mx-auto grid h-[64px] max-w-md grid-cols-5 gap-0.5 rounded-full p-1.5">
           {NAV_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = isActive(pathname, item.href, item.exact);
@@ -382,21 +399,22 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 key={item.href}
                 href={item.href}
                 className={cn(
-                  "relative flex flex-col items-center justify-center gap-1 text-[10.5px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/35",
-                  active ? "text-brand" : "text-muted hover:text-ink",
+                  "relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35",
+                  active
+                    ? "bg-espresso text-paper shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_10px_20px_-12px_rgba(31,25,21,0.7)]"
+                    : "text-muted hover:bg-white/60 hover:text-ink",
                 )}
                 aria-current={active ? "page" : undefined}
               >
-                {active ? <span className="absolute top-0 h-[3px] w-7 rounded-b-full bg-brand" aria-hidden /> : null}
                 <span className="relative">
-                  <Icon className={cn("h-[21px] w-[21px]", active && "fill-brand/10")} strokeWidth={active ? 2.2 : 1.9} aria-hidden />
+                  <Icon className={cn("h-[19px] w-[19px]", active && "text-gold")} strokeWidth={active ? 2.2 : 1.9} aria-hidden />
                   {item.href === "/admin/orders" && pendingCount > 0 ? (
-                    <span className="absolute -right-2.5 -top-1.5 inline-flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-brand px-1 text-[9px] font-bold leading-none text-white ring-2 ring-paper">
+                    <span className="absolute -right-2.5 -top-1.5 inline-flex h-[17px] min-w-[17px] items-center justify-center rounded-full bg-brand px-1 text-[9px] font-bold leading-none text-white ring-2 ring-white/80">
                       {pendingCount}
                     </span>
                   ) : null}
                 </span>
-                {item.label}
+                <span>{item.label}</span>
               </Link>
             );
           })}
@@ -455,10 +473,10 @@ export function AdminMetric({
   footer?: ReactNode;
 }) {
   const tones = {
-    paper: "border-line/80 bg-paper text-ink",
-    brand: "border-brand/20 bg-brand-soft/80 text-ink",
-    dark: "border-espresso bg-espresso text-paper",
-    sage: "border-sage/15 bg-sage-soft/80 text-ink",
+    paper: "glass-card text-ink",
+    brand: "glass-card border-brand/25 text-ink",
+    dark: "glass-dark text-paper",
+    sage: "glass-card border-sage/20 text-ink",
   };
   const body = (
     <>
@@ -468,7 +486,7 @@ export function AdminMetric({
           <span
             className={cn(
               "inline-flex h-9 w-9 items-center justify-center rounded-xl",
-              tone === "dark" ? "bg-white/10 text-gold" : tone === "brand" ? "bg-paper/80 text-brand" : tone === "sage" ? "bg-paper/80 text-sage" : "bg-cream text-muted",
+              tone === "dark" ? "bg-white/10 text-gold" : tone === "brand" ? "bg-white/60 text-brand" : tone === "sage" ? "bg-white/60 text-sage" : "bg-cream text-muted",
             )}
           >
             <Icon className="h-4 w-4" aria-hidden />
@@ -488,7 +506,7 @@ export function AdminMetric({
       <Link
         href={href}
         className={cn(
-          "group relative block rounded-[1.6rem] border p-4 shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 sm:p-5",
+          "group relative block rounded-[1.6rem] border p-4 transition duration-200 hover:-translate-y-0.5 hover:shadow-lift focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 sm:p-5",
           tones[tone],
         )}
       >
@@ -497,7 +515,7 @@ export function AdminMetric({
     );
   }
 
-  return <div className={cn("relative rounded-[1.6rem] border p-4 shadow-card sm:p-5", tones[tone])}>{body}</div>;
+  return <div className={cn("relative rounded-[1.6rem] border p-4 sm:p-5", tones[tone])}>{body}</div>;
 }
 
 export function SectionHeading({

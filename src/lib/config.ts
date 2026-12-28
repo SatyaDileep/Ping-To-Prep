@@ -7,7 +7,8 @@ export const BUSINESS = {
   ownerName: env(process.env.NEXT_PUBLIC_OWNER_NAME, "Uma"),
   ownerFirstName: env(process.env.NEXT_PUBLIC_OWNER_NAME, "Uma").split(" ")[0],
   city: env(process.env.NEXT_PUBLIC_BUSINESS_CITY, "Hyderabad"),
-  whatsapp: (process.env.NEXT_PUBLIC_BUSINESS_WHATSAPP ?? "").replace(/[^\d]/g, ""),
+  // Demo fallback so guest orders can open WhatsApp. Set NEXT_PUBLIC_BUSINESS_WHATSAPP to the real number.
+  whatsapp: (process.env.NEXT_PUBLIC_BUSINESS_WHATSAPP ?? "919876543210").replace(/[^\d]/g, ""),
   tagline: "Small-batch bakes, made for your moments.",
 } as const;
 

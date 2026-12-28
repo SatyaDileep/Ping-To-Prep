@@ -83,7 +83,7 @@ function OrderProgress({ order }: { order: Order }) {
                 className={cn(
                   "relative z-10 inline-flex h-[24px] w-[24px] items-center justify-center rounded-full border-2 transition-all",
                   reached && (active && !isFinal ? "border-brand bg-brand text-white" : "border-sage bg-sage text-white"),
-                  !reached && "border-line-strong bg-paper text-transparent",
+                  !reached && "border-white/70 bg-white/45 text-transparent",
                 )}
                 aria-hidden
               >
@@ -105,7 +105,7 @@ function OrderProgress({ order }: { order: Order }) {
           );
         })}
       </div>
-      <p className="mt-4 flex items-start gap-2 rounded-2xl bg-paper-warm px-3.5 py-2.5 text-[13px] leading-relaxed text-muted ring-1 ring-line/60">
+      <p className="mt-4 flex items-start gap-2 rounded-2xl bg-white/45 px-3.5 py-2.5 text-[13px] leading-relaxed text-muted ring-1 ring-line/60">
         {order.status === "pending" ? (
           <Clock className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber" aria-hidden />
         ) : (
@@ -119,7 +119,7 @@ function OrderProgress({ order }: { order: Order }) {
 
 function CustomerOrderCard({ order, imageFor }: { order: Order; imageFor: (menuItemId: string | null) => string | null }) {
   return (
-    <article className="animate-rise rounded-[1.75rem] border border-line/80 bg-paper p-5 shadow-card sm:p-6">
+    <article className="animate-rise rounded-[1.75rem] glass-card p-5 sm:p-6">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-2.5">
           <StatusPill status={order.status} />
@@ -158,7 +158,7 @@ function CustomerOrderCard({ order, imageFor }: { order: Order; imageFor: (menuI
 
       <div className="mt-4 grid gap-2.5 rounded-2xl bg-cream/70 p-3.5 sm:grid-cols-[1fr_auto] sm:items-center">
         <div className="flex items-center gap-2.5">
-          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-paper text-brand shadow-sm">
+          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center glass-chip rounded-xl text-brand">
             <CalendarDays className="h-4 w-4" aria-hidden />
           </span>
           <div className="leading-tight">
@@ -238,7 +238,7 @@ export function OrdersView() {
             <Skeleton className="h-72 w-full rounded-[1.75rem]" />
           </div>
         ) : !user ? (
-          <div className="relative mt-8 overflow-hidden rounded-[2rem] border border-line/80 bg-paper p-6 shadow-card sm:p-10">
+          <div className="relative mt-8 overflow-hidden rounded-[2rem] glass-card p-6 sm:p-10">
             <div className="pointer-events-none absolute -right-16 -top-16 h-56 w-56 rounded-full bg-brand-soft" aria-hidden />
             <div className="pointer-events-none absolute -bottom-20 -left-10 h-44 w-44 rounded-full bg-sage-soft" aria-hidden />
             <div className="relative max-w-lg">
@@ -267,7 +267,7 @@ export function OrdersView() {
           </div>
         ) : (
           <>
-            <div className="mt-7 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line/70 bg-paper/70 px-4 py-3">
+            <div className="mt-7 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-line/70 bg-white/50 px-4 py-3">
               <div className="flex min-w-0 items-center gap-2.5">
                 <Avatar name={user.name} src={user.avatar_url} size="sm" />
                 <div className="min-w-0 leading-tight">

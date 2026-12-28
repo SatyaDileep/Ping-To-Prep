@@ -101,7 +101,7 @@ function QuantityStepper({
   label: string;
 }) {
   return (
-    <div className="flex h-11 items-center justify-between rounded-xl border border-line bg-paper px-1">
+    <div className="flex h-11 items-center justify-between rounded-xl glass-chip px-1">
       <button
         type="button"
         onClick={() => onChange(Math.max(1, value - 1))}
@@ -145,7 +145,7 @@ function DateChip({
         "inline-flex h-10 items-center rounded-full border px-4 text-[13px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
         active
           ? "border-espresso bg-espresso text-paper"
-          : "border-line bg-paper text-muted hover:border-line-strong hover:text-ink",
+          : "glass-chip text-muted hover:border-line-strong hover:text-ink",
       )}
     >
       {label}
@@ -341,7 +341,7 @@ export function OrderForm({
   return (
     <div className="space-y-4">
       {/* 1 — Items */}
-      <section className="rounded-[1.6rem] border border-line/80 bg-paper p-4 shadow-card sm:p-6">
+      <section className="rounded-[1.6rem] glass-card p-4 sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <div>
             <h2 className="font-display text-[1.35rem] font-semibold leading-none text-ink">Add bakes</h2>
@@ -355,7 +355,7 @@ export function OrderForm({
         </div>
 
         {menuItems.length === 0 ? (
-          <p className="mt-4 rounded-2xl bg-paper-warm px-4 py-3 text-[13px] text-muted ring-1 ring-line/60">
+          <p className="mt-4 rounded-2xl bg-white/45 px-4 py-3 text-[13px] text-muted ring-1 ring-line/60">
             No bakes are available on the menu right now. Add a custom item below.
           </p>
         ) : (
@@ -376,7 +376,7 @@ export function OrderForm({
                     "group inline-flex items-center gap-2 rounded-2xl border px-3 py-2 text-left text-[13px] font-semibold transition duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 active:scale-[0.97]",
                     active
                       ? "border-brand bg-brand-soft text-brand-dark shadow-sm"
-                      : "border-line bg-paper text-ink hover:border-brand/40 hover:bg-paper-warm",
+                      : "glass-chip text-ink hover:border-brand/40 hover:bg-white/45",
                   )}
                 >
                   <span className="min-w-0">
@@ -417,7 +417,7 @@ export function OrderForm({
               return (
                 <li
                   key={line.key}
-                  className="animate-rise rounded-2xl border border-line/80 bg-paper-warm/70 p-3"
+                  className="animate-rise rounded-2xl glass-soft p-3"
                 >
                   {menuItem ? (
                     <div className="flex flex-wrap items-center gap-2.5">
@@ -538,7 +538,7 @@ export function OrderForm({
       </section>
 
       {/* 2 — Delivery */}
-      <section className="rounded-[1.6rem] border border-line/80 bg-paper p-4 shadow-card sm:p-6">
+      <section className="rounded-[1.6rem] glass-card p-4 sm:p-6">
         <h2 className="font-display text-[1.35rem] font-semibold leading-none text-ink">When is it needed?</h2>
         <p className="mt-1.5 text-xs text-muted">
           {deliveryValid ? (
@@ -604,7 +604,7 @@ export function OrderForm({
       </section>
 
       {/* 3 — Customer */}
-      <section className="rounded-[1.6rem] border border-line/80 bg-paper p-4 shadow-card sm:p-6">
+      <section className="rounded-[1.6rem] glass-card p-4 sm:p-6">
         <h2 className="font-display text-[1.35rem] font-semibold leading-none text-ink">Who is it for?</h2>
         <div className="mt-4 grid gap-3.5 sm:grid-cols-2">
           <Field label="Customer name" htmlFor="order-name" error={errors.name}>
@@ -664,7 +664,7 @@ export function OrderForm({
       </section>
 
       {/* Optional price tweaks */}
-      <section className="rounded-[1.6rem] border border-line/80 bg-paper shadow-card">
+      <section className="rounded-[1.6rem] glass-card">
         <button
           type="button"
           onClick={() => setAdjustOpen((open) => !open)}
@@ -743,7 +743,7 @@ export function OrderForm({
       </section>
 
       {/* Save bar */}
-      <section className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 rounded-[1.6rem] border border-line/80 bg-paper/95 p-4 shadow-lift backdrop-blur sm:p-5 lg:bottom-4">
+      <section className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 rounded-[1.6rem] glass-card/95 p-4 shadow-lift backdrop-blur sm:p-5 lg:bottom-4">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="min-w-0">
             <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-faint">Order total</p>

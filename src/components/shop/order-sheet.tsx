@@ -2,25 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import {
-  ArrowLeft,
-  ArrowRight,
-  CalendarDays,
-  Check,
-  Clock,
-  MessageCircle,
-  Minus,
-  Plus,
-  Send,
-  ShieldCheck,
-  Sparkles,
-  Trash2,
-} from "lucide-react";
-import { toast } from "sonner";
-import { GoogleIcon } from "@/components/shop/chrome";
-import { Button, Field, Input, Sheet, Textarea } from "@/components/ui";
+import { ArrowLeft, ArrowRight, Minus, Plus, Trash2 } from "lucide-react";
+import { Button, Field, Input, Sheet, Textarea, buttonStyles } from "@/components/ui";
 import { useCart } from "@/lib/cart";
 import {
   combineLocalDateTime,
@@ -33,8 +17,9 @@ import {
 } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { Order } from "@/lib/types";
+import { buildCustomerOrderMessage, buildCustomerOrderUrl } from "@/lib/whatsapp";
 
-type Step = "bag" | "details" | "success";
+type Step = "bag" | "details" | "sent";
 
 function tomorrowInput() {
   const date = new Date();
@@ -51,12 +36,30 @@ function validatePhone(phone: string) {
   return digits.length >= 10 && digits.length <= 13;
 }
 
+function WhatsAppGlyph({ className }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" className={className} fill="currentColor" aria-hidden>
+      <path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.149-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.05-.52-.099-.148-.67-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z" />
+    </svg>
+  );
+}
+
 export function OrderSheet() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { mode, user, ready, authLoading, signInDemo, signInWithGoogle, submitOrderRequest, refresh } = useStore();
-  const { lines, count, subtotal, hydrated, isCheckoutOpen, openCheckout, closeCheckout, setQuantity, removeLine, clear } =
-    useCart();
+  const { user, ready, submitOrderRequest } = useStore();
+  const {
+    lines,
+    count,
+    subtotal,
+    hydrated,
+    isCheckoutOpen,
+    openCheckout,
+    closeCheckout,
+    setQuantity,
+    removeLine,
+    clear,
+  } = useCart();
 
   const [step, setStep] = useState<Step>("bag");
   const [name, setName] = useState("");
@@ -68,26 +71,28 @@ export function OrderSheet() {
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [saving, setSaving] = useState(false);
   const [createdOrder, setCreatedOrder] = useState<Order | null>(null);
+  const [waUrl, setWaUrl] = useState<string | null>(null);
 
   const todayInputValue = useMemo(() => toDateInput(new Date()), []);
 
   useEffect(() => {
-    if (!hydrated || authLoading || !ready) return;
+    if (!hydrated || !ready) return;
     if (searchParams.get("checkout") !== "1") return;
     if (count > 0) {
       openCheckout();
-      setStep(user ? "details" : "bag");
+      setStep("bag");
     }
     router.replace("/", { scroll: false });
-  }, [hydrated, authLoading, ready, searchParams, count, user, openCheckout, router]);
+  }, [hydrated, ready, searchParams, count, openCheckout, router]);
 
   useEffect(() => {
-    if (step !== "bag" && user && !nameTouched) setName(user.name);
+    if (step === "details" && user && !nameTouched) setName(user.name);
   }, [step, user, nameTouched]);
 
   function resetCheckoutState() {
     setStep("bag");
     setCreatedOrder(null);
+    setWaUrl(null);
     setNotes("");
     setErrors({});
     setSaving(false);
@@ -95,20 +100,9 @@ export function OrderSheet() {
 
   function handleClose() {
     closeCheckout();
-    if (step === "success") {
+    if (step === "sent") {
       window.setTimeout(resetCheckoutState, 260);
     }
-  }
-
-  function handleNotSignedInContinue() {
-    if (mode === "demo") {
-      signInDemo("customer");
-      setStep("details");
-      return;
-    }
-    void signInWithGoogle("/?checkout=1").catch((error: unknown) => {
-      toast.error(error instanceof Error ? error.message : "Google sign-in could not start.");
-    });
   }
 
   function validate() {
@@ -130,95 +124,92 @@ export function OrderSheet() {
   }
 
   async function handleSubmit() {
-    if (!validate()) return;
+    if (!validate() || saving) return;
     setSaving(true);
+
+    const deliveryIso = combineLocalDateTime(date, time);
+    const message = buildCustomerOrderMessage({
+      customerName: name.trim(),
+      customerPhone: phone.trim(),
+      deliveryLabel: formatDeliveryLabel(deliveryIso),
+      notes: notes.trim(),
+      lines: lines.map((line) => ({
+        name: line.name,
+        variantLabel: line.variant_label,
+        quantity: line.quantity,
+        unitPrice: line.unit_price,
+      })),
+      subtotal,
+    });
+    const url = buildCustomerOrderUrl(message);
+    // Open WhatsApp in the same tap, so the browser does not block the new tab.
+    window.open(url, "_blank", "noopener,noreferrer");
+    setWaUrl(url);
+
+    const request = {
+      customer_name: name.trim(),
+      customer_phone: phone.trim(),
+      delivery_datetime: deliveryIso,
+      notes: notes.trim(),
+      items: lines.map((line) => ({
+        menu_item_id: line.menu_item_id,
+        variant_label: line.variant_label,
+        quantity: line.quantity,
+      })),
+    };
+
+    clear();
+    setStep("sent");
+    setNameTouched(false);
+
     try {
-      const order = await submitOrderRequest({
-        customer_name: name.trim(),
-        customer_phone: phone.trim(),
-        delivery_datetime: combineLocalDateTime(date, time),
-        notes: notes.trim(),
-        items: lines.map((line) => ({
-          menu_item_id: line.menu_item_id,
-          variant_label: line.variant_label,
-          quantity: line.quantity,
-        })),
-      });
+      const order = await submitOrderRequest(request);
       setCreatedOrder(order);
-      clear();
-      setStep("success");
-      setNameTouched(false);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "We couldn't send the request. Please try again.");
-      void refresh();
+    } catch {
+      // The WhatsApp message still reaches Uma even if saving the request fails.
     } finally {
       setSaving(false);
     }
   }
 
-  const signedInName = user?.name ?? "";
   const sheetTitle =
     step === "bag"
-      ? "A little something fresh?"
+      ? "Your order"
       : step === "details"
-        ? "When should we have it ready?"
-        : `It's in good hands${user ? `, ${firstName(user.name)}` : ""}.`;
+        ? "Your details"
+        : user
+          ? `On its way, ${firstName(user.name)}.`
+          : "On its way.";
   const sheetEyebrow =
-    step === "bag" ? "Your order · Step 1 of 2" : step === "details" ? "Your order · Step 2 of 2" : "Request sent";
+    step === "bag" ? "Step 1 of 2" : step === "details" ? "Step 2 of 2" : "WhatsApp";
+  const sheetDescription =
+    step === "bag"
+      ? "Check your bakes and quantities."
+      : step === "details"
+        ? `${pluralize(count, "item")} · ${formatINR(subtotal)}. No payment now.`
+        : "Send the message in WhatsApp to confirm your order with Uma.";
 
   const footer =
-    step === "success" ? undefined : step === "bag" ? (
+    step === "sent" ? undefined : step === "bag" ? (
       count === 0 ? (
         <Button size="lg" variant="secondary" className="w-full" onClick={handleClose}>
           Back to the menu
         </Button>
-      ) : user ? (
-        <div className="space-y-2.5">
-          <Button size="lg" className="w-full" onClick={() => setStep("details")}>
-            Add delivery details
-            <ArrowRight className="h-4 w-4" aria-hidden />
-          </Button>
-          <p className="text-center text-xs text-muted">
-            Signed in as {signedInName} · {user.email}
-          </p>
-        </div>
       ) : (
-        <div className="space-y-2.5">
-          <Button size="lg" variant="dark" className="w-full" onClick={handleNotSignedInContinue}>
-            {mode === "demo" ? (
-              <>
-                <Sparkles className="h-4 w-4 text-gold" aria-hidden />
-                Continue as customer
-              </>
-            ) : (
-              <>
-                <GoogleIcon />
-                Continue with Google
-              </>
-            )}
-          </Button>
-          <p className="text-center text-xs leading-relaxed text-muted">
-            {mode === "demo"
-              ? "One tap — you're in as a sample customer, no account needed."
-              : "We'll bring you right back to your order. One tap, no forms."}
-          </p>
-        </div>
+        <Button size="lg" className="w-full" onClick={() => setStep("details")}>
+          Add your details
+          <ArrowRight className="h-4 w-4" aria-hidden />
+        </Button>
       )
     ) : (
       <div className="flex gap-3">
-        <Button variant="secondary" size="lg" onClick={() => setStep("bag")} disabled={saving} aria-label="Back to bag">
+        <Button variant="secondary" size="lg" onClick={() => setStep("bag")} disabled={saving} aria-label="Back to order">
           <ArrowLeft className="h-4 w-4" aria-hidden />
           <span className="hidden sm:inline">Back</span>
         </Button>
-        <Button size="lg" className="flex-1" loading={saving} onClick={() => void handleSubmit()}>
-          {saving ? (
-            "Sending request…"
-          ) : (
-            <>
-              <Send className="h-4 w-4" aria-hidden />
-              Send order request
-            </>
-          )}
+        <Button variant="whatsapp" size="lg" className="flex-1" loading={saving} onClick={() => void handleSubmit()}>
+          {!saving ? <WhatsAppGlyph className="h-4 w-4" /> : null}
+          {saving ? "Opening WhatsApp…" : "Send on WhatsApp"}
         </Button>
       </div>
     );
@@ -229,20 +220,14 @@ export function OrderSheet() {
       onClose={handleClose}
       title={sheetTitle}
       eyebrow={sheetEyebrow}
-      description={
-        step === "bag"
-          ? "Check your bakes and quantities before we send the request."
-          : step === "details"
-            ? `${pluralize(count, "item")} · ${formatINR(subtotal)}. Uma will confirm the date and final total on WhatsApp.`
-            : "Your request is with the bakery. You'll get a confirmation on WhatsApp once it's approved."
-      }
+      description={sheetDescription}
       size="md"
       footer={footer}
     >
       {step === "bag" ? (
         <div className="space-y-5">
           {lines.length === 0 ? (
-            <div className="rounded-3xl border border-dashed border-line-strong bg-paper-warm px-5 py-10 text-center">
+            <div className="rounded-3xl border border-dashed border-line-strong bg-white/45 px-5 py-10 text-center">
               <p className="font-display text-xl font-semibold text-ink">Your bag is empty</p>
               <p className="mt-1.5 text-sm text-muted">Add a bake from the menu and it will wait for you here.</p>
             </div>
@@ -251,7 +236,7 @@ export function OrderSheet() {
               {lines.map((line) => (
                 <li
                   key={line.key}
-                  className="flex items-center gap-3 rounded-2xl border border-line/80 bg-paper-warm/70 p-2.5 pr-3"
+                  className="flex items-center gap-3 rounded-2xl glass-soft p-2.5 pr-3"
                 >
                   <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl bg-cream-deep">
                     {line.image_url ? (
@@ -267,7 +252,7 @@ export function OrderSheet() {
                     <p className="mt-0.5 text-xs text-muted">
                       {line.variant_label} · {formatINR(line.unit_price)} each
                     </p>
-                    <div className="mt-2 inline-flex items-center rounded-full border border-line bg-paper p-0.5">
+                    <div className="mt-2 inline-flex items-center rounded-full glass-chip p-0.5">
                       <button
                         type="button"
                         onClick={() => setQuantity(line.key, line.quantity - 1)}
@@ -307,42 +292,25 @@ export function OrderSheet() {
           )}
 
           {lines.length > 0 ? (
-            <>
-              <div className="rounded-2xl bg-espresso px-4 py-4 text-paper">
-                <div className="flex items-center justify-between text-sm text-paper/65">
-                  <span>Items subtotal</span>
-                  <span className="font-medium text-paper/85">{formatINR(subtotal)}</span>
-                </div>
-                <div className="mt-2.5 flex items-center justify-between border-t border-white/10 pt-2.5">
-                  <span className="text-[13px] font-semibold">Estimated total</span>
-                  <span className="font-display text-2xl font-semibold">{formatINR(subtotal)}</span>
-                </div>
-                <p className="mt-2 text-[11px] leading-relaxed text-paper/50">
-                  No payment now. Customisation or delivery extras are confirmed by Uma before you pay.
-                </p>
+            <div className="glass-pill-dark rounded-[1.5rem] px-4 py-4 text-paper">
+              <div className="flex items-center justify-between text-sm text-paper/65">
+                <span>Items subtotal</span>
+                <span className="font-medium text-paper/85">{formatINR(subtotal)}</span>
               </div>
-              <div className="flex items-start gap-2.5 rounded-2xl bg-sage-soft/70 px-4 py-3 text-[13px] leading-relaxed text-sage">
-                <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                <p>A request, not a confirmed order yet. Uma checks her baking schedule and replies on WhatsApp.</p>
+              <div className="mt-2.5 flex items-center justify-between border-t border-white/10 pt-2.5">
+                <span className="text-[13px] font-semibold">Estimated total</span>
+                <span className="font-display text-2xl font-semibold">{formatINR(subtotal)}</span>
               </div>
-            </>
+              <p className="mt-2 text-[11px] leading-relaxed text-paper/50">
+                No payment now. Next, add your details and send the order to Uma on WhatsApp.
+              </p>
+            </div>
           ) : null}
         </div>
       ) : null}
 
       {step === "details" ? (
         <div className="space-y-4">
-          {user ? (
-            <div className="flex items-center gap-2.5 rounded-2xl bg-paper-warm px-3.5 py-2.5 text-xs text-muted ring-1 ring-line/70">
-              <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-sage-soft text-sage">
-                <Check className="h-3.5 w-3.5" aria-hidden />
-              </span>
-              <span className="min-w-0 flex-1">
-                Requesting as <span className="font-semibold text-ink">{signedInName}</span> · {user.email}
-              </span>
-            </div>
-          ) : null}
-
           <Field label="Your name" htmlFor="checkout-name" error={errors.name}>
             <Input
               id="checkout-name"
@@ -362,7 +330,7 @@ export function OrderSheet() {
             label="WhatsApp number"
             htmlFor="checkout-phone"
             error={errors.phone}
-            hint="Uma sends order confirmations and delivery updates here."
+            hint="Uma replies here to confirm the order."
           >
             <Input
               id="checkout-phone"
@@ -380,37 +348,29 @@ export function OrderSheet() {
 
           <div className="grid grid-cols-2 gap-3">
             <Field label="Preferred date" htmlFor="checkout-date" error={errors.date}>
-              <div className="relative">
-                <CalendarDays className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
-                <Input
-                  id="checkout-date"
-                  type="date"
-                  min={todayInputValue}
-                  value={date}
-                  onChange={(event) => {
-                    setDate(event.target.value);
-                    if (errors.date) setErrors((current) => ({ ...current, date: "" }));
-                  }}
-                  className="pl-10"
-                  invalid={Boolean(errors.date)}
-                />
-              </div>
+              <Input
+                id="checkout-date"
+                type="date"
+                min={todayInputValue}
+                value={date}
+                onChange={(event) => {
+                  setDate(event.target.value);
+                  if (errors.date) setErrors((current) => ({ ...current, date: "" }));
+                }}
+                invalid={Boolean(errors.date)}
+              />
             </Field>
             <Field label="Preferred time" htmlFor="checkout-time" error={errors.time}>
-              <div className="relative">
-                <Clock className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
-                <Input
-                  id="checkout-time"
-                  type="time"
-                  value={time}
-                  onChange={(event) => {
-                    setTime(event.target.value);
-                    if (errors.time) setErrors((current) => ({ ...current, time: "" }));
-                  }}
-                  className="pl-10"
-                  invalid={Boolean(errors.time)}
-                />
-              </div>
+              <Input
+                id="checkout-time"
+                type="time"
+                value={time}
+                onChange={(event) => {
+                  setTime(event.target.value);
+                  if (errors.time) setErrors((current) => ({ ...current, time: "" }));
+                }}
+                invalid={Boolean(errors.time)}
+              />
             </Field>
           </div>
 
@@ -431,8 +391,8 @@ export function OrderSheet() {
             />
           </Field>
 
-          <div className="rounded-2xl border border-line/80 bg-paper-warm/80 px-4 py-3">
-            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-faint">In this request</p>
+          <div className="rounded-2xl glass-soft px-4 py-3">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-faint">Your order</p>
             <ul className="mt-2 space-y-1.5">
               {lines.map((line) => (
                 <li key={line.key} className="flex items-start justify-between gap-3 text-[13px]">
@@ -452,14 +412,14 @@ export function OrderSheet() {
             </div>
           </div>
 
-          <p className="flex items-start gap-2 text-xs leading-relaxed text-muted">
-            <MessageCircle className="mt-0.5 h-3.5 w-3.5 shrink-0 text-sage" aria-hidden />
-            By sending, you agree to be contacted on WhatsApp about this order. Nothing is charged now.
+          <p className="flex items-start gap-2 rounded-2xl border border-white/70 bg-[#e7f6ec]/80 px-4 py-3 text-xs leading-relaxed text-[#143d28] backdrop-blur-md">
+            <WhatsAppGlyph className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[#1f8f55]" />
+            Tapping Send on WhatsApp opens your chat with Uma. The order message is pre-filled. Just tap send.
           </p>
         </div>
       ) : null}
 
-      {step === "success" && createdOrder ? (
+      {step === "sent" ? (
         <div className="pb-2 text-center">
           <div className="relative mx-auto mt-1 flex h-20 w-20 items-center justify-center">
             <span className="absolute inset-0 rounded-full bg-sage-soft" aria-hidden />
@@ -478,52 +438,33 @@ export function OrderSheet() {
             </span>
           </div>
 
-          <p className="mt-4 font-display text-2xl font-semibold text-ink">
-            Thank you{user ? `, ${firstName(user.name)}` : ""}!
-          </p>
+          <p className="mt-4 font-display text-2xl font-semibold text-ink">WhatsApp is open</p>
           <p className="mx-auto mt-1.5 max-w-sm text-sm leading-relaxed text-muted">
-            Your request is with Uma. She&apos;ll review her baking schedule and confirm on WhatsApp.
+            Send the pre-filled message to Uma. She will confirm your order, final total and pickup or delivery time
+            there.
           </p>
 
-          <div className="mt-5 rounded-3xl border border-line bg-paper-warm/80 p-4 text-left">
-            <div className="flex items-center justify-between gap-3">
-              <span className="rounded-full bg-amber-soft px-2.5 py-1 text-[11px] font-semibold text-amber">
-                Pending approval
-              </span>
-              <span className="text-xs font-semibold text-faint">Request #{shortOrderId(createdOrder.id)}</span>
-            </div>
-            <p className="mt-3 font-display text-lg font-semibold leading-snug text-ink">
-              {createdOrder.items_json.map((item) => `${item.name} (${item.variant_label}) × ${item.quantity}`).join(", ")}
+          {createdOrder ? (
+            <p className="mt-4 inline-flex items-center rounded-full bg-amber-soft px-3 py-1.5 text-xs font-semibold text-amber">
+              Request #{shortOrderId(createdOrder.id)} saved for Uma
             </p>
-            <div className="mt-3 space-y-1.5 border-t border-line pt-3 text-sm">
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-muted">Preferred delivery</span>
-                <span className="text-right font-medium text-ink">{formatDeliveryLabel(createdOrder.delivery_datetime)}</span>
-              </div>
-              <div className="flex items-center justify-between gap-3">
-                <span className="text-muted">Estimated total</span>
-                <span className="font-semibold text-ink">{formatINR(createdOrder.total_price)}</span>
-              </div>
-            </div>
-          </div>
+          ) : null}
 
-          <div className="mt-5 rounded-2xl bg-espresso px-4 py-3.5 text-left text-xs leading-relaxed text-paper/70">
-            <span className="font-semibold text-paper">What happens next?</span> Uma approves the request, then sends
-            you a WhatsApp confirmation with the final total and pickup or delivery details.
-          </div>
-
-          <div className="mt-5 space-y-2.5">
-            <Link href="/orders" onClick={handleClose} className="flex h-12 w-full items-center justify-center gap-2 rounded-2xl bg-brand px-5 text-[15px] font-semibold text-white shadow-[0_10px_22px_-10px_rgba(200,75,44,0.65)] transition hover:bg-brand-dark">
-              View my orders
-              <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
-            <button
-              type="button"
-              onClick={handleClose}
-              className="h-11 w-full rounded-2xl text-sm font-semibold text-muted transition hover:bg-ink/[0.05] hover:text-ink"
-            >
-              Keep browsing the menu
-            </button>
+          <div className="mt-6 space-y-2.5">
+            {waUrl ? (
+              <a
+                href={waUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={buttonStyles({ variant: "whatsapp", size: "lg", className: "h-12 w-full rounded-2xl" })}
+              >
+                <WhatsAppGlyph className="h-4 w-4" />
+                Open WhatsApp again
+              </a>
+            ) : null}
+            <Button variant="secondary" size="lg" className="h-11 w-full rounded-2xl" onClick={handleClose}>
+              Back to menu
+            </Button>
           </div>
         </div>
       ) : null}

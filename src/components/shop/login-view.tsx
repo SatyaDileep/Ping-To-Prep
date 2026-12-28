@@ -20,17 +20,17 @@ import { toast } from "sonner";
 import { ProofLockup } from "@/components/brand";
 import { GoogleIcon } from "@/components/shop/chrome";
 import { Avatar, Field, Input, buttonStyles } from "@/components/ui";
-import { BUSINESS, DEMO_USERS, OWNER_LOGIN } from "@/lib/config";
+import { BUSINESS, OWNER_LOGIN } from "@/lib/config";
 import { useStore } from "@/lib/store";
 
 export function LoginView() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { mode, user, authLoading, signInDemo, signInOwner, signInWithGoogle, signOut } = useStore();
+  const { mode, user, authLoading, signInOwner, signInWithGoogle, signOut } = useStore();
 
   const [email, setEmail] = useState(OWNER_LOGIN.email);
   const [password, setPassword] = useState(OWNER_LOGIN.password);
-  const [busy, setBusy] = useState<"owner" | "customer" | "google" | null>(null);
+  const [busy, setBusy] = useState<"owner" | "google" | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
 
   const errorCode = searchParams.get("error");
@@ -64,12 +64,6 @@ export function LoginView() {
     }
   }
 
-  function handleCustomer() {
-    setBusy("customer");
-    signInDemo("customer");
-    router.push("/orders");
-  }
-
   async function handleGoogle() {
     setBusy("google");
     setFormError(null);
@@ -95,7 +89,7 @@ export function LoginView() {
       {/* Brand panel */}
       <aside className="relative hidden overflow-hidden bg-espresso text-paper lg:flex lg:flex-col lg:justify-between">
         <div className="pointer-events-none absolute inset-0 opacity-25" aria-hidden>
-          <Image src="/images/menu/hero-cake.jpg" alt="" fill sizes="52vw" priority className="object-cover" />
+          <Image src="/images/menu/egg-fudgy-brownie.png" alt="" fill sizes="52vw" priority className="object-cover" />
           <div className="absolute inset-0 bg-gradient-to-b from-espresso/75 via-espresso/85 to-espresso" />
         </div>
         <div className="pointer-events-none absolute -right-24 top-1/4 h-96 w-96 animate-drift rounded-full bg-brand/30 blur-3xl" aria-hidden />
@@ -171,14 +165,14 @@ export function LoginView() {
                 <div className="skeleton h-12 w-full rounded-2xl" />
               </div>
             ) : user ? (
-              <div className="animate-rise rounded-[2rem] border border-line/80 bg-paper p-6 shadow-card sm:p-8">
+              <div className="animate-rise rounded-[2rem] glass-card p-6 sm:p-8">
                 <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-sage-soft text-sage">
                   <Check className="h-5 w-5" aria-hidden />
                 </span>
                 <h1 className="mt-5 font-display text-[1.9rem] font-semibold leading-tight text-ink">
                   You&apos;re already signed in.
                 </h1>
-                <div className="mt-5 flex items-center gap-3 rounded-2xl bg-paper-warm p-3.5 ring-1 ring-line/70">
+                <div className="mt-5 flex items-center gap-3 rounded-2xl bg-white/45 p-3.5 ring-1 ring-line/70">
                   <Avatar name={user.name} src={user.avatar_url} size="md" />
                   <div className="min-w-0 leading-tight">
                     <p className="truncate text-sm font-semibold text-ink">{user.name}</p>
@@ -216,7 +210,7 @@ export function LoginView() {
               </div>
             ) : (
               <div className="animate-rise">
-                <div className="inline-flex items-center gap-2 rounded-full bg-paper px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand shadow-sm ring-1 ring-line">
+                <div className="glass-chip inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] text-brand">
                   <Sparkles className="h-3.5 w-3.5" aria-hidden />
                   Owner sign in
                 </div>
@@ -238,7 +232,7 @@ export function LoginView() {
 
                 <form
                   onSubmit={handleOwner}
-                  className="mt-6 rounded-[1.8rem] border border-line/80 bg-paper p-5 shadow-card sm:p-6"
+                  className="mt-6 rounded-[1.8rem] glass-card p-5 sm:p-6"
                 >
                   <div className="space-y-4">
                     <Field label="Email" htmlFor="owner-email">
@@ -296,43 +290,30 @@ export function LoginView() {
                   </p>
                 </form>
 
-                <div className="mt-6 flex items-center gap-3 text-xs text-faint">
-                  <span className="h-px flex-1 bg-line" aria-hidden />
-                  or
-                  <span className="h-px flex-1 bg-line" aria-hidden />
-                </div>
-
-                {mode === "demo" ? (
-                  <button
-                    type="button"
-                    disabled={busy !== null}
-                    onClick={handleCustomer}
-                    className="group mt-4 flex w-full items-center gap-3.5 rounded-[1.5rem] border border-line bg-paper/70 p-3.5 text-left transition duration-200 hover:-translate-y-0.5 hover:border-brand/35 hover:bg-paper hover:shadow-card focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-60"
-                  >
-                    <Avatar name={DEMO_USERS.customer.name} size="md" tone="berry" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold leading-tight text-ink">Sign in as a customer</span>
-                      <span className="mt-0.5 block text-xs text-muted">Browse the menu and send an order request</span>
-                    </span>
-                    <ArrowRight className="h-4 w-4 text-muted transition group-hover:translate-x-0.5 group-hover:text-brand" aria-hidden />
-                  </button>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => void handleGoogle()}
-                    disabled={busy !== null}
-                    className={buttonStyles({
-                      variant: "secondary",
-                      size: "lg",
-                      className: "mt-4 h-[52px] w-full justify-between rounded-2xl px-5 text-[15px] shadow-card hover:shadow-lift",
-                    })}
-                  >
-                    <span className="inline-flex items-center gap-3">
-                      <GoogleIcon className="h-5 w-5" />
-                      {busy === "google" ? "Opening Google…" : "Continue with Google"}
-                    </span>
-                    <ArrowRight className="h-4 w-4 text-muted" aria-hidden />
-                  </button>
+                {mode === "demo" ? null : (
+                  <>
+                    <div className="mt-6 flex items-center gap-3 text-xs text-faint">
+                      <span className="h-px flex-1 bg-line" aria-hidden />
+                      or
+                      <span className="h-px flex-1 bg-line" aria-hidden />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => void handleGoogle()}
+                      disabled={busy !== null}
+                      className={buttonStyles({
+                        variant: "secondary",
+                        size: "lg",
+                        className: "mt-4 h-[52px] w-full justify-between rounded-2xl px-5 text-[15px] hover:shadow-lift",
+                      })}
+                    >
+                      <span className="inline-flex items-center gap-3">
+                        <GoogleIcon className="h-5 w-5" />
+                        {busy === "google" ? "Opening Google…" : "Continue with Google"}
+                      </span>
+                      <ArrowRight className="h-4 w-4 text-muted" aria-hidden />
+                    </button>
+                  </>
                 )}
               </div>
             )}

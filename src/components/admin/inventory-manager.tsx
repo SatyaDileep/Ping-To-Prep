@@ -88,7 +88,7 @@ function StatusControl({
             className={cn(
               "inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 text-[11.5px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-60",
               active
-                ? cn("bg-paper shadow-[0_2px_8px_rgba(34,27,22,0.1)]", status === "in_stock" ? "text-sage" : status === "low" ? "text-[#9a6415]" : "text-[#a33a2c]")
+                ? cn("bg-white text-ink shadow-[0_2px_8px_rgba(34,27,22,0.1)]", status === "in_stock" ? "text-sage" : status === "low" ? "text-[#9a6415]" : "text-[#a33a2c]")
                 : "text-muted hover:text-ink",
             )}
           >
@@ -484,7 +484,7 @@ export function InventoryManager() {
                 onClick={() => changeTab(entry.id)}
                 className={cn(
                   "inline-flex h-10 items-center gap-2 rounded-xl px-4 text-[13px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
-                  active ? "bg-paper text-ink shadow-[0_2px_8px_rgba(34,27,22,0.1)]" : "text-muted hover:text-ink",
+                  active ? "bg-white text-ink shadow-[0_2px_8px_rgba(34,27,22,0.1)]" : "text-muted hover:text-ink",
                 )}
               >
                 <Icon className="h-4 w-4" aria-hidden />
@@ -498,7 +498,7 @@ export function InventoryManager() {
                         : "bg-brand-soft text-brand-dark"
                       : active
                         ? "bg-cream-deep text-muted"
-                        : "bg-paper/60 text-muted",
+                        : "bg-white/45 text-muted",
                   )}
                 >
                   {entry.count}
@@ -516,7 +516,7 @@ export function InventoryManager() {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search ingredients or quantities"
             aria-label="Search ingredients"
-            className="h-11 w-full rounded-full border border-line bg-paper pl-10 pr-10 text-sm text-ink placeholder:text-faint shadow-sm transition focus:border-brand/55 focus:outline-none focus:ring-4 focus:ring-brand/10"
+            className="h-11 w-full rounded-full glass-chip pl-10 pr-10 text-sm text-ink placeholder:text-faint shadow-sm transition focus:border-brand/55 focus:outline-none focus:ring-4 focus:ring-brand/10"
           />
           {query ? (
             <button
@@ -560,8 +560,8 @@ export function InventoryManager() {
               }
             />
           ) : (
-            <section className="mt-5 overflow-hidden rounded-[1.6rem] border border-line/80 bg-paper shadow-card">
-              <div className="hidden items-center justify-between border-b border-line/70 bg-paper-warm/70 px-5 py-2.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-faint md:flex">
+            <section className="mt-5 overflow-hidden rounded-[1.6rem] glass-card">
+              <div className="hidden items-center justify-between border-b border-line/70 bg-white/40 px-5 py-2.5 text-[10.5px] font-bold uppercase tracking-[0.14em] text-faint md:flex">
                 <span>Ingredient</span>
                 <span className="pr-[92px]">Status</span>
               </div>
@@ -664,7 +664,7 @@ export function InventoryManager() {
                         count={normalizedQuery ? visibleShopping.filter((item) => item.status === "out").length : outItems.length}
                         subtitle="Pick these up first."
                       />
-                      <div className="overflow-hidden rounded-[1.6rem] border border-line/80 bg-paper shadow-card">
+                      <div className="overflow-hidden rounded-[1.6rem] glass-card">
                         <ul className="divide-y divide-line/70">
                           {visibleShopping
                             .filter((item) => item.status === "out")
@@ -683,7 +683,7 @@ export function InventoryManager() {
                         count={normalizedQuery ? visibleShopping.filter((item) => item.status === "low").length : lowItems.length}
                         subtitle="Top these up on your next shop."
                       />
-                      <div className="overflow-hidden rounded-[1.6rem] border border-line/80 bg-paper shadow-card">
+                      <div className="overflow-hidden rounded-[1.6rem] glass-card">
                         <ul className="divide-y divide-line/70">
                           {visibleShopping
                             .filter((item) => item.status === "low")

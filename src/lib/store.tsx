@@ -614,7 +614,6 @@ export function StoreProvider({ children }: { children: ReactNode }) {
   const submitOrderRequest = useCallback(
     async (input: SubmitOrderRequestInput): Promise<Order> => {
       if (mode === "demo") {
-        if (!demoRole) throw new Error("Please sign in to request an order.");
         if (input.items.length === 0) throw new Error("Your order is empty.");
         const data = readDemoData();
         const items = input.items.map((requested) => {
@@ -637,7 +636,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         const order: Order = {
           id: `ord-${uid()}`,
           order_source: "web_request",
-          customer_user_id: DEMO_USERS.customer.id,
+          customer_user_id: demoRole === "customer" ? DEMO_USERS.customer.id : null,
           customer_name: input.customer_name.trim(),
           customer_phone: input.customer_phone.trim(),
           delivery_datetime: input.delivery_datetime,

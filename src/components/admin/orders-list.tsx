@@ -5,11 +5,16 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowRight,
+  Ban,
   CalendarDays,
   Check,
   ChefHat,
   ChevronRight,
+  CircleCheck,
   ClipboardList,
+  Clock,
+  Inbox,
+  Layers,
   Plus,
   Quote,
   Search,
@@ -28,24 +33,26 @@ import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
 type TabId = "open" | "pending" | "completed" | "closed" | "all";
 
-const TABS: Array<{ id: TabId; label: string; match: (order: Order) => boolean }> = [
+const TABS: Array<{ id: TabId; label: string; icon: typeof Inbox; match: (order: Order) => boolean }> = [
   {
     id: "open",
     label: "Open",
+    icon: Inbox,
     match: (order) =>
       order.status === "pending" ||
       order.status === "approved" ||
       order.status === "in_progress" ||
       order.status === "dispatched",
   },
-  { id: "pending", label: "Pending", match: (order) => order.status === "pending" },
-  { id: "completed", label: "Completed", match: (order) => order.status === "completed" },
+  { id: "pending", label: "Pending", icon: Clock, match: (order) => order.status === "pending" },
+  { id: "completed", label: "Completed", icon: CircleCheck, match: (order) => order.status === "completed" },
   {
     id: "closed",
     label: "Closed",
+    icon: Ban,
     match: (order) => order.status === "rejected" || order.status === "cancelled",
   },
-  { id: "all", label: "All", match: () => true },
+  { id: "all", label: "All", icon: Layers, match: () => true },
 ];
 
 const PRIORITY: Record<OrderStatus, number> = {
@@ -196,10 +203,11 @@ export function OrdersList() {
                 className={cn(
                   "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-[13px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
                   active
-                    ? "border-espresso bg-espresso text-paper shadow-[0_8px_18px_-10px_rgba(34,27,22,0.6)]"
-                    : "border-line bg-paper text-muted hover:border-line-strong hover:text-ink",
+                    ? "border-espresso bg-espresso text-paper shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_10px_20px_-12px_rgba(31,25,21,0.7)]"
+                    : "border-white/70 bg-white/45 text-muted backdrop-blur-lg hover:border-white hover:bg-white/70 hover:text-ink",
                 )}
               >
+                <entry.icon className={cn("h-4 w-4", active ? "text-gold" : "text-faint")} aria-hidden />
                 {entry.label}
                 <span
                   className={cn(
@@ -222,7 +230,7 @@ export function OrdersList() {
             onChange={(event) => setQuery(event.target.value)}
             placeholder="Search name, phone, item or order #"
             aria-label="Search orders"
-            className="h-11 w-full rounded-full border border-line bg-paper pl-10 pr-10 text-sm text-ink placeholder:text-faint shadow-sm transition focus:border-brand/55 focus:outline-none focus:ring-4 focus:ring-brand/10"
+            className="h-11 w-full rounded-full glass-chip pl-10 pr-10 text-sm text-ink placeholder:text-faint shadow-sm transition focus:border-brand/55 focus:outline-none focus:ring-4 focus:ring-brand/10"
           />
           {query ? (
             <button
@@ -300,7 +308,7 @@ export function OrdersList() {
             return (
               <article
                 key={order.id}
-                className="animate-rise overflow-hidden rounded-[1.5rem] border border-line/80 bg-paper shadow-card transition duration-200 hover:shadow-lift"
+                className="animate-rise overflow-hidden rounded-[1.5rem] glass-card transition duration-200 hover:shadow-lift"
               >
                 <div className="p-4 sm:p-5">
                   <div className="flex flex-wrap items-center gap-2">
@@ -329,7 +337,7 @@ export function OrdersList() {
                     </p>
                   </div>
 
-                  <p className="mt-3 rounded-2xl bg-paper-warm px-3.5 py-2.5 text-[13px] leading-relaxed text-ink ring-1 ring-line/60">
+                  <p className="mt-3 rounded-2xl bg-white/45 px-3.5 py-2.5 text-[13px] leading-relaxed text-ink ring-1 ring-line/60">
                     {order.items_json.map((item, index) => (
                       <span key={`${item.name}-${index}`}>
                         {index > 0 ? <span className="text-faint"> · </span> : null}
@@ -390,7 +398,7 @@ export function OrdersList() {
                           onClick={() => void changeStatus(order, "dispatched", true)}
                         >
                           {!busy ? <Send className="h-4 w-4" aria-hidden /> : null}
-                          {busy ? "Updating…" : "Mark dispatched"}
+                          {busy ? "Updating…" : "Dispatch"}
                         </Button>
                         <WhatsAppButton order={order} kind="in_progress" label="Notify" size="md" variant="secondary" className="flex-1 rounded-full sm:flex-none" />
                       </>
@@ -405,7 +413,7 @@ export function OrdersList() {
                           onClick={() => void changeStatus(order, "completed", true)}
                         >
                           {!busy ? <Check className="h-4 w-4" aria-hidden /> : null}
-                          {busy ? "Updating…" : "Mark completed"}
+                          {busy ? "Updating…" : "Complete"}
                         </Button>
                         <WhatsAppButton order={order} kind="dispatched" label="Notify" size="md" variant="secondary" className="flex-1 rounded-full sm:flex-none" />
                       </>
@@ -417,13 +425,14 @@ export function OrdersList() {
 
                     <Link
                       href={`/admin/orders/${order.id}`}
+                      aria-label="Open order"
+                      title="Open order"
                       className={buttonStyles({
-                        variant: "ghost",
-                        size: "md",
+                        variant: "secondary",
+                        size: "iconSm",
                         className: "ml-auto rounded-full text-muted",
                       })}
                     >
-                      Open order
                       <ChevronRight className="h-4 w-4" aria-hidden />
                     </Link>
                   </div>

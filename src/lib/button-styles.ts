@@ -18,18 +18,19 @@ const buttonBase =
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary:
-    "bg-brand text-white shadow-[0_10px_22px_-10px_rgba(200,75,44,0.65)] hover:bg-brand-dark",
+    "bg-gradient-to-b from-[#d65a39] to-brand text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_12px_24px_-10px_rgba(200,75,44,0.68)] hover:from-brand hover:to-brand-dark",
   secondary:
-    "border border-line bg-paper text-ink shadow-[0_1px_2px_rgba(34,27,22,0.04)] hover:border-line-strong hover:bg-paper-warm",
-  ghost: "text-muted hover:bg-ink/[0.055] hover:text-ink",
-  dark: "bg-espresso text-paper hover:bg-espresso-soft",
+    "border border-white/75 bg-white/55 text-ink backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_1px_3px_rgba(34,27,22,0.06)] hover:border-white hover:bg-white/80",
+  ghost: "text-muted hover:bg-white/55 hover:text-ink hover:backdrop-blur-lg",
+  dark:
+    "border border-white/10 bg-gradient-to-b from-espresso-soft to-espresso text-paper shadow-[inset_0_1px_0_rgba(255,255,255,0.14),0_14px_28px_-14px_rgba(31,25,21,0.7)] hover:from-espresso-soft hover:to-espresso-soft",
   sage:
-    "bg-sage text-white shadow-[0_10px_22px_-10px_rgba(63,108,85,0.6)] hover:bg-[#345c47]",
-  danger: "bg-[#b23c2d] text-white hover:bg-[#992f21]",
-  "danger-ghost": "text-[#a33a2c] hover:bg-[#fbe4e1]",
+    "bg-gradient-to-b from-[#4a7d63] to-sage text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25),0_12px_24px_-10px_rgba(63,108,85,0.62)] hover:from-sage hover:to-[#345c47]",
+  danger: "bg-gradient-to-b from-[#c04535] to-[#b23c2d] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)] hover:to-[#992f21]",
+  "danger-ghost": "text-[#a33a2c] hover:bg-[#fbe4e1]/80",
   whatsapp:
-    "bg-[#1f8f55] text-white shadow-[0_10px_22px_-10px_rgba(31,143,85,0.65)] hover:bg-[#187848]",
-  soft: "bg-brand-soft text-brand-dark hover:bg-[#f6d9cc]",
+    "bg-gradient-to-b from-[#25a163] to-[#1f8f55] text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_12px_24px_-10px_rgba(31,143,85,0.68)] hover:from-[#1f8f55] hover:to-[#187848]",
+  soft: "border border-white/70 bg-brand-soft/80 text-brand-dark backdrop-blur-lg hover:bg-brand-soft",
 };
 
 const buttonSizes: Record<ButtonSize, string> = {

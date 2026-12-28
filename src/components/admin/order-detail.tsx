@@ -460,7 +460,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
       </div>
 
       {/* Pipeline */}
-      <section className="mt-6 rounded-[1.6rem] border border-line/80 bg-paper p-4 shadow-card sm:p-6">
+      <section className="mt-6 rounded-[1.6rem] glass-card p-4 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-cream text-muted">
@@ -511,7 +511,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                         ? "bg-sage text-white"
                         : isCurrent
                           ? "bg-espresso text-paper"
-                          : "border-2 border-line-strong bg-paper text-faint enabled:hover:border-brand/50 enabled:hover:text-brand",
+                          : "border-2 border-line-strong bg-white/60 text-faint enabled:hover:border-brand/50 enabled:hover:text-brand",
                   )}
                 >
                   {reached && !active ? (
@@ -600,7 +600,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
         {/* Main column */}
         <div className="min-w-0 space-y-5">
           {/* Items & costs */}
-          <section className="rounded-[1.6rem] border border-line/80 bg-paper p-4 shadow-card sm:p-6">
+          <section className="rounded-[1.6rem] glass-card p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex items-center gap-2.5">
                 <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-soft text-brand">
@@ -647,7 +647,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
               })}
             </ul>
 
-            <div className="mt-3 flex flex-wrap items-end justify-between gap-4 rounded-2xl bg-paper-warm px-4 py-3.5 ring-1 ring-line/70">
+            <div className="mt-3 flex flex-wrap items-end justify-between gap-4 rounded-2xl bg-white/45 px-4 py-3.5 ring-1 ring-line/70">
               <dl className="flex flex-wrap gap-x-6 gap-y-1.5 text-[13px]">
                 <div>
                   <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-faint">Subtotal</dt>
@@ -670,7 +670,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
           </section>
 
           {/* Notes */}
-          <section className="rounded-[1.6rem] border border-line/80 bg-paper p-4 shadow-card sm:p-6">
+          <section className="rounded-[1.6rem] glass-card p-4 sm:p-6">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-amber-soft text-amber">
@@ -688,12 +688,12 @@ export function OrderDetail({ orderId }: { orderId: string }) {
             </div>
 
             {order.notes ? (
-              <blockquote className="mt-4 rounded-2xl rounded-tl-md bg-paper-warm px-4 py-3.5 text-[14px] leading-relaxed text-ink ring-1 ring-line/70">
+              <blockquote className="mt-4 rounded-2xl rounded-tl-md bg-white/45 px-4 py-3.5 text-[14px] leading-relaxed text-ink ring-1 ring-line/70">
                 <Quote className="mb-2 h-4 w-4 text-brand/50" aria-hidden />
                 <p className="whitespace-pre-line">{order.notes}</p>
               </blockquote>
             ) : (
-              <div className="mt-4 rounded-2xl border border-dashed border-line-strong bg-paper-warm/60 px-4 py-6 text-center">
+              <div className="mt-4 rounded-2xl border border-dashed border-line-strong bg-white/35 px-4 py-6 text-center">
                 <p className="text-sm font-semibold text-ink">No notes on this order.</p>
                 <p className="mt-1 text-xs text-muted">Add a cake message, allergy note or delivery detail.</p>
                 <Button variant="secondary" size="sm" className="mt-3 rounded-full" onClick={() => setEditOpen(true)}>
@@ -708,7 +708,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
         {/* Side column */}
         <aside className="min-w-0 space-y-5">
           {/* Customer */}
-          <section className="rounded-[1.6rem] border border-line/80 bg-paper p-5 shadow-card">
+          <section className="rounded-[1.6rem] glass-card p-5">
             <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-faint">Customer</p>
             <div className="mt-3.5 flex items-center gap-3.5">
               <Avatar name={order.customer_name} size="lg" tone="warm" />
@@ -746,7 +746,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
               </p>
             )}
 
-            <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-paper-warm px-3.5 py-3 ring-1 ring-line/60">
+            <div className="mt-4 flex items-start gap-2.5 rounded-2xl bg-white/45 px-3.5 py-3 ring-1 ring-line/60">
               <CalendarDays className="mt-0.5 h-4 w-4 shrink-0 text-brand" aria-hidden />
               <div className="min-w-0">
                 <p className="text-[10px] font-bold uppercase tracking-[0.14em] text-faint">Delivery / pickup</p>
@@ -759,7 +759,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
           </section>
 
           {/* WhatsApp composer */}
-          <section className="rounded-[1.6rem] border border-line/80 bg-paper p-5 shadow-card">
+          <section className="rounded-[1.6rem] glass-card p-5">
             <div className="flex items-center justify-between gap-3">
               <div className="flex items-center gap-2.5">
                 <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-[#e3f4ea] text-[#1f8f55]">
@@ -810,7 +810,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
           </section>
 
           {/* Order info */}
-          <section className="rounded-[1.6rem] border border-line/80 bg-paper p-5 shadow-card">
+          <section className="rounded-[1.6rem] glass-card p-5">
             <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-faint">Order details</p>
             <dl className="mt-3 space-y-2.5 text-[13px]">
               <div className="flex items-center justify-between gap-4">

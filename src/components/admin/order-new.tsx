@@ -146,7 +146,7 @@ async function prepareScreenshot(file: File): Promise<{ file: File; previewUrl: 
 
 function SampleChatMock({ dimmed = false }: { dimmed?: boolean }) {
   return (
-    <div className="relative overflow-hidden rounded-[1.8rem] bg-[#0b141a] p-3 shadow-card">
+    <div className="relative overflow-hidden rounded-[1.8rem] bg-[#0b141a] p-3">
       <div className="rounded-[1.3rem] bg-[#111b21]">
         <div className="flex items-center gap-2.5 border-b border-white/[0.06] px-3 py-2.5">
           <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#c84b2c] text-xs font-bold text-white">
@@ -203,7 +203,7 @@ function ScanningPanel({
         {sample ? (
           <SampleChatMock dimmed />
         ) : (
-          <div className="relative overflow-hidden rounded-[1.8rem] border border-line bg-espresso p-2 shadow-card">
+          <div className="relative overflow-hidden rounded-[1.8rem] border border-line bg-espresso p-2">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={previewUrl ?? undefined} alt="Uploaded chat screenshot" className="max-h-[440px] w-full rounded-[1.3rem] object-contain" />
             <div className="absolute inset-2 overflow-hidden rounded-[1.3rem]" aria-hidden>
@@ -528,8 +528,8 @@ export function OrderNew() {
                 className={cn(
                   "flex flex-col items-center justify-center rounded-[1.8rem] border-2 border-dashed px-5 py-10 text-center transition-all duration-200 sm:px-8 sm:py-12",
                   dragActive
-                    ? "border-brand bg-brand-soft/50 shadow-card"
-                    : "border-line-strong bg-paper/70 hover:border-brand/45 hover:bg-paper",
+                    ? "border-brand bg-brand-soft/50"
+                    : "border-white/70 bg-white/45 hover:border-brand/45 hover:bg-white/70",
                 )}
               >
                 <span
@@ -565,7 +565,7 @@ export function OrderNew() {
                 </p>
               </div>
 
-              <aside className="rounded-[1.8rem] border border-line/80 bg-paper p-5 shadow-card sm:p-6">
+              <aside className="rounded-[1.8rem] glass-card p-5 sm:p-6">
                 <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-faint">For a clean read</p>
                 <h3 className="mt-1.5 font-display text-[1.35rem] font-semibold leading-tight text-ink">
                   What makes a good screenshot?
@@ -598,13 +598,13 @@ export function OrderNew() {
           ) : null}
 
           {phase === "scanning" ? (
-            <div className="rounded-[1.8rem] border border-line/80 bg-paper p-5 shadow-card sm:p-7">
+            <div className="rounded-[1.8rem] glass-card p-5 sm:p-7">
               <ScanningPanel previewUrl={previewUrl} sample={samplePreview} stepIndex={scanStep} />
             </div>
           ) : null}
 
           {phase === "error" ? (
-            <div className="rounded-[1.8rem] border border-[#f0c9c3] bg-paper p-6 text-center shadow-card sm:p-10">
+            <div className="rounded-[1.8rem] glass-card border border-[#f0c9c3]/70 p-6 text-center sm:p-10">
               <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#fbe4e1] text-[#a33a2c]">
                 <CircleAlert className="h-6 w-6" aria-hidden />
               </span>
@@ -632,7 +632,7 @@ export function OrderNew() {
           {phase === "done" && parsed && initial ? (
             <>
               {/* Extraction result bar */}
-              <div className="rounded-[1.8rem] border border-line/80 bg-paper p-4 shadow-card sm:p-5">
+              <div className="rounded-[1.8rem] glass-card p-4 sm:p-5">
                 <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
                   <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-espresso">
                     {samplePreview ? (

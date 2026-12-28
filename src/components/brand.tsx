@@ -54,7 +54,7 @@ export function BakeryMark({
 }) {
   const tones = {
     brand: "bg-brand text-white",
-    paper: "bg-paper text-brand ring-1 ring-line",
+    paper: "glass-chip text-brand",
     dark: "bg-espresso text-paper",
   };
   return (

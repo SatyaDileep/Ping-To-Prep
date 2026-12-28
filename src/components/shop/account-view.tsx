@@ -70,7 +70,7 @@ export function AccountView() {
                 </Link>
               }
             />
-            <div className="mt-4 rounded-3xl border border-line/80 bg-paper p-5 shadow-card">
+            <div className="mt-4 rounded-3xl glass-card p-5">
               <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-start gap-3">
                   <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand">
@@ -90,7 +90,7 @@ export function AccountView() {
         ) : (
           <div className="mt-8 space-y-5">
 
-            <section className="relative overflow-hidden rounded-[2rem] border border-line/80 bg-paper p-5 shadow-card sm:p-7">
+            <section className="relative overflow-hidden rounded-[2rem] glass-card p-5 sm:p-7">
               <div className="pointer-events-none absolute -right-16 -top-20 h-56 w-56 rounded-full bg-brand-soft/70" aria-hidden />
               <div className="relative flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
                 <div className="flex items-center gap-4">
@@ -132,7 +132,7 @@ export function AccountView() {
             </section>
 
             <div className="grid gap-5 md:grid-cols-2">
-              <section className="rounded-[2rem] border border-line/80 bg-paper p-5 shadow-card sm:p-6">
+              <section className="rounded-[2rem] glass-card p-5 sm:p-6">
                 <div className="flex items-start gap-3">
                   <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-sage-soft text-sage">
                     <Smartphone className="h-5 w-5" aria-hidden />
@@ -165,7 +165,7 @@ export function AccountView() {
                 )}
               </section>
 
-              <section className="rounded-[2rem] border border-line/80 bg-paper p-5 shadow-card sm:p-6">
+              <section className="rounded-[2rem] glass-card p-5 sm:p-6">
                 <div className="flex items-start gap-3">
                   <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand-soft text-brand">
                     <Sparkles className="h-5 w-5" aria-hidden />
@@ -177,17 +177,17 @@ export function AccountView() {
                     </p>
                   </div>
                 </div>
-                <div className="mt-4 divide-y divide-line/70 overflow-hidden rounded-2xl bg-paper-warm/70 ring-1 ring-line/60">
-                  <Link href="/" className="flex items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-ink transition hover:bg-paper">
+                <div className="mt-4 divide-y divide-line/70 overflow-hidden rounded-2xl bg-white/40 ring-1 ring-line/60">
+                  <Link href="/" className="flex items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-ink transition hover:bg-white/40">
                     Browse the menu
                     <ArrowRight className="h-4 w-4 text-faint" aria-hidden />
                   </Link>
-                  <Link href="/orders" className="flex items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-ink transition hover:bg-paper">
+                  <Link href="/orders" className="flex items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-ink transition hover:bg-white/40">
                     My orders
                     <ArrowRight className="h-4 w-4 text-faint" aria-hidden />
                   </Link>
                   {user.role === "admin" ? (
-                    <Link href="/admin/finances" className="flex items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-ink transition hover:bg-paper">
+                    <Link href="/admin/finances" className="flex items-center justify-between gap-3 px-4 py-3.5 text-sm font-semibold text-ink transition hover:bg-white/40">
                       Revenue & expenses
                       <ArrowRight className="h-4 w-4 text-faint" aria-hidden />
                     </Link>

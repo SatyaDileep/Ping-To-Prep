@@ -73,3 +73,40 @@ export function buildWhatsAppUrl(order: Order, kind: WhatsAppMessageKind) {
 export function whatsappShareUrl(text: string) {
   return `https://wa.me/?text=${encodeURIComponent(text)}`;
 }
+
+export interface CustomerOrderMessageInput {
+  customerName: string;
+  customerPhone: string;
+  deliveryLabel: string;
+  notes: string;
+  lines: Array<{ name: string; variantLabel: string; quantity: number; unitPrice: number }>;
+  subtotal: number;
+}
+
+export function buildCustomerOrderMessage(input: CustomerOrderMessageInput) {
+  const items = input.lines
+    .map(
+      (line) =>
+        `• ${line.quantity}× ${line.name} (${line.variantLabel}) — ${formatINR(line.unitPrice * line.quantity)}`,
+    )
+    .join("\n");
+  const parts = [
+    `Hi ${BUSINESS.ownerFirstName}, I'd like to place an order.`,
+    "",
+    items,
+    "",
+    `Estimated total: ${formatINR(input.subtotal)}`,
+    `Preferred time: ${input.deliveryLabel}`,
+    `Name: ${input.customerName}`,
+    `My WhatsApp: ${input.customerPhone}`,
+  ];
+  if (input.notes.trim()) parts.push(`Notes: ${input.notes.trim()}`);
+  parts.push("", `Sent from ${BUSINESS.name}`);
+  return parts.join("\n");
+}
+
+export function buildCustomerOrderUrl(message: string) {
+  const phone = BUSINESS.whatsapp;
+  const base = phone ? `https://wa.me/${phone}` : "https://wa.me/";
+  return `${base}?text=${encodeURIComponent(message)}`;
+}

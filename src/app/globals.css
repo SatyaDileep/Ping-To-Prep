@@ -45,6 +45,11 @@
 
   body {
     background-color: var(--color-cream);
+    background-image:
+      radial-gradient(58rem 40rem at 6% -8%, rgba(200, 75, 44, 0.18), transparent 62%),
+      radial-gradient(48rem 36rem at 104% 4%, rgba(215, 163, 73, 0.22), transparent 60%),
+      radial-gradient(46rem 40rem at 48% 112%, rgba(63, 108, 85, 0.16), transparent 62%);
+    background-attachment: fixed;
     color: var(--color-ink);
     font-family: var(--font-sans);
     font-feature-settings: "ss01" on, "cv11" on;
@@ -129,6 +134,74 @@
 
 .pb-safe-nav {
   padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ------------------------------------------------------------------ */
+/* Glass material                                                      */
+/* ------------------------------------------------------------------ */
+
+@utility glass-card {
+  background: linear-gradient(148deg, rgba(255, 255, 255, 0.8) 0%, rgba(255, 255, 255, 0.52) 100%);
+  -webkit-backdrop-filter: blur(22px) saturate(160%);
+  backdrop-filter: blur(22px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.72);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.88),
+    0 1px 2px rgba(34, 27, 22, 0.04),
+    0 22px 46px -28px rgba(34, 27, 22, 0.34);
+}
+
+@utility glass-soft {
+  background: rgba(255, 255, 255, 0.44);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  backdrop-filter: blur(14px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.6);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.75);
+}
+
+@utility glass-nav {
+  background: rgba(255, 253, 249, 0.68);
+  -webkit-backdrop-filter: blur(26px) saturate(180%);
+  backdrop-filter: blur(26px) saturate(180%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.95),
+    0 1px 2px rgba(34, 27, 22, 0.05),
+    0 20px 44px -24px rgba(34, 27, 22, 0.38);
+}
+
+@utility glass-dark {
+  background: linear-gradient(158deg, rgba(48, 38, 31, 0.86) 0%, rgba(31, 25, 21, 0.74) 100%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  backdrop-filter: blur(26px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.14),
+    0 26px 56px -26px rgba(14, 10, 8, 0.62);
+}
+
+@utility glass-input {
+  background: rgba(255, 255, 255, 0.62);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85), 0 1px 2px rgba(34, 27, 22, 0.04);
+}
+
+@utility glass-chip {
+  background: rgba(255, 255, 255, 0.62);
+  -webkit-backdrop-filter: blur(16px) saturate(160%);
+  backdrop-filter: blur(16px) saturate(160%);
+  border: 1px solid rgba(255, 255, 255, 0.75);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.9), 0 6px 16px -12px rgba(34, 27, 22, 0.45);
+}
+
+@utility glass-pill-dark {
+  background: linear-gradient(160deg, rgba(44, 35, 29, 0.9), rgba(31, 25, 21, 0.82));
+  -webkit-backdrop-filter: blur(18px) saturate(150%);
+  backdrop-filter: blur(18px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 20px 40px -18px rgba(20, 15, 12, 0.6);
 }
 
 .grain {

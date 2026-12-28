@@ -10,7 +10,7 @@ export default function NotFound() {
       <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-brand-soft/80 blur-2xl" aria-hidden />
       <div className="pointer-events-none absolute -bottom-28 -left-20 h-80 w-80 rounded-full bg-amber-soft/70 blur-2xl" aria-hidden />
 
-      <div className="relative w-full max-w-lg rounded-[2.2rem] border border-line/80 bg-paper p-7 text-center shadow-lift sm:p-10">
+      <div className="relative w-full max-w-lg rounded-[2.2rem] glass-card p-7 text-center shadow-lift sm:p-10">
         <div className="flex items-center justify-center gap-2.5">
           <BrandMark className="h-10 w-10" />
           <span className="font-display text-[1.6rem] font-semibold leading-none tracking-[-0.035em] text-ink">{BUSINESS.name}</span>

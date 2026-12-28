@@ -111,7 +111,7 @@ function ChartTooltip({
 }) {
   if (!active || !payload || payload.length === 0) return null;
   return (
-    <div className="min-w-[168px] rounded-2xl border border-line bg-paper/95 px-3.5 py-3 text-xs shadow-[0_18px_40px_-18px_rgba(34,27,22,0.45)] backdrop-blur">
+    <div className="min-w-[168px] rounded-2xl border border-line bg-white/65 px-3.5 py-3 text-xs shadow-[0_18px_40px_-18px_rgba(34,27,22,0.45)] backdrop-blur">
       <p className="mb-2 text-[10.5px] font-bold uppercase tracking-[0.14em] text-faint">{label}</p>
       <ul className="space-y-1.5">
         {payload.map((entry) => (
@@ -497,7 +497,7 @@ export function FinanceDashboard() {
       />
 
       {/* Period switcher */}
-      <div className="mt-6 flex flex-col gap-3 rounded-[1.5rem] border border-line/80 bg-paper p-3 shadow-card sm:flex-row sm:items-center sm:justify-between sm:p-3.5">
+      <div className="mt-6 flex flex-col gap-3 rounded-[1.5rem] glass-card p-3 sm:flex-row sm:items-center sm:justify-between sm:p-3.5">
         <Segmented value={period} onChange={changePeriod} options={PERIOD_OPTIONS} />
         <p className="flex items-center gap-2 px-1.5 text-xs font-medium text-muted sm:px-2">
           <CalendarDays className="h-3.5 w-3.5 text-brand" aria-hidden />
@@ -535,7 +535,7 @@ export function FinanceDashboard() {
             <span
               className={cn(
                 "mt-3 inline-flex items-center rounded-full px-2.5 py-1 text-[11px] font-bold",
-                summary.margin >= 0 ? "bg-paper/80 text-sage" : "bg-[#fbe4e1] text-[#a33a2c]",
+                summary.margin >= 0 ? "bg-white/60 text-sage" : "bg-[#fbe4e1] text-[#a33a2c]",
               )}
             >
               {summary.revenue > 0 ? `${summary.margin.toFixed(0)}% estimated margin` : "No revenue yet"}
@@ -553,7 +553,7 @@ export function FinanceDashboard() {
 
       {/* Chart + category split */}
       <div className="mt-5 grid gap-5 xl:grid-cols-[minmax(0,1.62fr)_minmax(300px,1fr)] xl:items-start">
-        <section className="min-w-0 rounded-[1.7rem] border border-line/80 bg-paper p-4 shadow-card sm:p-6">
+        <section className="min-w-0 rounded-[1.7rem] glass-card p-4 sm:p-6">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
               <h2 className="font-display text-[1.5rem] font-semibold leading-tight tracking-[-0.02em] text-ink sm:text-[1.7rem]">
@@ -606,8 +606,8 @@ export function FinanceDashboard() {
               </ResponsiveContainer>
             </div>
           ) : (
-            <div className="mt-5 flex h-[260px] flex-col items-center justify-center rounded-2xl border border-dashed border-line-strong bg-paper-warm/60 px-6 text-center sm:h-[300px]">
-              <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-paper text-brand shadow-sm ring-1 ring-line">
+            <div className="mt-5 flex h-[260px] flex-col items-center justify-center rounded-2xl border border-dashed border-line-strong bg-white/35 px-6 text-center sm:h-[300px]">
+              <span className="inline-flex h-12 w-12 items-center justify-center glass-chip rounded-2xl text-brand">
                 <ChartColumn className="h-5 w-5" aria-hidden />
               </span>
               <p className="mt-4 font-display text-xl font-semibold text-ink">Quiet period so far.</p>
@@ -625,7 +625,7 @@ export function FinanceDashboard() {
 
         <div className="min-w-0 space-y-5">
           {/* Category split */}
-          <section className="rounded-[1.7rem] border border-line/80 bg-paper p-5 shadow-card">
+          <section className="rounded-[1.7rem] glass-card p-5">
             <h2 className="font-display text-[1.4rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
               Spending by category
             </h2>
@@ -665,7 +665,7 @@ export function FinanceDashboard() {
                 </div>
               </>
             ) : (
-              <div className="mt-4 rounded-2xl border border-dashed border-line-strong bg-paper-warm/60 px-4 py-6 text-center">
+              <div className="mt-4 rounded-2xl border border-dashed border-line-strong bg-white/35 px-4 py-6 text-center">
                 <p className="text-sm font-semibold text-ink">No spending logged yet.</p>
                 <p className="mt-1 text-xs leading-relaxed text-muted">
                   Log what you buy to see spending by category.
@@ -684,7 +684,7 @@ export function FinanceDashboard() {
           </section>
 
           {/* Profit by order */}
-          <section className="overflow-hidden rounded-[1.7rem] border border-line/80 bg-paper shadow-card">
+          <section className="overflow-hidden rounded-[1.7rem] glass-card">
             <div className="flex items-center justify-between gap-3 px-5 pt-5">
               <h2 className="font-display text-[1.4rem] font-semibold leading-tight tracking-[-0.02em] text-ink">
                 Profit by order
@@ -711,7 +711,7 @@ export function FinanceDashboard() {
                     <li key={order.id}>
                       <Link
                         href={`/admin/orders/${order.id}`}
-                        className="group flex items-center gap-3 px-5 py-3.5 transition hover:bg-paper-warm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/35"
+                        className="group flex items-center gap-3 px-5 py-3.5 transition hover:bg-white/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/35"
                       >
                         <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-brand-soft font-display text-sm font-semibold text-brand-dark">
                           {firstName(order.customer_name).charAt(0).toUpperCase()}
@@ -778,14 +778,14 @@ export function FinanceDashboard() {
             }
           />
         ) : (
-          <div className="overflow-hidden rounded-[1.6rem] border border-line/80 bg-paper shadow-card">
+          <div className="overflow-hidden rounded-[1.6rem] glass-card">
             <ul className="divide-y divide-line/70">
               {sortedExpenses.map((expense) => {
                 const meta = EXPENSE_CATEGORY_META[expense.category];
                 const linkedOrder = expense.linked_order_id ? orderById.get(expense.linked_order_id) : undefined;
                 const linkedIngredient = expense.ingredient_id ? ingredientById.get(expense.ingredient_id) : undefined;
                 return (
-                  <li key={expense.id} className="flex flex-col gap-3 p-4 transition hover:bg-paper-warm/50 sm:flex-row sm:items-center sm:gap-4 sm:px-5">
+                  <li key={expense.id} className="flex flex-col gap-3 p-4 transition hover:bg-white/30 sm:flex-row sm:items-center sm:gap-4 sm:px-5">
                     <div className="flex min-w-0 flex-1 items-start gap-3.5">
                       <span
                         className="mt-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl"
@@ -862,7 +862,7 @@ export function FinanceDashboard() {
                 );
               })}
             </ul>
-            <div className="flex items-center justify-between gap-4 border-t border-line/70 bg-paper-warm/70 px-5 py-3.5">
+            <div className="flex items-center justify-between gap-4 border-t border-line/70 bg-white/40 px-5 py-3.5">
               <span className="text-xs font-medium text-muted">
                 {pluralize(sortedExpenses.length, "expense")} in {range.label}
               </span>

@@ -66,7 +66,7 @@ export function Button({
 /* ------------------------------------------------------------------ */
 
 const controlBase =
-  "w-full rounded-2xl border border-line bg-paper text-[15px] text-ink placeholder:text-faint transition duration-200 focus:border-brand/55 focus:outline-none focus:ring-4 focus:ring-brand/10 disabled:cursor-not-allowed disabled:opacity-60";
+  "glass-input w-full rounded-2xl text-[15px] text-ink placeholder:text-faint transition duration-200 focus:border-brand/55 focus:outline-none focus:ring-4 focus:ring-brand/12 disabled:cursor-not-allowed disabled:opacity-60";
 
 export function Input({
   className,
@@ -183,7 +183,7 @@ const badgeTones: Record<BadgeTone, string> = {
   amber: "bg-amber-soft text-amber",
   sky: "bg-sky text-[#2e5f88]",
   berry: "bg-berry-soft text-berry",
-  outline: "border border-line bg-paper text-muted",
+  outline: "glass-chip text-muted",
 };
 
 export function Badge({
@@ -198,7 +198,7 @@ export function Badge({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold leading-none tracking-[0.01em]",
+        "inline-flex items-center gap-1.5 rounded-full border border-white/70 bg-white/60 px-2.5 py-1 text-[11px] font-semibold leading-none tracking-[0.01em] shadow-[inset_0_1px_0_rgba(255,255,255,0.8)] backdrop-blur-md",
         badgeTones[tone],
         className,
       )}
@@ -334,12 +334,12 @@ export function EmptyState({
   return (
     <div
       className={cn(
-        "flex flex-col items-center justify-center rounded-3xl border border-dashed border-line-strong/80 bg-paper-warm/60 px-6 text-center",
+        "flex flex-col items-center justify-center rounded-3xl border border-dashed border-line-strong/80 bg-white/35 px-6 text-center",
         compact ? "py-8" : "py-12",
         className,
       )}
     >
-      <span className="mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-paper text-brand shadow-[0_8px_18px_-12px_rgba(34,27,22,0.3)] ring-1 ring-line">
+      <span className="glass-chip mb-4 inline-flex h-12 w-12 items-center justify-center rounded-2xl text-brand">
         <Icon className="h-5 w-5" aria-hidden />
       </span>
       <h3 className="font-display text-xl font-semibold text-ink">{title}</h3>
@@ -418,7 +418,7 @@ export function Sheet({
       <button
         type="button"
         aria-label="Close dialog"
-        className="absolute inset-0 animate-fade-in cursor-default bg-espresso/45 backdrop-blur-[3px]"
+        className="absolute inset-0 animate-fade-in cursor-default bg-espresso/35 backdrop-blur-md"
         onClick={onClose}
         tabIndex={-1}
       />
@@ -429,7 +429,7 @@ export function Sheet({
         aria-labelledby={titleId}
         tabIndex={-1}
         className={cn(
-          "relative z-10 flex max-h-[93dvh] w-full animate-sheet-up flex-col overflow-hidden rounded-t-[2rem] bg-paper shadow-[0_30px_80px_-20px_rgba(20,15,12,0.55)] outline-none sm:max-h-[88dvh] sm:animate-scale-in sm:rounded-[2rem]",
+          "glass-nav relative z-10 flex max-h-[93dvh] w-full animate-sheet-up flex-col overflow-hidden rounded-t-[2.25rem] outline-none sm:max-h-[88dvh] sm:animate-scale-in sm:rounded-[2.25rem]",
           sheetSizes[size],
         )}
       >
@@ -464,7 +464,7 @@ export function Sheet({
         </div>
 
         {footer ? (
-          <footer className="shrink-0 border-t border-line/80 bg-paper/95 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 backdrop-blur sm:px-7 sm:pb-5">
+          <footer className="shrink-0 border-t border-white/60 bg-white/40 px-5 pb-[max(1rem,env(safe-area-inset-bottom))] pt-4 backdrop-blur-xl sm:px-7 sm:pb-5">
             {footer}
           </footer>
         ) : (
@@ -549,7 +549,7 @@ export function Segmented<T extends string>({
     <div
       role="tablist"
       className={cn(
-        "inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-2xl bg-[#ebe4da] p-1 no-scrollbar",
+        "glass-soft inline-flex max-w-full items-center gap-1 overflow-x-auto rounded-full p-1 no-scrollbar",
         className,
       )}
     >
@@ -567,8 +567,8 @@ export function Segmented<T extends string>({
               "inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
               size === "md" ? "h-9 px-3.5 text-[13px]" : "h-8 px-3 text-xs",
               active
-                ? "bg-paper text-ink shadow-[0_2px_8px_rgba(34,27,22,0.1)]"
-                : "text-muted hover:text-ink",
+                ? "bg-espresso text-paper shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_8px_18px_-10px_rgba(31,25,21,0.6)]"
+                : "text-muted hover:bg-white/55 hover:text-ink",
             )}
           >
             {Icon ? <Icon className="h-3.5 w-3.5" aria-hidden /> : null}

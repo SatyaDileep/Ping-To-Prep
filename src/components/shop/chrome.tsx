@@ -5,19 +5,18 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
   ArrowRight,
-  ClipboardList,
+  ChefHat,
   Croissant,
   Lock,
   ShoppingCart,
   Smartphone,
-  User,
 } from "lucide-react";
 import { toast } from "sonner";
 import { BakeryMark, BusinessName, ProofLockup } from "@/components/brand";
-import { Avatar, buttonStyles } from "@/components/ui";
+import { buttonStyles } from "@/components/ui";
 import { useCart } from "@/lib/cart";
 import { BUSINESS } from "@/lib/config";
-import { cn, firstName, formatINR, pluralize } from "@/lib/format";
+import { cn, formatINR, pluralize } from "@/lib/format";
 import { usePwa } from "@/lib/pwa";
 import { useStore } from "@/lib/store";
 
@@ -86,7 +85,7 @@ export function InstallAppButton({
       type="button"
       onClick={() => void handleInstall()}
       className={cn(
-        "inline-flex h-9 items-center justify-center gap-1.5 rounded-full border border-line bg-paper px-2.5 text-xs font-semibold text-ink shadow-sm transition hover:border-line-strong hover:bg-paper-warm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
+        "inline-flex h-9 items-center justify-center gap-1.5 rounded-full glass-chip px-2.5 text-xs font-semibold text-ink shadow-sm transition hover:border-line-strong hover:bg-white/45 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
         className,
       )}
       aria-label="Install app"
@@ -126,11 +125,11 @@ export function PublicHeader() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 border-b border-line/60 bg-cream/95 transition-transform duration-300 ease-out will-change-transform",
-        hide ? "-translate-y-full" : "translate-y-0",
+        "sticky top-0 z-40 px-3 pt-3 transition-transform duration-300 ease-out will-change-transform sm:px-5",
+        hide ? "-translate-y-[130%]" : "translate-y-0",
       )}
     >
-      <div className="mx-auto flex h-[66px] max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
+      <div className="glass-nav mx-auto flex h-[58px] max-w-6xl items-center justify-between gap-3 rounded-full pl-3 pr-2 sm:pl-4 sm:pr-2.5">
         <Link
           href="/"
           className="group flex min-w-0 items-center gap-2.5 rounded-full focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
@@ -140,19 +139,25 @@ export function PublicHeader() {
           <BusinessName />
         </Link>
 
-        <div className="flex shrink-0 items-center gap-2">
-          <InstallAppButton />
-          {user ? (
+        <div className="flex shrink-0 items-center gap-1.5">
+          {user?.role === "admin" ? (
             <Link
-              href="/account"
-              className="inline-flex h-9 items-center gap-2 rounded-full border border-line bg-paper pl-1 pr-1 text-xs font-semibold text-ink shadow-sm transition hover:border-line-strong sm:pr-3"
+              href="/admin"
+              aria-label="Open dashboard"
+              className={buttonStyles({ variant: "dark", size: "sm", className: "rounded-full px-3.5" })}
             >
-              <Avatar name={user.name} src={user.avatar_url} size="xs" />
-              <span className="hidden sm:inline">{firstName(user.name)}</span>
+              <ChefHat className="h-4 w-4 text-gold" aria-hidden />
+              <span className="hidden sm:inline">Dashboard</span>
             </Link>
           ) : (
-            <Link href="/login" className={buttonStyles({ variant: "secondary", size: "sm", className: "rounded-full px-4" })}>
-              Sign in
+            <Link
+              href="/login"
+              aria-label="Owner login"
+              title="Owner login"
+              className={buttonStyles({ variant: "secondary", size: "sm", className: "rounded-full px-3.5" })}
+            >
+              <Lock className="h-4 w-4 text-brand" aria-hidden />
+              <span className="hidden sm:inline">Owner login</span>
             </Link>
           )}
         </div>
@@ -163,35 +168,41 @@ export function PublicHeader() {
 
 export function ShopBottomNav() {
   const pathname = usePathname();
+  const { user } = useStore();
+  const isAdmin = user?.role === "admin";
   const items = [
     { href: "/", label: "Menu", icon: Croissant, active: pathname === "/" },
-    { href: "/orders", label: "My orders", icon: ClipboardList, active: pathname.startsWith("/orders") },
-    { href: "/account", label: "Account", icon: User, active: pathname.startsWith("/account") },
+    {
+      href: isAdmin ? "/admin" : "/login",
+      label: isAdmin ? "Dashboard" : "Owner login",
+      icon: isAdmin ? ChefHat : Lock,
+      active: pathname.startsWith("/login") || pathname.startsWith("/admin"),
+    },
   ];
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-line/80 bg-paper/95 shadow-[0_-10px_30px_-20px_rgba(34,27,22,0.3)] backdrop-blur-xl md:hidden"
-      aria-label="Customer navigation"
+      className="pb-safe fixed inset-x-0 bottom-0 z-40 px-4 pb-3 md:hidden"
+      aria-label="Bakery navigation"
     >
-      <div className="pb-safe mx-auto grid h-[64px] max-w-md grid-cols-3">
+      <div className="glass-nav mx-auto grid h-[60px] max-w-[260px] grid-cols-2 gap-1 rounded-full p-1.5">
         {items.map((item) => {
           const Icon = item.icon;
           return (
             <Link
               key={item.href}
               href={item.href}
+              aria-label={item.label}
               className={cn(
-                "relative flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-brand/35",
-                item.active ? "text-brand" : "text-muted hover:text-ink",
+                "relative flex items-center justify-center gap-2 rounded-full text-[12px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35",
+                item.active
+                  ? "bg-espresso text-paper shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_10px_20px_-12px_rgba(31,25,21,0.7)]"
+                  : "text-muted hover:bg-white/60 hover:text-ink",
               )}
               aria-current={item.active ? "page" : undefined}
             >
-              {item.active ? (
-                <span className="absolute top-0 h-[3px] w-8 rounded-b-full bg-brand" aria-hidden />
-              ) : null}
-              <Icon className={cn("h-[21px] w-[21px]", item.active && "fill-brand/10")} strokeWidth={item.active ? 2.2 : 1.9} aria-hidden />
-              {item.label}
+              <Icon className={cn("h-[19px] w-[19px]", item.active ? "text-gold" : "")} strokeWidth={item.active ? 2.2 : 1.9} aria-hidden />
+              <span>{item.label}</span>
             </Link>
           );
         })}
@@ -207,9 +218,9 @@ export function CartBar() {
   if (!hydrated || count === 0 || isCheckoutOpen || pathname !== "/") return null;
 
   return (
-    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(64px+env(safe-area-inset-bottom)+12px)] z-40 px-3 md:bottom-6 md:px-0">
-      <div className="pointer-events-auto mx-auto flex max-w-lg animate-rise items-center gap-3 rounded-[1.55rem] bg-espresso p-2 pl-3.5 text-paper shadow-float">
-        <span className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-brand text-white">
+    <div className="pointer-events-none fixed inset-x-0 bottom-[calc(76px+env(safe-area-inset-bottom)+14px)] z-40 px-3 md:bottom-6 md:px-0">
+      <div className="glass-pill-dark pointer-events-auto mx-auto flex max-w-lg animate-rise items-center gap-3 rounded-full p-2 pl-3 text-paper">
+        <span className="relative inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-brand text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">
           <ShoppingCart className="h-5 w-5" aria-hidden />
           <span className="absolute -right-1.5 -top-1.5 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-gold px-1 text-[10px] font-bold text-espresso">
             {count}
@@ -224,9 +235,10 @@ export function CartBar() {
         <button
           type="button"
           onClick={openCheckout}
-          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-[1.15rem] bg-brand px-4 text-sm font-semibold text-white transition hover:bg-brand-dark active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-b from-[#d65a39] to-brand px-4 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] transition hover:from-brand hover:to-brand-dark active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
         >
-          Review order
+          <span className="hidden sm:inline">Review order</span>
+          <span className="sm:hidden">Review</span>
           <ArrowRight className="h-4 w-4" aria-hidden />
         </button>
       </div>
@@ -254,12 +266,17 @@ export function ShopFooter({ year }: { year: number }) {
           <Link href="/" className="text-muted transition hover:text-ink">
             Menu
           </Link>
-          <Link href="/orders" className="text-muted transition hover:text-ink">
-            My orders
-          </Link>
-          {showOwnerLink ? (
+          {user?.role === "admin" ? (
             <Link
               href="/admin"
+              className="inline-flex items-center gap-1.5 rounded-full bg-espresso px-4 py-2 text-xs text-paper transition hover:bg-espresso-soft"
+            >
+              <ChefHat className="h-3.5 w-3.5 text-gold" aria-hidden />
+              Dashboard
+            </Link>
+          ) : showOwnerLink ? (
+            <Link
+              href="/login"
               className="inline-flex items-center gap-1.5 rounded-full bg-espresso px-4 py-2 text-xs text-paper transition hover:bg-espresso-soft"
             >
               <Lock className="h-3.5 w-3.5 text-gold" aria-hidden />

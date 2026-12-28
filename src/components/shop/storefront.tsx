@@ -27,10 +27,10 @@ function HeroVisual() {
     <div className="relative mx-auto w-full max-w-[470px] lg:mr-0">
       <div className="absolute -right-5 top-8 hidden h-40 w-40 rounded-full bg-brand/10 sm:block" aria-hidden />
       <div className="grain absolute -left-6 bottom-12 hidden h-36 w-36 rounded-[2rem] opacity-20 sm:block" aria-hidden />
-      <div className="relative aspect-[5/4] overflow-hidden rounded-[2.2rem] bg-cream-deep shadow-lift sm:aspect-[4/3] lg:aspect-[4/5] lg:rounded-t-[13rem] lg:rounded-b-[2.6rem]">
+      <div className="relative aspect-[5/4] overflow-hidden rounded-[2.2rem] bg-cream-deep ring-1 ring-white/60 shadow-lift sm:aspect-[4/3] lg:aspect-[4/5] lg:rounded-t-[13rem] lg:rounded-b-[2.6rem]">
         <Image
-          src="/images/menu/hero-cake.jpg"
-          alt="A handcrafted brownie box from Uma's Bakehub"
+          src="/images/menu/egg-fudgy-brownie.png"
+          alt="Fresh brownies from Uma's Bakehub"
           fill
           preload
           fetchPriority="high"
@@ -39,7 +39,7 @@ function HeroVisual() {
         />
         <div className="absolute inset-0 bg-gradient-to-t from-espresso/35 via-transparent to-transparent" aria-hidden />
         <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3 sm:bottom-6 sm:left-6 sm:right-6">
-          <div className="rounded-2xl border border-white/50 bg-paper/95 px-4 py-3 shadow-lift backdrop-blur">
+          <div className="glass-chip rounded-2xl px-4 py-3">
             <div className="flex items-center gap-2.5">
               <span className="inline-flex h-9 w-9 items-center justify-center rounded-xl bg-brand-soft text-brand">
                 <Croissant className="h-[18px] w-[18px]" aria-hidden />
@@ -50,7 +50,7 @@ function HeroVisual() {
               </div>
             </div>
           </div>
-          <span className="hidden rounded-full bg-paper/90 px-3 py-1.5 text-[11px] font-semibold text-ink shadow-sm backdrop-blur sm:inline-flex lg:mb-14">
+          <span className="hidden rounded-full bg-white/70 px-3 py-1.5 text-[11px] font-semibold text-ink shadow-sm backdrop-blur sm:inline-flex lg:mb-14">
             Made to order · {BUSINESS.city}
           </span>
         </div>
@@ -96,7 +96,7 @@ function MenuCard({
 
   return (
     <article
-      className="group flex animate-rise flex-col overflow-hidden rounded-[1.75rem] border border-line/80 bg-paper shadow-card transition duration-300 hover:-translate-y-1 hover:shadow-lift"
+      className="group flex animate-rise flex-col overflow-hidden rounded-[1.75rem] glass-card transition duration-300 hover:-translate-y-1 hover:shadow-lift"
       style={{ animationDelay: `${Math.min(index, 6) * 55}ms` }}
     >
       <div className="relative aspect-[4/3] overflow-hidden bg-cream-deep">
@@ -117,11 +117,11 @@ function MenuCard({
           </div>
         )}
         <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
-          <span className="rounded-full bg-paper/92 px-2.5 py-1.5 text-[11px] font-semibold leading-none text-ink shadow-sm backdrop-blur">
+          <span className="rounded-full bg-white/70 px-2.5 py-1.5 text-[11px] font-semibold leading-none text-ink shadow-sm backdrop-blur">
             {item.category}
           </span>
           {available ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-paper/92 px-2.5 py-1.5 text-[11px] font-semibold leading-none text-sage shadow-sm backdrop-blur">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/70 px-2.5 py-1.5 text-[11px] font-semibold leading-none text-sage shadow-sm backdrop-blur">
               <span className="h-1.5 w-1.5 rounded-full bg-sage" aria-hidden />
               Available
             </span>
@@ -157,7 +157,7 @@ function MenuCard({
                     "inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
                     active
                       ? "border-ink bg-ink text-paper shadow-sm"
-                      : "border-line bg-paper text-muted hover:border-line-strong hover:text-ink",
+                      : "glass-chip text-muted hover:border-line-strong hover:text-ink",
                   )}
                 >
                   {variant.label}
@@ -210,7 +210,7 @@ function MenuSkeleton() {
   return (
     <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
       {[0, 1, 2, 3, 4, 5].map((item) => (
-        <div key={item} className="overflow-hidden rounded-[1.75rem] border border-line/70 bg-paper">
+        <div key={item} className="glass-card overflow-hidden rounded-[1.75rem]">
           <Skeleton className="aspect-[4/3] rounded-none" />
           <div className="space-y-3 p-5">
             <div className="flex justify-between gap-4">
@@ -249,11 +249,6 @@ export function Storefront() {
     () => (activeCategory === "All" ? visibleMenu : visibleMenu.filter((item) => item.category === activeCategory)),
     [visibleMenu, activeCategory],
   );
-  const lastUpdated = useMemo(() => {
-    if (visibleMenu.length === 0) return null;
-    return visibleMenu.reduce((latest, item) => (item.updated_at > latest ? item.updated_at : latest), visibleMenu[0].updated_at);
-  }, [visibleMenu]);
-
   return (
     <>
       <PublicHeader />
@@ -266,31 +261,31 @@ export function Storefront() {
             <div className="relative z-10">
               <div className="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-muted">
                 <span className="h-px w-7 bg-brand" aria-hidden />
-                Small-batch bakery · {BUSINESS.city}
+                {BUSINESS.ownerName}&apos;s home kitchen · {BUSINESS.city}
               </div>
               <h1 className="mt-5 font-display text-[2.85rem] font-semibold leading-[0.98] tracking-[-0.035em] text-ink min-[390px]:text-[3.2rem] sm:text-[4.3rem] lg:text-[4.55rem]">
-                Baked slowly.
+                Hi, I&apos;m {BUSINESS.ownerFirstName}.
                 <br />
-                <span className="font-light italic text-brand">Made for your moments.</span>
+                <span className="font-light italic text-brand">I bake from my home.</span>
               </h1>
               <p className="mt-5 max-w-[30rem] text-[15px] leading-relaxed text-muted sm:text-base">
-                Brownies, blondies and little indulgences — handmade in small batches, the morning of your delivery.
-                Browse the menu, send a request, and Uma takes it from there.
+                Brownies and blondies, baked in small batches in my own kitchen. Pick your favourites, add your
+                details, and send the order to me on WhatsApp. I&apos;ll confirm the rest personally.
               </p>
 
               <div className="mt-7 flex flex-wrap items-center gap-3">
                 <a href="#menu" className={buttonStyles({ size: "lg", className: "group rounded-full px-6" })}>
-                  Explore the menu
+                  See the menu
                   <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden />
                 </a>
                 <a href="#how" className={buttonStyles({ variant: "ghost", size: "lg", className: "rounded-full px-4" })}>
-                  How ordering works
+                  How it works
                   <ArrowRight className="h-4 w-4" aria-hidden />
                 </a>
               </div>
 
               <div className="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-medium text-muted">
-                {["Baked fresh to order", "Confirmations on WhatsApp", "Pickup or delivery"].map((point) => (
+                {["Small batches, baked to order", "Order on WhatsApp", "Pickup or delivery"].map((point) => (
                   <span key={point} className="inline-flex items-center gap-1.5">
                     <span className="inline-flex h-4 w-4 items-center justify-center rounded-full bg-sage-soft text-sage">
                       <Check className="h-2.5 w-2.5" strokeWidth={3} aria-hidden />
@@ -306,7 +301,7 @@ export function Storefront() {
         </section>
 
         {/* Ticker strip */}
-        <div className="border-y border-line/70 bg-espresso text-paper">
+        <div className="glass-pill-dark mx-3 my-2 rounded-full text-paper sm:mx-5">
           <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-center gap-x-7 gap-y-2 px-4 py-3.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-paper/75 sm:px-6 lg:px-8">
             <span className="inline-flex items-center gap-2">
               <Sparkles className="h-3.5 w-3.5 text-gold" aria-hidden />
@@ -315,7 +310,7 @@ export function Storefront() {
             <span className="hidden h-1 w-1 rounded-full bg-gold/70 sm:block" aria-hidden />
             <span>No payment until confirmed</span>
             <span className="hidden h-1 w-1 rounded-full bg-gold/70 sm:block" aria-hidden />
-            <span className="hidden sm:inline">Custom messages welcome</span>
+            <span className="hidden sm:inline">Order on WhatsApp</span>
           </div>
         </div>
 
@@ -326,12 +321,12 @@ export function Storefront() {
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand">The menu</p>
                 <h2 className="mt-2.5 max-w-xl font-display text-[2.1rem] font-semibold leading-[1.04] text-ink sm:text-[2.6rem]">
-                  Pick your next little celebration.
+                  Pick your favourites.
                 </h2>
               </div>
               <p className="max-w-[15rem] text-xs leading-relaxed text-muted sm:text-right">
                 {visibleMenu.length > 0
-                  ? `${visibleMenu.length} bakes on the menu${lastUpdated ? ` · updated ${new Date(lastUpdated).toLocaleDateString("en-IN", { day: "numeric", month: "short" })}` : ""}`
+                  ? `${visibleMenu.length} bakes on the menu`
                   : "The menu is being freshly prepared."}
               </p>
             </Reveal>
@@ -351,7 +346,7 @@ export function Storefront() {
                       "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
                       active
                         ? "border-espresso bg-espresso text-paper shadow-[0_8px_18px_-10px_rgba(34,27,22,0.6)]"
-                        : "border-line bg-paper text-muted hover:border-line-strong hover:text-ink",
+                        : "glass-chip text-muted hover:border-line-strong hover:text-ink",
                     )}
                   >
                     {entry}
@@ -389,13 +384,13 @@ export function Storefront() {
         </section>
 
         {/* How it works */}
-        <section id="how" className="mt-20 scroll-mt-20 bg-espresso py-14 text-paper sm:py-16">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+        <section id="how" className="mt-20 scroll-mt-24 px-3 sm:px-5">
+          <div className="glass-dark mx-auto max-w-6xl rounded-[2.5rem] px-5 py-12 text-paper sm:px-10 sm:py-14">
             <Reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
               <div>
-                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold">How ordering works</p>
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-gold">How it works</p>
                 <h2 className="mt-2.5 max-w-2xl font-display text-[2.1rem] font-semibold leading-[1.05] text-paper sm:text-[2.65rem]">
-                  From craving to warm box, in three easy steps.
+                  Ordering takes under a minute.
                 </h2>
               </div>
               <a href="#menu" className={buttonStyles({ variant: "secondary", size: "md", className: "shrink-0 self-start rounded-full border-white/15 bg-white/[0.06] text-paper shadow-none hover:border-white/30 hover:bg-white/[0.1] sm:self-auto" })}>
@@ -410,19 +405,19 @@ export function Storefront() {
                   step: "01",
                   icon: Croissant,
                   title: "Pick your bakes",
-                  body: "Choose your favourites, the right size, and a date that works. Your bag stays with you while you browse.",
+                  body: "Choose your favourites and add them to your bag. No account needed.",
                 },
                 {
                   step: "02",
                   icon: MessageCircle,
-                  title: "Send a request",
-                  body: "Sign in with Google and tell Uma about the occasion, cake message or delivery notes. It takes under a minute.",
+                  title: "Add your details",
+                  body: "Tell Uma your name, WhatsApp number and when you would like your order.",
                 },
                 {
                   step: "03",
                   icon: Check,
-                  title: "Confirm on WhatsApp",
-                  body: "Uma checks her schedule, approves the order and messages you on WhatsApp with the final total and timing.",
+                  title: "Send on WhatsApp",
+                  body: "One tap opens WhatsApp with your order ready to send. Uma confirms the total and timing there.",
                 },
               ].map((item) => {
                 const Icon = item.icon;

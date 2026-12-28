@@ -122,7 +122,7 @@ function VariantSummary({ item, showProfit }: { item: MenuItem; showProfit: bool
         ];
 
   return (
-    <ul className="mt-3.5 divide-y divide-line/60 overflow-hidden rounded-2xl bg-paper-warm ring-1 ring-line/70">
+    <ul className="mt-3.5 divide-y divide-line/60 overflow-hidden rounded-2xl bg-white/45 ring-1 ring-line/70">
       {variants.map((variant) => {
         const cost = variant.base_estimated_cost ?? 0;
         const margin = marginFor(variant.selling_price, cost);
@@ -186,7 +186,7 @@ function MenuItemCard({
   return (
     <article
       className={cn(
-        "group flex flex-col overflow-hidden rounded-[1.7rem] border border-line/80 bg-paper shadow-card transition duration-200 hover:shadow-lift",
+        "group flex flex-col overflow-hidden rounded-[1.7rem] glass-card transition duration-200 hover:shadow-lift",
         archived && "opacity-80",
       )}
     >
@@ -443,7 +443,7 @@ function MenuItemSheet({
     >
       <div className="space-y-5">
         {/* Preview strip */}
-        <div className="flex items-center gap-4 rounded-[1.4rem] bg-paper-warm p-3.5 ring-1 ring-line/70">
+        <div className="flex items-center gap-4 rounded-[1.4rem] bg-white/45 p-3.5 ring-1 ring-line/70">
           <div className="relative h-20 w-24 shrink-0 overflow-hidden rounded-2xl bg-cream-deep">
             <Image src={previewImage} alt="" fill sizes="96px" className="object-cover" />
           </div>
@@ -574,7 +574,7 @@ function MenuItemSheet({
               const costError = errors[`variant-${variant.key}-cost`];
               const stats = variantStats[index];
               return (
-                <li key={variant.key} className="rounded-[1.3rem] border border-line/80 bg-paper-warm/60 p-3 sm:p-3.5">
+                <li key={variant.key} className="rounded-[1.3rem] glass-soft p-3 sm:p-3.5">
                   <div className="grid gap-3 sm:grid-cols-[minmax(0,1.25fr)_minmax(0,0.85fr)_minmax(0,0.85fr)_auto] sm:items-start">
                     <Field label="Size / pack" error={labelError}>
                       <Input
@@ -711,7 +711,7 @@ function MenuItemSheet({
           </div>
         </section>
 
-        <div className="flex items-center justify-between gap-4 rounded-2xl border border-line/80 bg-paper-warm px-4 py-3.5">
+        <div className="flex items-center justify-between gap-4 rounded-2xl glass-soft px-4 py-3.5">
           <div>
             <p className="text-[13px] font-semibold text-ink">Available to order today</p>
             <p className="mt-0.5 text-xs leading-relaxed text-muted">
@@ -846,7 +846,7 @@ export function MenuManager() {
             Avg. margin {stats.avgMargin.toFixed(0)}%
           </span>
         ) : null}
-        <label className="ml-auto inline-flex cursor-pointer items-center gap-2 rounded-full border border-line bg-paper px-3 py-1.5 text-muted">
+        <label className="ml-auto inline-flex cursor-pointer items-center gap-2 rounded-full glass-chip px-3 py-1.5 text-muted">
           <Switch checked={showProfit} onChange={setShowProfit} label="Show estimated profit and cost" />
           Show profit
         </label>
@@ -867,7 +867,7 @@ export function MenuManager() {
                   "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-4 text-[13px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
                   active
                     ? "border-espresso bg-espresso text-paper"
-                    : "border-line bg-paper text-muted hover:border-line-strong hover:text-ink",
+                    : "glass-chip text-muted hover:border-line-strong hover:text-ink",
                 )}
               >
                 {entry.label}
@@ -934,7 +934,7 @@ export function MenuManager() {
             count={archivedItems.length}
             subtitle="Hidden from the storefront and from new orders. Restore any item whenever it's back for the season."
           />
-          <div className="overflow-hidden rounded-[1.6rem] border border-line/80 bg-paper shadow-card">
+          <div className="overflow-hidden rounded-[1.6rem] glass-card">
             <ul className="divide-y divide-line/70">
               {archivedItems.map((item) => {
                 const image = item.image_url || FALLBACK_IMAGE;
