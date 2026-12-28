@@ -44,7 +44,7 @@ const TABS: Array<{ id: TabId; label: string; icon: typeof Inbox; match: (order:
       order.status === "in_progress" ||
       order.status === "dispatched",
   },
-  { id: "pending", label: "Pending", icon: Clock, match: (order) => order.status === "pending" },
+  { id: "pending", label: "Leads", icon: Clock, match: (order) => order.status === "pending" },
   { id: "completed", label: "Completed", icon: CircleCheck, match: (order) => order.status === "completed" },
   {
     id: "closed",
@@ -249,7 +249,7 @@ export function OrdersList() {
               : tab === "open"
                 ? "No open orders right now."
                 : tab === "pending"
-                  ? "No pending requests."
+                  ? "No leads right now."
                   : tab === "completed"
                     ? "No completed orders yet."
                     : tab === "closed"
@@ -308,7 +308,7 @@ export function OrdersList() {
               const itemCount = order.items_json.reduce((sum, item) => sum + item.quantity, 0);
 
               const statusIconMeta: Record<OrderStatus, { icon: typeof Clock; className: string; label: string }> = {
-                pending: { icon: Clock, className: "bg-amber-soft text-amber", label: "Pending approval" },
+                pending: { icon: Clock, className: "bg-amber-soft text-amber", label: "Lead" },
                 approved: { icon: Check, className: "bg-sage-soft text-sage", label: "Approved" },
                 in_progress: { icon: ChefHat, className: "bg-brand-soft text-brand", label: "In the oven" },
                 dispatched: { icon: Send, className: "bg-espresso text-gold", label: "Dispatched" },
@@ -321,7 +321,7 @@ export function OrdersList() {
 
               const nextAction: { status: OrderStatus; label: string } | null =
                 order.status === "pending"
-                  ? { status: "approved", label: "Approve" }
+                  ? { status: "approved", label: "Confirm" }
                   : order.status === "approved"
                     ? { status: "in_progress", label: "Bake" }
                     : order.status === "in_progress"
@@ -340,6 +340,11 @@ export function OrdersList() {
                       : order.status === "completed"
                         ? "completed"
                         : null;
+
+              const itemLabel =
+                itemCount > 0 ? `${itemCount} ${itemCount === 1 ? "item" : "items"}` : "Lead";
+              const priceLabel =
+                order.status === "pending" && order.total_price === 0 ? "TBD" : formatINR(order.total_price);
 
               return (
                 <li
@@ -366,7 +371,7 @@ export function OrdersList() {
                         {order.customer_name}
                       </Link>
                       <p className="mt-0.5 truncate text-xs text-muted">
-                        {itemCount} {itemCount === 1 ? "item" : "items"}
+                        {itemLabel}
                         <span className="md:hidden">
                           {" "}
                           ·{" "}
@@ -377,7 +382,7 @@ export function OrdersList() {
                       </p>
                     </div>
                     <p className="shrink-0 font-display text-[1.12rem] font-semibold tabular-nums text-ink md:hidden">
-                      {formatINR(order.total_price)}
+                      {priceLabel}
                     </p>
                   </div>
 
@@ -396,7 +401,7 @@ export function OrdersList() {
 
                   {/* Col 3 (desktop): Total */}
                   <p className="hidden text-right font-display text-[1.15rem] font-semibold tabular-nums text-ink md:block">
-                    {formatINR(order.total_price)}
+                    {priceLabel}
                   </p>
 
                   {/* Row 2 / Col 4: Compact actions */}

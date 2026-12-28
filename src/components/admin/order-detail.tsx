@@ -59,7 +59,7 @@ import {
 } from "@/lib/whatsapp";
 
 const STEP_LABELS: Partial<Record<(typeof ORDER_FLOW)[number], string>> = {
-  pending: "Requested",
+  pending: "Lead",
   approved: "Approved",
   in_progress: "In the kitchen",
   dispatched: "Dispatched",
@@ -67,7 +67,7 @@ const STEP_LABELS: Partial<Record<(typeof ORDER_FLOW)[number], string>> = {
 };
 
 const NEXT_STEP: Partial<Record<OrderStatus, { status: OrderStatus; label: string; icon: typeof Check }>> = {
-  pending: { status: "approved", label: "Approve", icon: Check },
+  pending: { status: "approved", label: "Confirm", icon: Check },
   approved: { status: "in_progress", label: "Start baking", icon: ChefHat },
   in_progress: { status: "dispatched", label: "Dispatch", icon: Send },
   dispatched: { status: "completed", label: "Complete", icon: Check },

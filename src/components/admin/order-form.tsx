@@ -195,7 +195,8 @@ export function OrderForm({
   const totalTouched = totalText.trim() !== "";
   const orderTotal = totalTouched ? Math.max(0, toNumber(totalText)) : subtotal;
   const itemCount = lines.reduce((sum, line) => sum + Math.max(1, line.quantity), 0);
-  const status = initial?.status ?? defaultStatus;
+  const [status, setStatus] = useState<"pending" | "approved">(initial?.status ?? defaultStatus);
+  const isLead = status === "pending";
 
   function clearError(key: string) {
     setErrors((current) => {
@@ -266,29 +267,38 @@ export function OrderForm({
 
   function validate() {
     const next: Record<string, string> = {};
-    if (lines.length === 0) next.lines = "Tap at least one bake to add it to the order.";
-    lines.forEach((line) => {
-      if (line.name.trim().length < 1) next[`line-${line.key}-name`] = "Name this item.";
-      if (line.unit_price <= 0) next[`line-${line.key}-price`] = "Add a price above ₹0.";
-    });
-    if (name.trim().length < 2) next.name = "Add the customer's name.";
-    if (!validPhone(phone)) next.phone = "Enter a WhatsApp number with 10–13 digits.";
-    if (!date) next.date = "Pick a delivery date.";
-    if (!time) next.time = "Pick a delivery time.";
-    if (totalTouched && (!Number.isFinite(Number(totalText)) || Number(totalText) <= 0)) {
-      next.total = "Enter a valid total, or clear it to use the items total.";
-    } else if (orderTotal <= 0) {
-      next.total = "Add a bake with a price to set the order total.";
+    if (!isLead) {
+      if (lines.length === 0) next.lines = "Add at least one item.";
+      lines.forEach((line) => {
+        if (line.name.trim().length < 1) next[`line-${line.key}-name`] = "Name this item.";
+        if (line.unit_price <= 0) next[`line-${line.key}-price`] = "Add a price above ₹0.";
+      });
+      if (!validPhone(phone)) next.phone = "Enter a 10–13 digit WhatsApp number.";
+      if (totalTouched && (!Number.isFinite(Number(totalText)) || Number(totalText) <= 0)) {
+        next.total = "Enter a valid total.";
+      } else if (orderTotal <= 0) {
+        next.total = "Add an item with a price.";
+      }
+    } else {
+      lines.forEach((line) => {
+        if (line.name.trim().length < 1) next[`line-${line.key}-name`] = "Name this item.";
+      });
+      if (phone.trim().length > 0 && !validPhone(phone)) {
+        next.phone = "Enter a 10–13 digit number or leave blank.";
+      }
     }
+    if (name.trim().length < 2) next.name = isLead ? "Add a name or short label for this lead." : "Add the customer's name.";
+    if (!date) next.date = "Pick a date.";
+    if (!time) next.time = "Pick a time.";
     if (extraText.trim() !== "" && (!Number.isFinite(Number(extraText)) || Number(extraText) < 0)) {
       next.extra = "Extra cost can't be negative.";
     }
-    if (notes.length > 800) next.notes = "Please keep notes under 800 characters.";
+    if (notes.length > 800) next.notes = "Keep notes under 800 characters.";
 
     setErrors(next);
     const firstKey = Object.keys(next)[0];
     if (firstKey) {
-      toast.error("Almost there — one detail needs a look.", { description: next[firstKey] });
+      toast.error(next[firstKey]);
       const fieldId = firstKey === "name" ? "order-name" : firstKey === "phone" ? "order-phone" : null;
       if (fieldId) window.setTimeout(() => document.getElementById(fieldId)?.focus(), 40);
     }
@@ -321,12 +331,14 @@ export function OrderForm({
         extra_cost: Math.round(extraCost * 100) / 100,
         notes: notes.trim(),
       });
-      toast.success(`${name.trim().split(/\s+/)[0]}'s order is on the board.`, {
-        description: "You can start baking it from Today.",
-      });
+      toast.success(
+        isLead
+          ? `${name.trim().split(/\s+/)[0]} saved to Leads.`
+          : `${name.trim().split(/\s+/)[0]}'s order added.`,
+      );
       onSaved(order);
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Couldn't save the order. Please try again.");
+      toast.error(error instanceof Error ? error.message : "Couldn't save. Please try again.");
     } finally {
       setSaving(false);
     }
@@ -335,16 +347,59 @@ export function OrderForm({
   const deliveryIso = combineLocalDateTime(date, time);
   const deliveryValid = date && time && !Number.isNaN(new Date(deliveryIso).getTime());
   const priorityColor =
-    date === todayKey ? "text-[#a33a2c]" : date === tomorrowKey ? "text-amber" : "text-muted";
+    date === todayKey ? "text-brand-dark" : date === tomorrowKey ? "text-amber" : "text-muted";
 
   return (
     <div className="space-y-4">
+      {/* Type switch: Confirmed order vs Probable lead */}
+      <div className="flex items-center justify-between gap-3 rounded-[1.4rem] glass-card px-4 py-3 sm:px-5">
+        <div className="min-w-0">
+          <p className="text-[13px] font-semibold text-ink">{isLead ? "Probable lead" : "Confirmed order"}</p>
+          <p className="text-[11.5px] text-muted">
+            {isLead ? "Phone & items optional · review under Leads" : "Goes straight onto your baking queue"}
+          </p>
+        </div>
+        <div className="inline-flex shrink-0 items-center gap-0.5 rounded-full bg-cream-deep p-1" role="radiogroup" aria-label="Order type">
+          <button
+            type="button"
+            role="radio"
+            aria-checked={!isLead}
+            onClick={() => {
+              setStatus("approved");
+              setErrors({});
+            }}
+            className={cn(
+              "inline-flex h-8 items-center rounded-full px-3 text-xs font-semibold transition-colors duration-150",
+              !isLead ? "bg-paper text-ink shadow-sm" : "text-muted hover:text-ink",
+            )}
+          >
+            Order
+          </button>
+          <button
+            type="button"
+            role="radio"
+            aria-checked={isLead}
+            onClick={() => {
+              setStatus("pending");
+              setErrors({});
+            }}
+            className={cn(
+              "inline-flex h-8 items-center rounded-full px-3 text-xs font-semibold transition-colors duration-150",
+              isLead ? "bg-amber-soft text-amber shadow-sm" : "text-muted hover:text-ink",
+            )}
+          >
+            Lead
+          </button>
+        </div>
+      </div>
+
       {/* 1 — Items */}
       <section className="rounded-[1.6rem] glass-card p-4 sm:p-6">
         <div className="flex items-center justify-between gap-3">
           <div>
-            <h2 className="font-display text-[1.35rem] font-semibold leading-none text-ink">Add bakes</h2>
-            <p className="mt-1.5 text-xs text-muted">Tap a bake to add it. Tap again for more.</p>
+            <h2 className="font-display text-[1.25rem] font-semibold leading-none text-ink">
+              Items {isLead ? <span className="ml-1 font-sans text-xs font-medium text-faint">(optional)</span> : null}
+            </h2>
           </div>
           {lines.length > 0 ? (
             <span className="rounded-full bg-cream px-3 py-1.5 text-xs font-semibold tabular-nums text-muted">
@@ -624,7 +679,7 @@ export function OrderForm({
             </div>
           </Field>
 
-          <Field label="WhatsApp number" htmlFor="order-phone" error={errors.phone}>
+          <Field label="WhatsApp number" htmlFor="order-phone" optional={isLead} error={errors.phone}>
             <div className="relative">
               <Phone className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden />
               <Input
@@ -653,7 +708,7 @@ export function OrderForm({
                 setNotes(event.target.value);
                 clearError("notes");
               }}
-              placeholder="Cake message, allergies, pickup or delivery instructions…"
+              placeholder={isLead ? "e.g. Suresh's friend, confirm flavour on Thursday…" : "Cake message, allergies, pickup or delivery instructions…"}
               maxLength={850}
               invalid={Boolean(errors.notes)}
               className="min-h-[80px]"
@@ -673,7 +728,7 @@ export function OrderForm({
           <span>
             <span className="block text-[13px] font-semibold text-ink">Adjust price or add extra cost</span>
             <span className="mt-0.5 block text-xs text-muted">
-              {totalTouched ? `Total set to ${formatINR(orderTotal)}` : `Total follows the bakes · ${formatINR(subtotal)}`}
+              {totalTouched ? `Total set to ${formatINR(orderTotal)}` : `Total follows items · ${formatINR(subtotal)}`}
               {extraCost > 0 ? ` · extra cost ${formatINR(extraCost)}` : ""}
             </span>
           </span>
@@ -688,7 +743,7 @@ export function OrderForm({
               label="Order total (₹)"
               htmlFor="order-total"
               error={errors.total}
-              hint={totalTouched ? `Bakes add up to ${formatINR(subtotal)}.` : "Leave empty to use the bakes total."}
+              hint={totalTouched ? `Items add up to ${formatINR(subtotal)}.` : "Leave empty to auto-calculate."}
             >
               <div className="relative">
                 <IndianRupee className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-faint" aria-hidden />
@@ -745,10 +800,10 @@ export function OrderForm({
       <section className="sticky bottom-[calc(76px+env(safe-area-inset-bottom))] z-20 flex items-center justify-between gap-3 rounded-full border border-line/80 bg-paper/95 p-2 pl-5 shadow-lift backdrop-blur-md lg:bottom-4">
         <div className="min-w-0 leading-tight">
           <p className="font-display text-[1.45rem] font-semibold tabular-nums text-ink">
-            {formatINR(orderTotal)}
+            {isLead && orderTotal === 0 ? "Lead" : formatINR(orderTotal)}
           </p>
           <p className="truncate text-[11px] text-muted">
-            {pluralize(itemCount, "item")}
+            {itemCount > 0 ? pluralize(itemCount, "item") : "Tentative"}
             {deliveryValid ? ` · ${date === todayKey ? "today" : date === tomorrowKey ? "tomorrow" : toDateInput(deliveryIso)}` : ""}
           </p>
         </div>
@@ -760,7 +815,7 @@ export function OrderForm({
           ) : null}
           <Button size="lg" loading={saving} onClick={() => void handleSave()} className="h-11 rounded-full px-6">
             {!saving ? <Save className="h-4 w-4" aria-hidden /> : null}
-            {saving ? "Saving…" : saveLabel}
+            {saving ? "Saving…" : isLead ? "Save lead" : saveLabel}
           </Button>
         </div>
       </section>

@@ -25,9 +25,9 @@ Read the full product vision and PRD in [docs/VISION.md](docs/VISION.md).
 ### Owner Studio (`/admin`)
 No top header bar on mobile — navigation lives in a sleek, GPU-composited bottom glass dock (`Today`, `Orders`, `Menu`, `Stock`, `Money`) with an integrated **`+` New order** button and subtle nudge pills for today's active orders and pending approvals.
 
-- **Today (`/admin`)**: Current day, tomorrow, and upcoming orders only (no backward clutter). Calm cards with status, time, call button, items, next-stage action (`Approve` → `Start baking` → `Dispatch` → `Complete`), and one-tap WhatsApp **Notify**.
-- **Orders (`/admin/orders`)**: Open orders grouped into **Needs approval**, **In the oven**, **Confirmed**, and **Out for delivery**, sorted soonest first, with search and status tabs.
-- **New Order (`/admin/orders/new`)**: Fast manual entry plus **WhatsApp Screenshot Import** powered by Gemini vision (`/api/parse-order`). Extracted fields pre-fill the editable form and are never auto-saved.
+- **Today (`/admin`)**: Current day, tomorrow, and upcoming orders only (no backward clutter). Calm cards with status, time, call button, items, next-stage action (`Confirm` → `Start baking` → `Dispatch` → `Complete`), and one-tap WhatsApp **Notify**.
+- **Orders (`/admin/orders`)**: Compact, icon-led list (`Open`, `Leads`, `Completed`, `Closed`, `All`) with search, one-tap status progression, `WA` updates, call, and notes.
+- **New Order (`/admin/orders/new`)**: **Voice-to-Order** (tap-to-speak in EN / HI / TE with live transcript, Gemini multilingual audio translation when configured, and instant browser fallback) + fast **Manual** entry. Supports both confirmed **Orders** and tentative word-of-mouth **Leads** (phone & items optional) and never auto-saves.
 - **Menu (`/admin/menu`)**: Manage items, photos, variants, one-tap availability toggles, archive/restore, and an optional **Cost & profit** toggle for private margins.
 - **Stock (`/admin/inventory`)**: Lightweight ingredient tracker with one-tap `In stock` / `Low` / `Out` toggles and a **Shopping list** ready to copy or share on WhatsApp.
 - **Money (`/admin/finances`)**: Three sharp numbers (**Revenue**, **Spent**, **Est. profit**), a clean **Revenue vs. spent** chart, expense logging, and CSV exports tucked neatly at the bottom.

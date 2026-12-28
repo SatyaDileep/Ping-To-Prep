@@ -17,29 +17,31 @@ export const PARSED_ORDER_JSON_SCHEMA = {
     "custom_notes",
     "quoted_price",
     "confidence",
+    "is_lead",
+    "transcript",
   ],
   properties: {
     customer_name: {
       type: ["string", "null"],
-      description: "Customer or contact name exactly as visible in the chat or header.",
+      description: "Customer or contact name mentioned. Null if not stated.",
     },
     phone: {
       type: ["string", "null"],
-      description: "Phone number visible in the chat, digits only if possible. Null if not visible.",
+      description: "Phone number mentioned, digits only if possible. Null if not stated.",
     },
     items: {
       type: "array",
       maxItems: 10,
-      description: "Every baked good or product the customer is ordering or confirming.",
+      description: "Every baked good or product being ordered, requested, or tentatively enquired about.",
       items: {
         type: "object",
         additionalProperties: false,
         required: ["item_name", "quantity_or_weight", "quantity", "notes"],
         properties: {
-          item_name: { type: "string", description: "Item name as written in the chat." },
+          item_name: { type: "string", description: "Item name translated to English, close to bakery menu wording." },
           quantity_or_weight: {
             type: "string",
-            description: "Weight or pack size mentioned, e.g. '1 kg', '2 boxes', 'box of 6'.",
+            description: "Weight or pack size mentioned, e.g. '500 g', '1 kg', 'box of 6'.",
           },
           quantity: {
             type: "integer",
@@ -62,16 +64,25 @@ export const PARSED_ORDER_JSON_SCHEMA = {
     custom_notes: {
       type: ["string", "null"],
       description:
-        "All customization, cake message, dietary requests, delivery instructions and other important context, verbatim where possible.",
+        "All customization, cake message, dietary requests, delivery instructions and word-of-mouth context in English.",
     },
     quoted_price: {
       type: ["number", "null"],
-      description: "Total amount quoted or agreed in INR as a plain number. Null if no total is visible.",
+      description: "Total amount quoted or agreed in INR as a plain number. Null if no total is mentioned.",
     },
     confidence: {
       type: "string",
       enum: ["high", "medium", "low"],
       description: "How confident you are in the extraction.",
+    },
+    is_lead: {
+      type: "boolean",
+      description:
+        "True if this is a probable order, word-of-mouth lead, enquiry, 'maybe', 'might want', or unconfirmed request. False if clearly a confirmed order.",
+    },
+    transcript: {
+      type: ["string", "null"],
+      description: "Clean English transcript (translated if spoken in Telugu, Hindi, Tamil, or Hinglish).",
     },
   },
 } as const;
@@ -105,9 +116,11 @@ export const parsedOrderSchema = z.object({
   custom_notes: z.string().trim().nullable().catch(null),
   quoted_price: z.coerce.number().min(0).max(10_000_000).nullable().catch(null),
   confidence: z.enum(["high", "medium", "low"]).catch("medium"),
+  is_lead: z.boolean().catch(false).optional(),
+  transcript: z.string().trim().nullable().catch(null).optional(),
 });
 
-export function buildOcrPrompt(now = new Date(), timeZone = "Asia/Kolkata") {
+function dateContext(now: Date, timeZone: string) {
   const dateLabel = new Intl.DateTimeFormat("en-CA", {
     timeZone,
     year: "numeric",
@@ -121,6 +134,40 @@ export function buildOcrPrompt(now = new Date(), timeZone = "Asia/Kolkata") {
     hour12: false,
   }).format(now);
   const weekday = new Intl.DateTimeFormat("en-US", { timeZone, weekday: "long" }).format(now);
+  return { dateLabel, timeLabel, weekday };
+}
+
+export function buildVoicePrompt(
+  menuNames: string[] = [],
+  transcriptHint = "",
+  now = new Date(),
+  timeZone = "Asia/Kolkata",
+) {
+  const { dateLabel, timeLabel, weekday } = dateContext(now, timeZone);
+  const menuBlock =
+    menuNames.length > 0 ? `\nCurrent bakery menu items:\n${menuNames.map((name) => `- ${name}`).join("\n")}\n` : "";
+  const hintBlock = transcriptHint.trim() ? `\nSpoken text / note:\n"""${transcriptHint.trim()}"""\n` : "";
+
+  return `You transcribe, translate (to English if spoken in Telugu, Hindi, Hinglish, Tamil, or any other Indian language), and extract a structured bakery order OR probable word-of-mouth lead for a small home bakery in Hyderabad, India.
+
+Current date and time in ${timeZone}: ${weekday}, ${dateLabel}, ${timeLabel}.
+${menuBlock}${hintBlock}
+Rules:
+1. Extract only what was spoken or written. Never invent phone numbers, prices, or names.
+2. transcript: return a clean, concise English version of what the baker said.
+3. is_lead: set true if the baker mentions a lead, probable order, word of mouth, enquiry, "maybe", "might want", "asking", "will confirm", or unconfirmed interest. Set false when it sounds like a firm order.
+4. items: list every baked good mentioned (even tentative items for a lead). Match item_name closely to the menu list above when possible (pay special attention to egg vs eggless, fudgy vs cakey, brownie vs blondie). Default quantity to 1 when unstated.
+5. delivery_date: resolve phrases like "today", "tomorrow", "day after tomorrow", "Friday", "this weekend" using today's date above. Return YYYY-MM-DD only or null if not stated.
+6. delivery_time: return 24-hour HH:mm if stated ("5 pm" -> "17:00", "morning" -> "10:00", "afternoon" -> "14:00", "evening" -> "17:00", "night" -> "19:00"). Null if not stated.
+7. quoted_price: total INR amount mentioned as a plain number, or null if not stated.
+8. custom_notes: keep dietary requests, flavours, gift/packaging requests, delivery area, cake writing, or lead follow-up context in English.
+9. confidence: high when key details are clear; medium if some fields are missing; low if unclear or very brief.
+
+Return JSON only, matching the schema.`;
+}
+
+export function buildOcrPrompt(now = new Date(), timeZone = "Asia/Kolkata") {
+  const { dateLabel, timeLabel, weekday } = dateContext(now, timeZone);
 
   return `You extract a structured order from ONE WhatsApp chat screenshot for a small home bakery in India.
 
@@ -129,14 +176,16 @@ Current date and time in ${timeZone}: ${weekday}, ${dateLabel}, ${timeLabel}.
 Rules:
 1. Read only what is visible in the image. Never invent names, prices, dates or items.
 2. Use null for any missing scalar field and [] when no ordered items are visible.
-3. customer_name: prefer the contact name in the chat header; otherwise a name clearly mentioned in the conversation. If the header is a phone number only, use the name mentioned in the chat if present.
-4. phone: extract a visible phone number as digits (keep leading + if shown). Do not guess digits.
-5. items: list every product being ordered or confirmed. Ignore products that are merely being asked about ("do you have...?") unless the customer clearly orders/confirms them. Keep item_name close to the chat wording. quantity_or_weight should copy the weight/size/pack wording (e.g. "1 kg", "box of 6", "2 boxes"). quantity is the number of units: a 1 kg cake is quantity 1; "2 boxes of brownies" is quantity 2.
-6. delivery_date: resolve phrases like "tomorrow", "Saturday", "25th", "next Friday" using today's date above. Return YYYY-MM-DD only. If no date is stated or it is ambiguous, return null. Do not default to today.
-7. delivery_time: return 24-hour HH:mm only if a time is stated or unambiguous (e.g. "5 pm" -> "17:00", "evening" -> null). Do not guess.
-8. quoted_price: the total amount the customer and bakery agreed or that the bakery quoted, in INR as a number without symbols or commas (e.g. "₹1,650" -> 1650). If only a per-item price is visible and no total, return null. If multiple numbers exist, prefer the final agreed total.
-9. custom_notes: capture cake message/writing, flavour or dietary requests, theme/colour, delivery instructions and anything the kitchen must know. Preserve the customer's wording. Null if nothing relevant.
-10. confidence: high when customer, items, date and price are clear; medium when some fields are missing or require interpretation; low when the image is blurry or the conversation is ambiguous.
+3. is_lead: true if the chat is an enquiry/unconfirmed request; false if confirmed.
+4. transcript: brief English summary of the order request, or null.
+5. customer_name: prefer the contact name in the chat header; otherwise a name clearly mentioned.
+6. phone: extract a visible phone number as digits. Do not guess digits.
+7. items: list every product being ordered or confirmed. Keep item_name close to the chat wording.
+8. delivery_date: resolve relative dates using today's date above (YYYY-MM-DD).
+9. delivery_time: 24-hour HH:mm if unambiguous, else null.
+10. quoted_price: total INR as a plain number, or null.
+11. custom_notes: preserve cake message, dietary requests, and delivery instructions.
+12. confidence: high/medium/low.
 
 Return JSON only, matching the schema.`;
 }
@@ -148,17 +197,17 @@ export function createDemoParsedOrder(now = new Date()): ParsedOrder {
     tomorrow.getDate(),
   ).padStart(2, "0")}`;
   return {
-    customer_name: "Nisha Patel",
-    phone: "98450 12345",
+    customer_name: "Meera Nair",
+    phone: "98860 44521",
     items: [
-      { item_name: "Belgian chocolate cake", quantity_or_weight: "1 kg", quantity: 1, notes: null },
-      { item_name: "Butter croissants", quantity_or_weight: "box of 8", quantity: 1, notes: null },
+      { item_name: "Eggless Fudgy Brownie", quantity_or_weight: "500 g", quantity: 2, notes: null },
     ],
     delivery_date: date,
     delivery_time: "17:00",
-    custom_notes:
-      "Please write 'Happy Birthday, Aarav' on the cake. Less sugar if possible. Deliver to Indiranagar.",
-    quoted_price: 2330,
+    custom_notes: "Less sugar.",
+    quoted_price: null,
     confidence: "high",
+    is_lead: false,
+    transcript: "Order for Meera Nair, 2 eggless fudgy brownies tomorrow at 5 pm, phone 98860 44521, less sugar",
   };
 }

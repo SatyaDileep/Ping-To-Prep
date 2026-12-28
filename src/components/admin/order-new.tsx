@@ -1,21 +1,17 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState, type DragEvent } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   Check,
-  CircleAlert,
-  Clock,
-  ImagePlus,
   Keyboard,
   LoaderCircle,
-  MessageCircle,
+  Mic,
   RotateCcw,
-  ShieldCheck,
   Sparkles,
-  Upload,
+  Square,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminPageHeader } from "@/components/admin/shell";
@@ -25,23 +21,64 @@ import { cn, formatINR, toDateInput } from "@/lib/format";
 import { matchParsedItemToMenu } from "@/lib/ocr-match";
 import { useStore } from "@/lib/store";
 import type { MenuItem, ParsedOrder } from "@/lib/types";
+import { VOICE_EXAMPLES, parseOrderFromTranscript } from "@/lib/voice-order";
 
-type EntryMode = "manual" | "ocr";
-type OcrPhase = "idle" | "scanning" | "done" | "error";
+type EntryMode = "voice" | "manual";
+type LangCode = "en-IN" | "hi-IN" | "te-IN";
 
-const SCAN_STEPS = [
-  "Reading the chat…",
-  "Finding the bakes…",
-  "Matching sizes & dates…",
-  "Checking the quoted total…",
+const LANG_OPTIONS: Array<{ code: LangCode; label: string }> = [
+  { code: "en-IN", label: "EN" },
+  { code: "hi-IN", label: "HI" },
+  { code: "te-IN", label: "TE" },
 ];
 
-const OCR_ACCEPT = "image/png,image/jpeg,image/webp,image/heic,image/heif";
+interface SpeechRecognitionResultItem {
+  transcript: string;
+}
+
+interface SpeechRecognitionResultLike {
+  isFinal: boolean;
+  0: SpeechRecognitionResultItem;
+}
+
+interface SpeechRecognitionEventLike {
+  resultIndex: number;
+  results: ArrayLike<SpeechRecognitionResultLike>;
+}
+
+interface SpeechRecognitionLike {
+  lang: string;
+  continuous: boolean;
+  interimResults: boolean;
+  onresult: ((event: SpeechRecognitionEventLike) => void) | null;
+  onerror: ((event: { error: string }) => void) | null;
+  onend: (() => void) | null;
+  start: () => void;
+  stop: () => void;
+  abort: () => void;
+}
+
+type SpeechRecognitionCtor = new () => SpeechRecognitionLike;
+
+function getSpeechRecognitionCtor(): SpeechRecognitionCtor | null {
+  if (typeof window === "undefined") return null;
+  const win = window as unknown as {
+    SpeechRecognition?: SpeechRecognitionCtor;
+    webkitSpeechRecognition?: SpeechRecognitionCtor;
+  };
+  return win.SpeechRecognition ?? win.webkitSpeechRecognition ?? null;
+}
 
 function dateAfter(days: number) {
   const date = new Date();
   date.setDate(date.getDate() + days);
   return toDateInput(date);
+}
+
+function formatTimer(seconds: number) {
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  return `${m}:${String(s).padStart(2, "0")}`;
 }
 
 function buildInitialFromParsed(parsed: ParsedOrder, menu: MenuItem[]): OrderFormInitial {
@@ -50,7 +87,7 @@ function buildInitialFromParsed(parsed: ParsedOrder, menu: MenuItem[]): OrderFor
     const quantity = Math.max(1, Math.min(100, Math.round(item.quantity || 1)));
     if (match.menuItem && match.variant) {
       return {
-        key: `ocr-${index}`,
+        key: `voice-${index}`,
         menu_item_id: match.menuItem.id,
         name: match.menuItem.name,
         variant_label: match.variant.label,
@@ -60,10 +97,10 @@ function buildInitialFromParsed(parsed: ParsedOrder, menu: MenuItem[]): OrderFor
       };
     }
     return {
-      key: `ocr-${index}`,
+      key: `voice-${index}`,
       menu_item_id: null,
       name: item.item_name,
-      variant_label: item.quantity_or_weight || "Custom",
+      variant_label: item.quantity_or_weight || "Standard",
       quantity,
       unit_price: 0,
       unit_cost: 0,
@@ -92,351 +129,336 @@ function buildInitialFromParsed(parsed: ParsedOrder, menu: MenuItem[]): OrderFor
     lines,
     totalOverride: parsed.quoted_price !== null ? parsed.quoted_price : null,
     extraCost: 0,
-    status: "pending",
+    status: parsed.is_lead ? "pending" : "approved",
   };
 }
 
-function loadImage(src: string) {
-  return new Promise<HTMLImageElement>((resolve, reject) => {
-    const image = new Image();
-    image.onload = () => resolve(image);
-    image.onerror = () => reject(new Error("decode_failed"));
-    image.src = src;
-  });
-}
-
-async function prepareScreenshot(file: File): Promise<{ file: File; previewUrl: string }> {
-  const originalUrl = URL.createObjectURL(file);
-  try {
-    const image = await loadImage(originalUrl);
-    const longest = Math.max(image.naturalWidth, image.naturalHeight);
-    const needsResize = longest > 1400;
-    const needsReencode =
-      file.size > 2.2 * 1024 * 1024 || !["image/jpeg", "image/png", "image/webp"].includes(file.type);
-    if (!needsResize && !needsReencode && file.size <= 6 * 1024 * 1024) {
-      return { file, previewUrl: originalUrl };
-    }
-
-    const scale = Math.min(1, 1400 / Math.max(1, longest));
-    const width = Math.max(1, Math.round(image.naturalWidth * scale));
-    const height = Math.max(1, Math.round(image.naturalHeight * scale));
-    const canvas = document.createElement("canvas");
-    canvas.width = width;
-    canvas.height = height;
-    const context = canvas.getContext("2d");
-    if (!context) return { file, previewUrl: originalUrl };
-    context.fillStyle = "#ffffff";
-    context.fillRect(0, 0, width, height);
-    context.drawImage(image, 0, 0, width, height);
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/jpeg", 0.85));
-    if (!blob) return { file, previewUrl: originalUrl };
-    URL.revokeObjectURL(originalUrl);
-    return {
-      file: new File([blob], "screenshot.jpg", { type: "image/jpeg" }),
-      previewUrl: URL.createObjectURL(blob),
-    };
-  } catch {
-    if (file.size > 6 * 1024 * 1024) {
-      URL.revokeObjectURL(originalUrl);
-      throw new Error("That screenshot is too large to read. Please use an image under 6 MB (PNG or JPG works best).");
-    }
-    return { file, previewUrl: originalUrl };
-  }
-}
-
-function SampleChatMock({ dimmed = false }: { dimmed?: boolean }) {
-  return (
-    <div className="relative overflow-hidden rounded-[1.8rem] bg-[#0b141a] p-3">
-      <div className="rounded-[1.3rem] bg-[#111b21]">
-        <div className="flex items-center gap-2.5 border-b border-white/[0.06] px-3 py-2.5">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#5b3322] text-xs font-bold text-white">
-            NP
-          </span>
-          <div className="leading-tight">
-            <p className="text-[13px] font-semibold text-[#e9edef]">Nisha Patel</p>
-            <p className="text-[10px] text-[#8696a0]">online</p>
-          </div>
-          <span className="ml-auto text-[10px] font-medium text-[#8696a0]">WhatsApp</span>
-        </div>
-
-        <div className="space-y-2 px-3 py-3.5 text-[12.5px] leading-relaxed">
-          <div className="max-w-[88%] rounded-2xl rounded-tl-md bg-[#202c33] px-3 py-2 text-[#e9edef]">
-            Hi Uma! Can I order 2 boxes of fudgy brownies and an egg blondie for tomorrow at 5 pm? 🍫
-            <span className="ml-1.5 text-[9px] text-[#8696a0]">10:41 AM</span>
-          </div>
-          <div className="ml-auto max-w-[88%] rounded-2xl rounded-tr-md bg-[#005c4b] px-3 py-2 text-[#e9edef]">
-            Of course! That&apos;s ₹1,650. Anything else?
-            <span className="ml-1.5 text-[9px] text-[#c7d6d2]/70">10:42 AM</span>
-          </div>
-          <div className="max-w-[88%] rounded-2xl rounded-tl-md bg-[#202c33] px-3 py-2 text-[#e9edef]">
-            Yes — a box of 8 butter croissants too, please. Write &ldquo;Happy Birthday, Aarav&rdquo; on the cake. Less sugar
-            if possible, deliver to Indiranagar 😊
-            <span className="ml-1.5 text-[9px] text-[#8696a0]">10:43 AM</span>
-          </div>
-          <div className="ml-auto max-w-[88%] rounded-2xl rounded-tr-md bg-[#005c4b] px-3 py-2 text-[#e9edef]">
-            Done — ₹2,330 total. See you tomorrow at 5!
-            <span className="ml-1.5 text-[9px] text-[#c7d6d2]/70">10:44 AM</span>
-          </div>
-        </div>
-      </div>
-      {dimmed ? (
-        <div className="absolute inset-0 bg-[#0b141a]/55 backdrop-blur-[1px]" aria-hidden>
-          <span className="animate-scan absolute inset-x-5 h-[2px] rounded-full bg-[#53bdeb] shadow-[0_0_18px_4px_rgba(83,189,235,0.65)]" />
-        </div>
-      ) : null}
-    </div>
-  );
-}
-
-function ScanningPanel({
-  previewUrl,
-  sample,
-  stepIndex,
-}: {
-  previewUrl: string | null;
-  sample: boolean;
-  stepIndex: number;
-}) {
-  return (
-    <div className="grid gap-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(0,1.08fr)] lg:items-center">
-      <div className="relative mx-auto w-full max-w-[340px]">
-        {sample ? (
-          <SampleChatMock dimmed />
-        ) : (
-          <div className="relative overflow-hidden rounded-[1.8rem] border border-line bg-espresso p-2">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={previewUrl ?? undefined} alt="Uploaded chat screenshot" className="max-h-[440px] w-full rounded-[1.3rem] object-contain" />
-            <div className="absolute inset-2 overflow-hidden rounded-[1.3rem]" aria-hidden>
-              <div className="absolute inset-0 bg-espresso/40" />
-              <span className="animate-scan absolute inset-x-4 h-[2px] rounded-full bg-[#53bdeb] shadow-[0_0_18px_4px_rgba(83,189,235,0.65)]" />
-            </div>
-          </div>
-        )}
-      </div>
-
-      <div>
-        <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl bg-brand-soft text-brand">
-          <LoaderCircle className="h-5 w-5 animate-spin" aria-hidden />
-        </span>
-        <h2 className="mt-4 font-display text-[1.9rem] font-semibold leading-tight text-ink sm:text-[2.2rem]">
-          Reading your screenshot…
-        </h2>
-        <p className="mt-2 max-w-md text-sm leading-relaxed text-muted">
-We are pulling out the customer, bakes, date and agreed total. You&apos;ll get an editable form — never an
-          auto-saved order.
-        </p>
-        <ul className="mt-6 space-y-2.5" aria-live="polite">
-          {SCAN_STEPS.map((step, index) => {
-            const state = index < stepIndex ? "done" : index === stepIndex ? "active" : "upcoming";
-            return (
-              <li
-                key={step}
-                className={cn(
-                  "flex items-center gap-3 text-sm transition-all duration-300",
-                  state === "active" ? "font-semibold text-ink" : state === "done" ? "text-sage" : "text-faint",
-                )}
-              >
-                <span
-                  className={cn(
-                    "inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full text-[11px]",
-                    state === "done"
-                      ? "bg-sage text-white"
-                      : state === "active"
-                        ? "bg-brand text-white"
-                        : "bg-cream-deep text-faint",
-                  )}
-                >
-                  {state === "done" ? <Check className="h-3 w-3" strokeWidth={3} aria-hidden /> : index + 1}
-                </span>
-                {step}
-              </li>
-            );
-          })}
-        </ul>
-        <p className="mt-6 text-xs text-faint">This usually takes 5–10 seconds.</p>
-      </div>
-    </div>
-  );
-}
-
-function confidenceMeta(confidence: ParsedOrder["confidence"]) {
-  if (confidence === "high") return { label: "High confidence", className: "bg-sage-soft text-sage" };
-  if (confidence === "medium") return { label: "Medium confidence", className: "bg-amber-soft text-amber" };
-  return { label: "Low confidence — check closely", className: "bg-[#fbe4e1] text-[#a33a2c]" };
+function preferredAudioMime() {
+  if (typeof MediaRecorder === "undefined") return "";
+  const candidates = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus", "audio/ogg"];
+  return candidates.find((type) => MediaRecorder.isTypeSupported(type)) ?? "";
 }
 
 export function OrderNew() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { mode, menu } = useStore();
+  const { menu } = useStore();
 
-  const [entryMode, setEntryMode] = useState<EntryMode>(() =>
-    searchParams.get("mode") === "ocr" ? "ocr" : "manual",
-  );
   const dateParam = searchParams.get("date");
+  const modeParam = searchParams.get("mode");
+  const [entryMode, setEntryMode] = useState<EntryMode>(() => {
+    if (modeParam === "manual") return "manual";
+    if (modeParam === "voice") return "voice";
+    return dateParam ? "manual" : "voice";
+  });
+
   const manualInitial = useMemo<OrderFormInitial | undefined>(() => {
     if (dateParam && /^\d{4}-\d{2}-\d{2}$/.test(dateParam)) return { date: dateParam };
     return undefined;
   }, [dateParam]);
-  const [phase, setPhase] = useState<OcrPhase>("idle");
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-  const [samplePreview, setSamplePreview] = useState(false);
+
+  const [lang, setLang] = useState<LangCode>("en-IN");
+  const [listening, setListening] = useState(false);
+  const [parsing, setParsing] = useState(false);
+  const [seconds, setSeconds] = useState(0);
+  const [transcript, setTranscript] = useState("");
+  const [interim, setInterim] = useState("");
+  const [micHint, setMicHint] = useState<string | null>(null);
   const [parsed, setParsed] = useState<ParsedOrder | null>(null);
-  const [meta, setMeta] = useState<{ source: string; model: string | null } | null>(null);
-  const [ocrError, setOcrError] = useState<string | null>(null);
+  const [parsedMeta, setParsedMeta] = useState<"gemini" | "local" | null>(null);
   const [formKey, setFormKey] = useState(0);
-  const [scanStep, setScanStep] = useState(0);
-  const [dragActive, setDragActive] = useState(false);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
-  const previewUrlRef = useRef<string | null>(null);
-  const lastFileRef = useRef<File | null>(null);
+  const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
+  const recorderRef = useRef<MediaRecorder | null>(null);
+  const streamRef = useRef<MediaStream | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const finalTranscriptRef = useRef("");
+  const interimRef = useRef("");
+  const timerRef = useRef<number | null>(null);
+  const stoppingRef = useRef(false);
 
-  useEffect(() => {
-    return () => {
-      if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
-    };
-  }, []);
-
-  useEffect(() => {
-    if (phase !== "scanning") return;
-    setScanStep(0);
-    const timer = window.setInterval(() => {
-      setScanStep((step) => Math.min(step + 1, SCAN_STEPS.length - 1));
-    }, 1100);
-    return () => window.clearInterval(timer);
-  }, [phase]);
+  const activeMenuNames = useMemo(
+    () => menu.filter((item) => !item.is_archived).map((item) => item.name),
+    [menu],
+  );
 
   const initial = useMemo<OrderFormInitial | undefined>(
     () => (parsed ? buildInitialFromParsed(parsed, menu) : undefined),
     [parsed, menu],
   );
 
-  function setPreview(nextUrl: string | null) {
-    if (previewUrlRef.current) URL.revokeObjectURL(previewUrlRef.current);
-    previewUrlRef.current = nextUrl;
-    setPreviewUrl(nextUrl);
-  }
-
-  async function runOcr(file: File | null, options: { sample?: boolean } = {}) {
-    setPhase("scanning");
-    setOcrError(null);
-    setParsed(null);
-    setMeta(null);
-    const body = new FormData();
-    if (file) body.append("image", file);
-    if (options.sample) body.append("demo", "true");
-
-    try {
-      const [response] = await Promise.all([
-        fetch("/api/parse-order", { method: "POST", body }),
-        new Promise((resolve) => window.setTimeout(resolve, options.sample ? 1650 : 1100)),
-      ]);
-      const payload = (await response.json().catch(() => ({}))) as {
-        data?: ParsedOrder;
-        meta?: { source: string; model: string | null };
-        error?: string;
-      };
-      if (!response.ok || !payload.data) {
-        throw new Error(payload.error || "We couldn't read that screenshot. Try a clearer image or enter the order manually.");
+  function cleanupAudioResources() {
+    if (timerRef.current !== null) {
+      window.clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.abort();
+      } catch {
+        // Ignore abort errors after stop
       }
-      setParsed(payload.data);
-      setMeta(payload.meta ?? null);
-      setPhase("done");
-      setFormKey((key) => key + 1);
-      toast.success("Screenshot read — review the pre-filled order.", {
-        description: "Nothing is saved until you press Save order.",
-      });
-    } catch (error) {
-      setOcrError(
-        error instanceof Error
-          ? error.message
-          : "We couldn't read that screenshot. Try a clearer image or enter the order manually.",
-      );
-      setPhase("error");
+      recognitionRef.current = null;
+    }
+    if (recorderRef.current && recorderRef.current.state !== "inactive") {
+      try {
+        recorderRef.current.stop();
+      } catch {
+        // Ignore stop errors
+      }
+    }
+    recorderRef.current = null;
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
     }
   }
 
-  async function handleFile(file: File | undefined | null) {
-    if (!file) return;
-    const looksLikeImage =
-      file.type.startsWith("image/") || /\.(png|jpe?g|webp|heic|heif)$/i.test(file.name);
-    if (!looksLikeImage) {
-      toast.error("That doesn't look like an image.", {
-        description: "Upload a screenshot as PNG, JPG or WEBP.",
-      });
-      return;
-    }
-    if (file.size > 25 * 1024 * 1024) {
-      toast.error("That file is over 25 MB.", {
-        description: "Please crop the screenshot to the chat and try again.",
-      });
+  useEffect(() => {
+    return () => {
+      cleanupAudioResources();
+    };
+  }, []);
+
+  async function runParse(text: string, audioBlob: Blob | null) {
+    const cleanText = text.trim();
+    if (!cleanText && !audioBlob) {
+      setMicHint("Nothing heard. Try speaking closer or type a quick note below.");
       return;
     }
 
-    setEntryMode("ocr");
-    setSamplePreview(false);
-    try {
-      const prepared = await prepareScreenshot(file);
-      lastFileRef.current = prepared.file;
-      setPreview(prepared.previewUrl);
-      await runOcr(prepared.file);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "That screenshot couldn't be read.");
+    setParsing(true);
+    setMicHint(null);
+    let resolved: ParsedOrder | null = null;
+    let sourceMeta: "gemini" | "local" = "local";
+
+    // Try Gemini server parsing when audio is present (for Telugu/Hindi/Hinglish translation) or text is rich.
+    if (audioBlob && audioBlob.size > 0) {
+      try {
+        const body = new FormData();
+        const ext = audioBlob.type.includes("mp4") ? "m4a" : audioBlob.type.includes("ogg") ? "ogg" : "webm";
+        body.append("audio", new File([audioBlob], `voice.${ext}`, { type: audioBlob.type || "audio/webm" }));
+        if (cleanText) body.append("transcript", cleanText);
+        if (activeMenuNames.length > 0) body.append("menu", activeMenuNames.join("\n"));
+
+        const response = await fetch("/api/parse-order", { method: "POST", body });
+        if (response.ok) {
+          const payload = (await response.json()) as { data?: ParsedOrder; meta?: { source?: string } };
+          if (payload.data) {
+            resolved = payload.data;
+            sourceMeta = payload.meta?.source === "gemini" ? "gemini" : "local";
+          }
+        }
+      } catch {
+        // Fall through cleanly to local deterministic transcript parser
+      }
+    } else if (cleanText.length >= 6) {
+      try {
+        const body = new FormData();
+        body.append("transcript", cleanText);
+        if (activeMenuNames.length > 0) body.append("menu", activeMenuNames.join("\n"));
+        const response = await fetch("/api/parse-order", { method: "POST", body });
+        if (response.ok) {
+          const payload = (await response.json()) as { data?: ParsedOrder; meta?: { source?: string } };
+          if (payload.data) {
+            resolved = payload.data;
+            sourceMeta = payload.meta?.source === "gemini" ? "gemini" : "local";
+          }
+        }
+      } catch {
+        // Fall through cleanly to local parser
+      }
+    }
+
+    if (!resolved) {
+      if (!cleanText) {
+        setParsing(false);
+        setMicHint("Couldn't transcribe audio automatically. Type a quick line below or allow speech recognition.");
+        return;
+      }
+      resolved = parseOrderFromTranscript(cleanText, menu);
+      sourceMeta = "local";
+    }
+
+    setParsed(resolved);
+    setParsedMeta(sourceMeta);
+    if (resolved.transcript && !cleanText) {
+      setTranscript(resolved.transcript);
+    }
+    setFormKey((k) => k + 1);
+    setParsing(false);
+    toast.success(resolved.is_lead ? "Lead draft ready to review." : "Order draft ready to review.");
+  }
+
+  async function startListening() {
+    if (listening || parsing) return;
+    stoppingRef.current = false;
+    setMicHint(null);
+    setInterim("");
+    setSeconds(0);
+    chunksRef.current = [];
+    finalTranscriptRef.current = transcript.trim();
+
+    const SpeechCtor = getSpeechRecognitionCtor();
+    const canRecord = typeof navigator !== "undefined" && Boolean(navigator.mediaDevices?.getUserMedia) && typeof MediaRecorder !== "undefined";
+
+    if (!SpeechCtor && !canRecord) {
+      setMicHint("Voice recording isn't supported in this browser. Type or paste the note below instead.");
+      return;
+    }
+
+    // Start MediaRecorder if available so Gemini audio translation works when configured.
+    if (canRecord) {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        streamRef.current = stream;
+        const mime = preferredAudioMime();
+        const recorder = mime ? new MediaRecorder(stream, { mimeType: mime }) : new MediaRecorder(stream);
+        recorder.ondataavailable = (event) => {
+          if (event.data && event.data.size > 0) chunksRef.current.push(event.data);
+        };
+        recorder.start(250);
+        recorderRef.current = recorder;
+      } catch {
+        if (!SpeechCtor) {
+          setMicHint("Microphone access was blocked. Allow mic permission or type the order below.");
+          return;
+        }
+      }
+    }
+
+    // Start browser SpeechRecognition for instant live transcript preview & zero-key parsing.
+    if (SpeechCtor) {
+      try {
+        const recognition = new SpeechCtor();
+        recognition.lang = lang;
+        recognition.continuous = true;
+        recognition.interimResults = true;
+        recognition.onresult = (event) => {
+          let finalized = finalTranscriptRef.current;
+          let live = "";
+          for (let i = event.resultIndex; i < event.results.length; i += 1) {
+            const chunk = event.results[i][0]?.transcript ?? "";
+            if (event.results[i].isFinal) {
+              finalized = `${finalized} ${chunk}`.trim();
+            } else {
+              live = `${live} ${chunk}`.trim();
+            }
+          }
+          finalTranscriptRef.current = finalized;
+          interimRef.current = live;
+          setTranscript(finalized);
+          setInterim(live);
+        };
+        recognition.onerror = (event) => {
+          if (event.error === "not-allowed" || event.error === "service-not-allowed") {
+            setMicHint("Microphone permission denied. You can still type or paste the note below.");
+          }
+        };
+        recognition.onend = () => {
+          if (!stoppingRef.current && recorderRef.current?.state !== "recording") {
+            setListening(false);
+            interimRef.current = "";
+            setInterim("");
+          }
+        };
+        recognition.start();
+        recognitionRef.current = recognition;
+      } catch {
+        // MediaRecorder alone can still capture audio
+      }
+    }
+
+    setListening(true);
+    timerRef.current = window.setInterval(() => {
+      setSeconds((s) => {
+        if (s >= 59) {
+          void stopListening();
+          return 60;
+        }
+        return s + 1;
+      });
+    }, 1000);
+  }
+
+  async function stopListening() {
+    if (stoppingRef.current) return;
+    stoppingRef.current = true;
+    setListening(false);
+
+    if (timerRef.current !== null) {
+      window.clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+
+    if (recognitionRef.current) {
+      try {
+        recognitionRef.current.stop();
+      } catch {
+        // Ignore stop errors
+      }
+      recognitionRef.current = null;
+    }
+
+    const combinedText = `${finalTranscriptRef.current} ${interimRef.current}`.replace(/\s+/g, " ").trim();
+    interimRef.current = "";
+    setTranscript(combinedText);
+    setInterim("");
+
+    let audioBlob: Blob | null = null;
+    const recorder = recorderRef.current;
+    if (recorder && recorder.state !== "inactive") {
+      audioBlob = await new Promise<Blob | null>((resolve) => {
+        recorder.onstop = () => {
+          const blobType = recorder.mimeType || "audio/webm";
+          const blob = chunksRef.current.length > 0 ? new Blob(chunksRef.current, { type: blobType }) : null;
+          resolve(blob);
+        };
+        try {
+          recorder.stop();
+        } catch {
+          resolve(null);
+        }
+      });
+    }
+    recorderRef.current = null;
+
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((track) => track.stop());
+      streamRef.current = null;
+    }
+
+    if (combinedText || audioBlob) {
+      await runParse(combinedText, audioBlob);
     }
   }
 
-  function handleSample() {
-    setEntryMode("ocr");
-    lastFileRef.current = null;
-    setPreview(null);
-    setSamplePreview(true);
-    void runOcr(null, { sample: true });
-  }
-
-  function resetOcr() {
-    if (phase === "scanning") return;
-    setPreview(null);
-    setSamplePreview(false);
+  function resetVoice() {
+    cleanupAudioResources();
+    setListening(false);
+    setParsing(false);
+    setSeconds(0);
+    setTranscript("");
+    setInterim("");
+    finalTranscriptRef.current = "";
+    setMicHint(null);
     setParsed(null);
-    setMeta(null);
-    setOcrError(null);
-    lastFileRef.current = null;
-    setPhase("idle");
-    if (fileInputRef.current) fileInputRef.current.value = "";
+    setParsedMeta(null);
   }
 
-  function retryOcr() {
-    if (samplePreview) {
-      void runOcr(null, { sample: true });
-      return;
-    }
-    if (lastFileRef.current) {
-      void runOcr(lastFileRef.current);
-      return;
-    }
-    resetOcr();
+  function applyExample(kind: "order" | "lead") {
+    const sample = VOICE_EXAMPLES[kind];
+    setTranscript(sample);
+    finalTranscriptRef.current = sample;
+    setInterim("");
+    setMicHint(null);
+    void runParse(sample, null);
   }
 
-  function openManual() {
-    resetOcr();
-    setEntryMode("manual");
-  }
-
-  function onDrop(event: DragEvent<HTMLDivElement>) {
-    event.preventDefault();
-    setDragActive(false);
-    if (phase === "scanning") return;
-    const file = event.dataTransfer.files?.[0];
-    void handleFile(file);
-  }
-
-  const sourceLabel =
-    meta?.source === "gemini"
-      ? `Gemini${meta.model ? ` · ${meta.model}` : ""}`
-      : meta?.source === "demo_sample"
-        ? "Sample chat"
-        : "AI extraction";
+  const displayedTranscript = interim ? `${transcript} ${interim}`.trim() : transcript;
+  const matchedCount = parsed
+    ? parsed.items.filter((item) => matchParsedItemToMenu(item, menu).menuItem).length
+    : 0;
 
   return (
     <div className="mx-auto max-w-4xl">
@@ -458,29 +480,32 @@ export function OrderNew() {
         <button
           type="button"
           role="tab"
-          aria-selected={entryMode === "manual"}
-          onClick={openManual}
-          disabled={phase === "scanning"}
+          aria-selected={entryMode === "voice"}
+          onClick={() => setEntryMode("voice")}
           className={cn(
             "inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
+            entryMode === "voice" ? "bg-paper text-ink shadow-sm" : "text-muted hover:text-ink",
+          )}
+        >
+          <Mic className="h-3.5 w-3.5 text-brand" aria-hidden />
+          Voice
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={entryMode === "manual"}
+          disabled={listening || parsing}
+          onClick={() => {
+            resetVoice();
+            setEntryMode("manual");
+          }}
+          className={cn(
+            "inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-50",
             entryMode === "manual" ? "bg-paper text-ink shadow-sm" : "text-muted hover:text-ink",
           )}
         >
           <Keyboard className="h-3.5 w-3.5" aria-hidden />
           Manual
-        </button>
-        <button
-          type="button"
-          role="tab"
-          aria-selected={entryMode === "ocr"}
-          onClick={() => setEntryMode("ocr")}
-          className={cn(
-            "inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
-            entryMode === "ocr" ? "bg-paper text-ink shadow-sm" : "text-muted hover:text-ink",
-          )}
-        >
-          <MessageCircle className="h-3.5 w-3.5 text-sage" aria-hidden />
-          Screenshot
         </button>
       </div>
 
@@ -491,229 +516,183 @@ export function OrderNew() {
             source="manual"
             defaultStatus="approved"
             initial={manualInitial}
-            onSaved={(order) => router.push(`/admin?date=${toDateInput(order.delivery_datetime)}`)}
+            onSaved={(order) =>
+              router.push(
+                order.status === "pending"
+                  ? "/admin/orders?tab=pending"
+                  : `/admin?date=${toDateInput(order.delivery_datetime)}`,
+              )
+            }
             saveLabel="Save order"
           />
         </div>
       ) : (
-        <div className="mt-6">
-          <input
-            ref={fileInputRef}
-            type="file"
-            accept={OCR_ACCEPT}
-            className="sr-only"
-            onChange={(event) => {
-              const file = event.target.files?.[0];
-              void handleFile(file);
-              event.target.value = "";
-            }}
-          />
+        <div className="mt-5">
+          {!parsed || !initial ? (
+            <section className="rounded-[1.8rem] glass-card p-5 sm:p-7">
+              {/* Language switcher */}
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-semibold text-muted">
+                  {listening ? `Listening… ${formatTimer(seconds)}` : parsing ? "Creating draft…" : "Tap to speak"}
+                </p>
+                <div className="inline-flex items-center gap-0.5 rounded-full bg-cream-deep p-0.5" role="radiogroup" aria-label="Spoken language">
+                  {LANG_OPTIONS.map((option) => (
+                    <button
+                      key={option.code}
+                      type="button"
+                      role="radio"
+                      aria-checked={lang === option.code}
+                      disabled={listening || parsing}
+                      onClick={() => setLang(option.code)}
+                      className={cn(
+                        "h-7 rounded-full px-2.5 text-[11px] font-bold transition-colors duration-150",
+                        lang === option.code ? "bg-paper text-ink shadow-sm" : "text-muted hover:text-ink",
+                      )}
+                    >
+                      {option.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
 
-          {phase === "idle" ? (
-            <div className="grid gap-4 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)]">
-              <div
-                onDragEnter={(event) => {
-                  event.preventDefault();
-                  setDragActive(true);
-                }}
-                onDragOver={(event) => {
-                  event.preventDefault();
-                  setDragActive(true);
-                }}
-                onDragLeave={(event) => {
-                  if (event.currentTarget.contains(event.relatedTarget as Node | null)) return;
-                  setDragActive(false);
-                }}
-                onDrop={onDrop}
-                className={cn(
-                  "flex flex-col items-center justify-center rounded-[1.8rem] border-2 border-dashed px-5 py-10 text-center transition-all duration-200 sm:px-8 sm:py-12",
-                  dragActive
-                    ? "border-brand bg-brand-soft/50"
-                    : "border-white/70 bg-white/45 hover:border-brand/45 hover:bg-white/70",
-                )}
-              >
-                <span
+              {/* Push-to-talk mic button */}
+              <div className="my-7 flex flex-col items-center justify-center">
+                <button
+                  type="button"
+                  disabled={parsing}
+                  onClick={() => (listening ? void stopListening() : void startListening())}
+                  aria-label={listening ? "Stop recording" : "Start voice recording"}
                   className={cn(
-                    "inline-flex h-16 w-16 items-center justify-center rounded-[1.3rem] transition-transform duration-200",
-                    dragActive ? "scale-110 bg-brand text-white" : "bg-brand-soft text-brand",
+                    "relative inline-flex h-24 w-24 items-center justify-center rounded-full text-white transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand/30 disabled:opacity-60",
+                    listening
+                      ? "animate-pulse-ring bg-espresso shadow-[0_14px_30px_-10px_rgba(34,22,17,0.7)]"
+                      : "bg-gradient-to-b from-[#70402b] to-brand shadow-[inset_0_1px_0_rgba(255,255,255,0.28),0_16px_32px_-12px_rgba(91,51,34,0.6)]",
                   )}
                 >
-                  {dragActive ? <Upload className="h-7 w-7" aria-hidden /> : <ImagePlus className="h-7 w-7" aria-hidden />}
-                </span>
-                <h2 className="mt-5 font-display text-[1.65rem] font-semibold leading-tight text-ink">
-                  {dragActive ? "Drop it right here." : "Drop a WhatsApp screenshot."}
-                </h2>
-                <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted">
-                  We read the chat and pre-fill an editable order — customer, bakes, date and agreed total.
+                  {parsing ? (
+                    <LoaderCircle className="h-9 w-9 animate-spin" aria-hidden />
+                  ) : listening ? (
+                    <Square className="h-7 w-7 fill-gold text-gold" aria-hidden />
+                  ) : (
+                    <Mic className="h-9 w-9" aria-hidden />
+                  )}
+                </button>
+                <p className="mt-4 text-xs text-faint">
+                  {listening ? "Tap again to finish" : "Orders or word-of-mouth leads · EN / HI / TE"}
                 </p>
+              </div>
 
-                <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
-                  <Button size="lg" className="rounded-full px-6" onClick={() => fileInputRef.current?.click()}>
-                    <Upload className="h-4 w-4" aria-hidden />
-                    Choose screenshot
+              {micHint ? (
+                <p className="mb-4 rounded-2xl bg-amber-soft px-3.5 py-2.5 text-xs font-medium text-amber">
+                  {micHint}
+                </p>
+              ) : null}
+
+              {/* Editable transcript box */}
+              <div className="space-y-3">
+                <textarea
+                  value={displayedTranscript}
+                  onChange={(event) => {
+                    if (listening) return;
+                    setTranscript(event.target.value);
+                    finalTranscriptRef.current = event.target.value;
+                  }}
+                  readOnly={listening}
+                  rows={3}
+                  placeholder="Or type/paste a quick note — e.g. Priya wants 2 eggless fudgy brownies tomorrow at 5 pm"
+                  aria-label="Voice transcript"
+                  className="w-full resize-none rounded-2xl glass-input px-4 py-3 text-[14px] leading-relaxed text-ink placeholder:text-faint focus:border-brand/50 focus:outline-none focus:ring-4 focus:ring-brand/10"
+                />
+
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <button
+                      type="button"
+                      disabled={listening || parsing}
+                      onClick={() => applyExample("order")}
+                      className="inline-flex h-8 items-center gap-1 rounded-full glass-chip px-3 text-xs font-semibold text-muted transition hover:text-ink disabled:opacity-50"
+                    >
+                      <Sparkles className="h-3 w-3 text-brand" aria-hidden />
+                      Order example
+                    </button>
+                    <button
+                      type="button"
+                      disabled={listening || parsing}
+                      onClick={() => applyExample("lead")}
+                      className="inline-flex h-8 items-center gap-1 rounded-full glass-chip px-3 text-xs font-semibold text-muted transition hover:text-ink disabled:opacity-50"
+                    >
+                      <Sparkles className="h-3 w-3 text-amber" aria-hidden />
+                      Lead example
+                    </button>
+                  </div>
+
+                  <Button
+                    size="md"
+                    disabled={listening || parsing || transcript.trim().length < 3}
+                    loading={parsing}
+                    onClick={() => void runParse(transcript, null)}
+                    className="h-9 rounded-full px-5"
+                  >
+                    Create draft
                   </Button>
-                  {mode === "demo" ? (
-                    <Button variant="secondary" size="lg" className="rounded-full" onClick={handleSample}>
-                      <Sparkles className="h-4 w-4 text-brand" aria-hidden />
-                      Try a sample chat
-                    </Button>
+                </div>
+              </div>
+            </section>
+          ) : (
+            <>
+              {/* Compact draft summary */}
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-[1.5rem] glass-card p-4 sm:px-5">
+                <div className="min-w-0 flex-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <span
+                      className={cn(
+                        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-bold",
+                        parsed.is_lead ? "bg-amber-soft text-amber" : "bg-sage-soft text-sage",
+                      )}
+                    >
+                      <Check className="h-3 w-3" strokeWidth={3} aria-hidden />
+                      {parsed.is_lead ? "Lead draft" : "Order draft"}
+                    </span>
+                    {parsedMeta === "gemini" ? (
+                      <span className="rounded-full bg-cream px-2.5 py-1 text-[11px] font-semibold text-muted">
+                        Translated
+                      </span>
+                    ) : null}
+                    <span className="text-xs text-muted">
+                      {matchedCount} matched
+                      {parsed.quoted_price !== null ? ` · ${formatINR(parsed.quoted_price)}` : ""}
+                    </span>
+                  </div>
+                  {(parsed.transcript || transcript) ? (
+                    <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted">
+                      “{parsed.transcript || transcript}”
+                    </p>
                   ) : null}
                 </div>
-
-                <p className="mt-4 text-[11px] text-faint">
-                  PNG, JPG or WEBP · large images are resized automatically · under 6 MB
-                </p>
-              </div>
-
-              <aside className="rounded-[1.8rem] glass-card p-5 sm:p-6">
-                <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-faint">For a clean read</p>
-                <h3 className="mt-1.5 font-display text-[1.35rem] font-semibold leading-tight text-ink">
-                  What makes a good screenshot?
-                </h3>
-                <ul className="mt-4 space-y-3">
-                  {[
-                    "Include the chat header so the customer's name comes through.",
-                    "Capture the messages where the items, date and price are agreed.",
-                    "Crop out unrelated chats and status bars for a faster read.",
-                    "One order per screenshot — up to 10 items.",
-                  ].map((tip) => (
-                    <li key={tip} className="flex items-start gap-2.5 text-[13px] leading-relaxed text-muted">
-                      <span className="mt-0.5 inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-sage-soft text-sage">
-                        <Check className="h-2.5 w-2.5" strokeWidth={3} aria-hidden />
-                      </span>
-                      {tip}
-                    </li>
-                  ))}
-                </ul>
-
-                <div className="mt-5 flex items-start gap-2.5 rounded-2xl bg-espresso px-3.5 py-3 text-xs leading-relaxed text-paper/70">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-gold" aria-hidden />
-                  <p>
-                    <span className="font-semibold text-paper">Never auto-saved.</span> Extraction only pre-fills the
-                    form. You review and press Save.
-                  </p>
-                </div>
-              </aside>
-            </div>
-          ) : null}
-
-          {phase === "scanning" ? (
-            <div className="rounded-[1.8rem] glass-card p-5 sm:p-7">
-              <ScanningPanel previewUrl={previewUrl} sample={samplePreview} stepIndex={scanStep} />
-            </div>
-          ) : null}
-
-          {phase === "error" ? (
-            <div className="rounded-[1.8rem] glass-card border border-[#f0c9c3]/70 p-6 text-center sm:p-10">
-              <span className="inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#fbe4e1] text-[#a33a2c]">
-                <CircleAlert className="h-6 w-6" aria-hidden />
-              </span>
-              <h2 className="mt-4 font-display text-[1.7rem] font-semibold leading-tight text-ink">
-                We couldn&apos;t read that one.
-              </h2>
-              <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-muted">{ocrError}</p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-2.5">
-                <Button size="lg" className="rounded-full px-5" onClick={retryOcr}>
-                  <RotateCcw className="h-4 w-4" aria-hidden />
-                  Try again
-                </Button>
-                <Button variant="secondary" size="lg" className="rounded-full" onClick={resetOcr}>
-                  <ImagePlus className="h-4 w-4" aria-hidden />
-                  Use another screenshot
-                </Button>
-                <Button variant="ghost" size="lg" className="rounded-full" onClick={openManual}>
-                  <Keyboard className="h-4 w-4" aria-hidden />
-                  Enter it manually
+                <Button variant="secondary" size="sm" className="h-9 shrink-0 rounded-full px-3.5" onClick={resetVoice}>
+                  <RotateCcw className="h-3.5 w-3.5" aria-hidden />
+                  Redo
                 </Button>
               </div>
-            </div>
-          ) : null}
 
-          {phase === "done" && parsed && initial ? (
-            <>
-              {/* Extraction result bar */}
-              <div className="rounded-[1.8rem] glass-card p-4 sm:p-5">
-                <div className="flex flex-col gap-4 sm:flex-row sm:items-center">
-                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-2xl bg-espresso">
-                    {samplePreview ? (
-                      <div className="flex h-full w-full flex-col items-center justify-center bg-[#0b141a] text-[#e9edef]">
-                        <MessageCircle className="h-6 w-6 text-[#25d366]" aria-hidden />
-                        <span className="mt-1 text-[9px] font-semibold uppercase tracking-[0.1em] text-[#8696a0]">
-                          Sample chat
-                        </span>
-                      </div>
-                    ) : previewUrl ? (
-                      // eslint-disable-next-line @next/next/no-img-element
-                      <img src={previewUrl} alt="Parsed screenshot thumbnail" className="h-full w-full object-cover" />
-                    ) : null}
-                  </div>
-
-                  <div className="min-w-0 flex-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="inline-flex items-center gap-1.5 rounded-full bg-sage-soft px-2.5 py-1 text-[11px] font-semibold text-sage">
-                        <Check className="h-3 w-3" strokeWidth={3} aria-hidden />
-                        Extraction ready
-                      </span>
-                      <span className={cn("rounded-full px-2.5 py-1 text-[11px] font-semibold", confidenceMeta(parsed.confidence).className)}>
-                        {confidenceMeta(parsed.confidence).label}
-                      </span>
-                      <span className="rounded-full bg-cream px-2.5 py-1 text-[11px] font-semibold text-muted">
-                        {sourceLabel}
-                      </span>
-                    </div>
-                    <h2 className="mt-2.5 font-display text-[1.4rem] font-semibold leading-tight text-ink">
-                      Review the pre-filled order below.
-                    </h2>
-                    <p className="mt-1 text-[13px] leading-relaxed text-muted">
-                      Matched {parsed.items.filter((item) => matchParsedItemToMenu(item, menu).menuItem).length} of{" "}
-                      {parsed.items.length} items to your menu
-                      {parsed.quoted_price !== null ? ` · quoted at ${formatINR(parsed.quoted_price)}` : ""}. Fix
-                      anything that looks off — nothing is saved until you press Save order.
-                    </p>
-                  </div>
-
-                  <div className="flex shrink-0 flex-wrap gap-2 sm:flex-col">
-                    <Button variant="secondary" size="sm" className="rounded-full" onClick={resetOcr}>
-                      <ImagePlus className="h-3.5 w-3.5" aria-hidden />
-                      Another screenshot
-                    </Button>
-                    <Button variant="ghost" size="sm" className="rounded-full" onClick={openManual}>
-                      <Keyboard className="h-3.5 w-3.5" aria-hidden />
-                      Switch to quick entry
-                    </Button>
-                  </div>
-                </div>
-
-                <div className="mt-4 flex items-start gap-2.5 rounded-2xl border border-[#f0d9a9] bg-[#fbf3e3] px-3.5 py-3 text-xs leading-relaxed text-[#745213]">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-                  <p>
-                    <span className="font-semibold">AI pre-fill, never auto-save.</span> Confirm the customer, each bake,
-                    the delivery time and the total before saving.
-                  </p>
-                </div>
-              </div>
-
-              <div className="mt-5">
+              <div className="mt-4">
                 <OrderForm
                   key={formKey}
-                  source="whatsapp_ocr"
-                  defaultStatus="pending"
+                  source="voice"
+                  defaultStatus={parsed.is_lead ? "pending" : "approved"}
                   initial={initial}
-                  onSaved={(order) => router.push(`/admin/orders/${order.id}`)}
-                  onCancel={resetOcr}
-                  cancelLabel="Discard draft"
+                  onSaved={(order) =>
+                    router.push(
+                      order.status === "pending"
+                        ? "/admin/orders?tab=pending"
+                        : `/admin?date=${toDateInput(order.delivery_datetime)}`,
+                    )
+                  }
                   saveLabel="Save order"
                 />
               </div>
             </>
-          ) : null}
-
-          {phase === "idle" ? (
-            <p className="mt-4 flex items-center justify-center gap-1.5 text-center text-xs text-faint">
-              <Clock className="h-3.5 w-3.5" aria-hidden />
-              The sample chat shows exactly what the AI fills in before you save.
-            </p>
-          ) : null}
+          )}
         </div>
       )}
     </div>

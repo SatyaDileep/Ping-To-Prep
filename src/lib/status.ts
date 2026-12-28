@@ -15,10 +15,10 @@ export interface StatusMeta {
 
 export const ORDER_STATUS_META: Record<OrderStatus, StatusMeta> = {
   pending: {
-    label: "Pending approval",
+    label: "Lead",
     className: "bg-amber-soft text-amber border-amber/15",
     dotClassName: "bg-amber",
-    description: "Waiting for the bakery to review and confirm.",
+    description: "Probable order or request waiting to confirm.",
   },
   approved: {
     label: "Approved",
@@ -67,7 +67,8 @@ export const ORDER_FLOW: OrderStatus[] = [
 ];
 
 export const SOURCE_META: Record<OrderSource, { label: string; shortLabel: string }> = {
-  whatsapp_ocr: { label: "WhatsApp screenshot", shortLabel: "WhatsApp" },
+  voice: { label: "Voice note", shortLabel: "Voice" },
+  whatsapp_ocr: { label: "WhatsApp chat", shortLabel: "WhatsApp" },
   manual: { label: "Quick entry", shortLabel: "Quick entry" },
   web_request: { label: "Website request", shortLabel: "Website" },
 };

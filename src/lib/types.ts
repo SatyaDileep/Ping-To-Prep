@@ -9,7 +9,7 @@ export type OrderStatus =
   | "rejected"
   | "cancelled";
 
-export type OrderSource = "whatsapp_ocr" | "manual" | "web_request";
+export type OrderSource = "voice" | "whatsapp_ocr" | "manual" | "web_request";
 
 export type IngredientStatus = "in_stock" | "low" | "out";
 
@@ -186,6 +186,8 @@ export interface ParsedOrder {
   custom_notes: string | null;
   quoted_price: number | null;
   confidence: "high" | "medium" | "low";
+  is_lead?: boolean;
+  transcript?: string | null;
 }
 
 export interface DemoData {

@@ -37,7 +37,7 @@ import type { Order, OrderStatus } from "@/lib/types";
 import { buildWhatsAppUrl, type WhatsAppMessageKind } from "@/lib/whatsapp";
 
 const NEXT_STEP: Partial<Record<OrderStatus, { status: OrderStatus; label: string; icon: typeof Check }>> = {
-  pending: { status: "approved", label: "Approve", icon: Check },
+  pending: { status: "approved", label: "Confirm", icon: Check },
   approved: { status: "in_progress", label: "Start baking", icon: ChefHat },
   in_progress: { status: "dispatched", label: "Dispatch", icon: Send },
   dispatched: { status: "completed", label: "Complete", icon: PackageCheck },
@@ -103,22 +103,28 @@ function OrderCard({
             <OrderNote notes={order.notes} />
           </div>
           <p className="shrink-0 font-display text-[1.3rem] font-semibold leading-none tabular-nums text-ink">
-            {formatINR(order.total_price)}
+            {order.status === "pending" && order.total_price === 0 ? "TBD" : formatINR(order.total_price)}
           </p>
         </div>
 
-        <p className="mt-3 rounded-2xl bg-white/45 px-3.5 py-2.5 text-[13px] leading-relaxed text-ink ring-1 ring-line/60">
-          {order.items_json.map((item, index) => (
-            <span key={`${item.name}-${index}`}>
-              {index > 0 ? <span className="text-faint"> · </span> : null}
-              <span className="font-semibold">{item.name}</span>
-              <span className="text-muted">
-                {" "}
-                · {item.variant_label} × {item.quantity}
+        {order.items_json.length > 0 ? (
+          <p className="mt-3 rounded-2xl bg-white/45 px-3.5 py-2.5 text-[13px] leading-relaxed text-ink ring-1 ring-line/60">
+            {order.items_json.map((item, index) => (
+              <span key={`${item.name}-${index}`}>
+                {index > 0 ? <span className="text-faint"> · </span> : null}
+                <span className="font-semibold">{item.name}</span>
+                <span className="text-muted">
+                  {" "}
+                  · {item.variant_label} × {item.quantity}
+                </span>
               </span>
-            </span>
-          ))}
-        </p>
+            ))}
+          </p>
+        ) : order.notes ? (
+          <p className="mt-3 rounded-2xl bg-amber-soft/50 px-3.5 py-2.5 text-[13px] leading-relaxed text-ink">
+            {order.notes}
+          </p>
+        ) : null}
 
         <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line/70 pt-3.5">
           {next ? (

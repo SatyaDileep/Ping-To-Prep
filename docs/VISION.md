@@ -25,9 +25,10 @@ Home-based and micro-business owners (such as home bakers taking custom orders) 
 - **Admin Controls:** Add, edit, archive, or toggle item availability in one tap.
 - **Hidden Cost Field:** Each menu item stores an internal `base_estimated_cost` visible only to the Admin to calculate estimated margins on incoming orders.
 
-### 3.2 Multi-Channel Order Intake
-- **WhatsApp Screenshot Import (Admin):** Upload a WhatsApp chat screenshot → Gemini vision endpoint extracts structured JSON → pre-fills an editable order form (never auto-saves).
-- **Manual Quick-Entry (Admin):** Fast mobile form for phone calls or walk-in/WhatsApp orders.
+### 3.2 Multi-Channel Order & Lead Intake
+- **Voice-to-Order / Push-to-Talk (Admin):** Tap the mic, speak an order or word-of-mouth lead in English, Hindi, Telugu, or Hinglish → Gemini audio translation (with offline browser speech fallback) extracts structured JSON → pre-fills an editable form (never auto-saves).
+- **Probable Orders (Leads):** Word-of-mouth enquiries can be captured in seconds with optional phone number and tentative items, kept under the **Leads** tab until confirmed.
+- **Manual Quick-Entry (Admin):** Fast mobile form for phone calls or walk-in orders.
 - **Customer Self-Serve Checkout:** Select items from the public menu, pick date/time and notes, and launch a pre-filled WhatsApp message to confirm directly with the baker.
 
 ### 3.3 Order Lifecycle & WhatsApp Bridge
