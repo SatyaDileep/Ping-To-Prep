@@ -117,7 +117,7 @@ function ChartTooltip({
         {payload.map((entry) => (
           <li key={String(entry.dataKey ?? entry.name)} className="flex items-center justify-between gap-5">
             <span className="inline-flex items-center gap-2 text-muted">
-              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: entry.color ?? "#c84b2c" }} aria-hidden />
+              <span className="h-2 w-2 rounded-full" style={{ backgroundColor: entry.color ?? "#5b3322" }} aria-hidden />
               {String(entry.name ?? "")}
             </span>
             <span className="font-semibold tabular-nums text-ink">
@@ -597,7 +597,7 @@ export function FinanceDashboard() {
                     allowDecimals={false}
                   />
                   <Tooltip content={<ChartTooltip />} cursor={{ fill: "rgba(34,27,22,0.045)", radius: 12 }} />
-                  <Bar dataKey="revenue" name="Revenue" fill="#c84b2c" radius={[6, 6, 0, 0]} maxBarSize={26} />
+                  <Bar dataKey="revenue" name="Revenue" fill="#5b3322" radius={[6, 6, 0, 0]} maxBarSize={26} />
                   <Bar dataKey="profit" name="Est. profit" fill="#3f6c55" radius={[6, 6, 0, 0]} maxBarSize={26} />
                   <Bar dataKey="loggedExpenses" name="Logged expenses" fill="#d7a349" radius={[6, 6, 0, 0]} maxBarSize={26} />
                 </BarChart>

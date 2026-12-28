@@ -505,7 +505,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                     active
                       ? isLast
                         ? "bg-sage text-white shadow-[0_0_0_5px_rgba(63,108,85,0.16)]"
-                        : "bg-brand text-white shadow-[0_0_0_5px_rgba(200,75,44,0.16)]"
+                        : "bg-brand text-white shadow-[0_0_0_5px_rgba(91,51,34,0.18)]"
                       : reached
                         ? "bg-sage text-white"
                         : isCurrent

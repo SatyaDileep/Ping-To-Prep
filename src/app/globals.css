@@ -4,32 +4,32 @@
   --font-sans: "DM Sans Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Fraunces Variable", ui-serif, Georgia, "Times New Roman", serif;
 
-  --color-cream: #f4efe7;
-  --color-cream-deep: #ece5da;
-  --color-paper: #fffdf9;
-  --color-paper-warm: #fbf8f2;
-  --color-ink: #221b16;
-  --color-muted: #73675c;
-  --color-faint: #9a8e82;
-  --color-line: #e8dfd3;
-  --color-line-strong: #d9cec0;
-  --color-brand: #c84b2c;
-  --color-brand-dark: #a63b20;
-  --color-brand-soft: #f9e7de;
+  --color-cream: #f8f5f1;
+  --color-cream-deep: #efe9e2;
+  --color-paper: #ffffff;
+  --color-paper-warm: #fcfaf7;
+  --color-ink: #221611;
+  --color-muted: #6d5a50;
+  --color-faint: #9a877d;
+  --color-line: #eae2da;
+  --color-line-strong: #d8cbc0;
+  --color-brand: #5b3322;
+  --color-brand-dark: #3f2216;
+  --color-brand-soft: #f2e8e1;
   --color-sage: #3f6c55;
   --color-sage-soft: #e6efe9;
-  --color-amber: #986414;
-  --color-amber-soft: #f8eedb;
-  --color-berry: #9d3c5b;
-  --color-berry-soft: #f7e6ec;
-  --color-sky: #dceaf4;
-  --color-espresso: #1f1915;
-  --color-espresso-soft: #2c231d;
-  --color-gold: #d7a349;
+  --color-amber: #8f601d;
+  --color-amber-soft: #f6eedf;
+  --color-berry: #7d3e4f;
+  --color-berry-soft: #f5eaee;
+  --color-sky: #e4edf4;
+  --color-espresso: #241610;
+  --color-espresso-soft: #362219;
+  --color-gold: #c99a5b;
 
-  --shadow-card: 0 1px 2px rgba(34, 27, 22, 0.03), 0 18px 40px -28px rgba(34, 27, 22, 0.22);
-  --shadow-lift: 0 2px 6px rgba(34, 27, 22, 0.05), 0 28px 60px -30px rgba(34, 27, 22, 0.3);
-  --shadow-float: 0 18px 50px -12px rgba(34, 27, 22, 0.35);
+  --shadow-card: 0 1px 2px rgba(34, 22, 17, 0.03), 0 18px 40px -28px rgba(34, 22, 17, 0.2);
+  --shadow-lift: 0 2px 6px rgba(34, 22, 17, 0.05), 0 28px 60px -30px rgba(34, 22, 17, 0.26);
+  --shadow-float: 0 18px 50px -12px rgba(34, 22, 17, 0.3);
 }
 
 @layer base {
@@ -45,9 +45,9 @@
   body {
     background-color: var(--color-cream);
     background-image:
-      radial-gradient(58rem 40rem at 6% -8%, rgba(200, 75, 44, 0.16), transparent 62%),
-      radial-gradient(48rem 36rem at 104% 4%, rgba(215, 163, 73, 0.18), transparent 60%),
-      radial-gradient(46rem 40rem at 48% 112%, rgba(63, 108, 85, 0.14), transparent 62%);
+      radial-gradient(56rem 38rem at 8% -6%, rgba(91, 51, 34, 0.08), transparent 62%),
+      radial-gradient(46rem 34rem at 102% 4%, rgba(201, 154, 91, 0.12), transparent 60%),
+      radial-gradient(44rem 38rem at 50% 110%, rgba(91, 51, 34, 0.06), transparent 62%);
     background-attachment: scroll;
     background-repeat: no-repeat;
     color: var(--color-ink);
@@ -71,7 +71,7 @@
   }
 
   ::selection {
-    background: rgba(200, 75, 44, 0.2);
+    background: rgba(91, 51, 34, 0.18);
     color: var(--color-ink);
   }
 
@@ -326,13 +326,13 @@
 
 @keyframes proof-pulse-ring {
   0% {
-    box-shadow: 0 0 0 0 rgba(200, 75, 44, 0.35);
+    box-shadow: 0 0 0 0 rgba(91, 51, 34, 0.32);
   }
   70% {
-    box-shadow: 0 0 0 10px rgba(200, 75, 44, 0);
+    box-shadow: 0 0 0 10px rgba(91, 51, 34, 0);
   }
   100% {
-    box-shadow: 0 0 0 0 rgba(200, 75, 44, 0);
+    box-shadow: 0 0 0 0 rgba(91, 51, 34, 0);
   }
 }
 

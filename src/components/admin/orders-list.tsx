@@ -287,30 +287,181 @@ export function OrdersList() {
             ) : undefined
           }
         />
+      ) : tab === "open" && !normalizedQuery ? (
+        <div className="mt-6 space-y-7">
+          {[
+            { status: "pending" as const, label: "Needs approval", dot: "bg-amber" },
+            { status: "in_progress" as const, label: "In the oven", dot: "bg-brand" },
+            { status: "approved" as const, label: "Confirmed", dot: "bg-sage" },
+            { status: "dispatched" as const, label: "Out for delivery", dot: "bg-espresso" },
+          ].map((group) => {
+            const items = visible
+              .filter((order) => order.status === group.status)
+              .sort((a, b) => new Date(a.delivery_datetime).getTime() - new Date(b.delivery_datetime).getTime());
+            if (items.length === 0) return null;
+            return (
+              <section key={group.status}>
+                <div className="mb-3 flex items-center gap-2 px-1">
+                  <span className={cn("h-2 w-2 rounded-full", group.dot)} aria-hidden />
+                  <h2 className="text-[12px] font-bold uppercase tracking-[0.14em] text-muted">{group.label}</h2>
+                  <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-cream-deep px-1.5 text-[11px] font-bold tabular-nums text-muted">
+                    {items.length}
+                  </span>
+                </div>
+                <div className="space-y-3.5">
+                  {items.map((order) => {
+                    const busy = busyId === order.id;
+                    const priority = deliveryPriority(order.delivery_datetime);
+                    const priorityMeta = DELIVERY_PRIORITY_META[priority];
+                    return (
+                      <article key={order.id} className="overflow-hidden rounded-[1.5rem] glass-card transition-shadow duration-200 hover:shadow-lift">
+                        <div className="p-4 sm:p-5">
+                          <div className="flex flex-nowrap items-center justify-between gap-2">
+                            <div className="flex min-w-0 items-center gap-2">
+                              <StatusPill status={order.status} className="shrink-0" />
+                              <span
+                                className={cn(
+                                  "inline-flex min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold",
+                                  priority !== "later" ? priorityMeta.className : "bg-cream text-muted",
+                                )}
+                              >
+                                <CalendarDays className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden />
+                                <span className="truncate">{formatDeliveryLabel(order.delivery_datetime)}</span>
+                              </span>
+                            </div>
+                            <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} />
+                          </div>
+
+                          <div className="mt-3.5 flex flex-wrap items-center gap-3">
+                            <Avatar name={order.customer_name} size="md" tone={order.status === "pending" ? "warm" : "sage"} />
+                            <div className="flex min-w-0 flex-1 items-center gap-1.5">
+                              <Link
+                                href={`/admin/orders/${order.id}`}
+                                className="truncate font-display text-[1.25rem] font-semibold leading-tight text-ink transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                              >
+                                {order.customer_name}
+                              </Link>
+                              <OrderNote notes={order.notes} />
+                            </div>
+                            <p className="shrink-0 font-display text-[1.3rem] font-semibold leading-none tabular-nums text-ink">
+                              {formatINR(order.total_price)}
+                            </p>
+                          </div>
+
+                          <p className="mt-3 rounded-2xl bg-white/55 px-3.5 py-2.5 text-[13px] leading-relaxed text-ink ring-1 ring-line/60">
+                            {order.items_json.map((item, index) => (
+                              <span key={`${item.name}-${index}`}>
+                                {index > 0 ? <span className="text-faint"> · </span> : null}
+                                <span className="font-semibold">{item.name}</span>
+                                <span className="text-muted"> · {item.variant_label} × {item.quantity}</span>
+                              </span>
+                            ))}
+                          </p>
+
+                          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line/70 pt-3.5">
+                            {order.status === "pending" ? (
+                              <Button
+                                size="md"
+                                className="flex-1 rounded-full sm:flex-none sm:px-5"
+                                loading={busy}
+                                onClick={() => void changeStatus(order, "approved", true)}
+                              >
+                                {!busy ? <Check className="h-4 w-4" aria-hidden /> : null}
+                                {busy ? "Approving…" : "Approve"}
+                              </Button>
+                            ) : null}
+
+                            {order.status === "approved" ? (
+                              <>
+                                <Button
+                                  size="md"
+                                  className="flex-1 rounded-full sm:flex-none sm:px-5"
+                                  loading={busy}
+                                  onClick={() => void changeStatus(order, "in_progress", true)}
+                                >
+                                  {!busy ? <ChefHat className="h-4 w-4" aria-hidden /> : null}
+                                  {busy ? "Updating…" : "Start baking"}
+                                </Button>
+                                <WhatsAppButton order={order} kind="approved" label="Notify" size="md" variant="secondary" className="flex-1 rounded-full sm:flex-none" />
+                              </>
+                            ) : null}
+
+                            {order.status === "in_progress" ? (
+                              <>
+                                <Button
+                                  size="md"
+                                  className="flex-1 rounded-full sm:flex-none sm:px-5"
+                                  loading={busy}
+                                  onClick={() => void changeStatus(order, "dispatched", true)}
+                                >
+                                  {!busy ? <Send className="h-4 w-4" aria-hidden /> : null}
+                                  {busy ? "Updating…" : "Dispatch"}
+                                </Button>
+                                <WhatsAppButton order={order} kind="in_progress" label="Notify" size="md" variant="secondary" className="flex-1 rounded-full sm:flex-none" />
+                              </>
+                            ) : null}
+
+                            {order.status === "dispatched" ? (
+                              <>
+                                <Button
+                                  size="md"
+                                  className="flex-1 rounded-full sm:flex-none sm:px-5"
+                                  loading={busy}
+                                  onClick={() => void changeStatus(order, "completed", true)}
+                                >
+                                  {!busy ? <Check className="h-4 w-4" aria-hidden /> : null}
+                                  {busy ? "Updating…" : "Complete"}
+                                </Button>
+                                <WhatsAppButton order={order} kind="dispatched" label="Notify" size="md" variant="secondary" className="flex-1 rounded-full sm:flex-none" />
+                              </>
+                            ) : null}
+
+                            <Link
+                              href={`/admin/orders/${order.id}`}
+                              aria-label="Open order"
+                              title="Open order"
+                              className={buttonStyles({
+                                variant: "secondary",
+                                size: "iconSm",
+                                className: "ml-auto rounded-full text-muted",
+                              })}
+                            >
+                              <ChevronRight className="h-4 w-4" aria-hidden />
+                            </Link>
+                          </div>
+                        </div>
+                      </article>
+                    );
+                  })}
+                </div>
+              </section>
+            );
+          })}
+        </div>
       ) : (
-        <div className="mt-6 space-y-4">
+        <div className="mt-6 space-y-3.5">
           {visible.map((order) => {
             const busy = busyId === order.id;
             const isActive = order.status === "pending" || order.status === "approved" || order.status === "in_progress" || order.status === "dispatched";
             const priority = deliveryPriority(order.delivery_datetime);
             const priorityMeta = DELIVERY_PRIORITY_META[priority];
             return (
-              <article key={order.id} className="overflow-hidden rounded-[1.5rem] glass-card">
+              <article key={order.id} className="overflow-hidden rounded-[1.5rem] glass-card transition-shadow duration-200 hover:shadow-lift">
                 <div className="p-4 sm:p-5">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <StatusPill status={order.status} />
-                    <span
-                      className={cn(
-                        "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold",
-                        isActive && priority !== "later" ? priorityMeta.className : "bg-cream text-muted",
-                      )}
-                    >
-                      <CalendarDays className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden />
-                      {formatDeliveryLabel(order.delivery_datetime)}
-                    </span>
-                    <span className="ml-auto flex shrink-0 items-center gap-1.5">
-                      <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} />
-                    </span>
+                  <div className="flex flex-nowrap items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2">
+                      <StatusPill status={order.status} className="shrink-0" />
+                      <span
+                        className={cn(
+                          "inline-flex min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold",
+                          isActive && priority !== "later" ? priorityMeta.className : "bg-cream text-muted",
+                        )}
+                      >
+                        <CalendarDays className="h-3.5 w-3.5 shrink-0 opacity-70" aria-hidden />
+                        <span className="truncate">{formatDeliveryLabel(order.delivery_datetime)}</span>
+                      </span>
+                    </div>
+                    <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} />
                   </div>
 
                   <div className="mt-3.5 flex flex-wrap items-center gap-3">
@@ -329,7 +480,7 @@ export function OrdersList() {
                     </p>
                   </div>
 
-                  <p className="mt-3 rounded-2xl bg-white/45 px-3.5 py-2.5 text-[13px] leading-relaxed text-ink ring-1 ring-line/60">
+                  <p className="mt-3 rounded-2xl bg-white/55 px-3.5 py-2.5 text-[13px] leading-relaxed text-ink ring-1 ring-line/60">
                     {order.items_json.map((item, index) => (
                       <span key={`${item.name}-${index}`}>
                         {index > 0 ? <span className="text-faint"> · </span> : null}

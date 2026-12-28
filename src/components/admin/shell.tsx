@@ -379,7 +379,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             href="/admin/orders/new"
             aria-label="New order"
             title="New order"
-            className="mx-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#d85e3c] to-brand text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_4px_12px_-4px_rgba(200,75,44,0.55)] transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
+            className="mx-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#70402b] to-brand text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_4px_12px_-4px_rgba(91,51,34,0.48)] transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
           >
             <Plus className="h-[18px] w-[18px]" strokeWidth={2.4} aria-hidden />
           </Link>

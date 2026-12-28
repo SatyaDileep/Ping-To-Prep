@@ -18,7 +18,7 @@ const buttonBase =
 
 const buttonVariants: Record<ButtonVariant, string> = {
   primary:
-    "bg-gradient-to-b from-[#d65a39] to-brand text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_12px_24px_-10px_rgba(200,75,44,0.68)] hover:from-brand hover:to-brand-dark",
+    "bg-gradient-to-b from-[#70402b] to-brand text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_10px_22px_-10px_rgba(91,51,34,0.55)] hover:from-brand hover:to-brand-dark",
   secondary:
     "border border-white/75 bg-white/55 text-ink backdrop-blur-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_1px_3px_rgba(34,27,22,0.06)] hover:border-white hover:bg-white/80",
   ghost: "text-muted hover:bg-white/55 hover:text-ink hover:backdrop-blur-lg",

@@ -75,20 +75,20 @@ function OrderCard({
   return (
     <article className={cn("overflow-hidden rounded-[1.5rem] glass-card transition-shadow duration-200 hover:shadow-lift", isCompleted && "opacity-75")}>
       <div className="p-4 sm:p-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <StatusPill status={order.status} />
-          <span
-            className={cn(
-              "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tabular-nums",
-              isCompleted || priority === "later" ? "bg-cream text-muted" : priorityMeta.className,
-            )}
-          >
-            <Clock className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden />
-            {time}
-          </span>
-          <span className="ml-auto flex shrink-0 items-center gap-1.5">
-            <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} />
-          </span>
+        <div className="flex flex-nowrap items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <StatusPill status={order.status} className="shrink-0" />
+            <span
+              className={cn(
+                "inline-flex min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tabular-nums",
+                isCompleted || priority === "later" ? "bg-cream text-muted" : priorityMeta.className,
+              )}
+            >
+              <Clock className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden />
+              <span className="truncate">{time}</span>
+            </span>
+          </div>
+          <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} />
         </div>
 
         <div className="mt-3.5 flex flex-wrap items-center gap-3">

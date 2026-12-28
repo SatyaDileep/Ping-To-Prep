@@ -189,7 +189,7 @@ export function CartBar() {
         <button
           type="button"
           onClick={openCheckout}
-          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-b from-[#d65a39] to-brand px-4 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] transition hover:from-brand hover:to-brand-dark active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
+          className="inline-flex h-11 shrink-0 items-center gap-1.5 rounded-full bg-gradient-to-b from-[#70402b] to-brand px-4 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] transition hover:from-brand hover:to-brand-dark active:scale-[0.98] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/60"
         >
           <span className="hidden sm:inline">Review order</span>
           <span className="sm:hidden">Review</span>

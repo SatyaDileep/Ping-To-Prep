@@ -281,7 +281,7 @@ export function Storefront() {
               </p>
 
               <div className="mt-8">
-                <a href="#menu" className={buttonStyles({ size: "lg", className: "group rounded-full px-7 shadow-[0_14px_28px_-14px_rgba(200,75,44,0.65)]" })}>
+                <a href="#menu" className={buttonStyles({ size: "lg", className: "group rounded-full px-7 shadow-[0_14px_28px_-14px_rgba(91,51,34,0.52)]" })}>
                   Order now
                   <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden />
                 </a>
@@ -295,13 +295,10 @@ export function Storefront() {
         {/* Menu */}
         <section id="menu" className="scroll-mt-10">
           <div className="mx-auto max-w-6xl px-4 pb-5 pt-10 sm:px-6 sm:pt-12 lg:px-8">
-            <Reveal className="flex items-end justify-between gap-4">
+            <Reveal>
               <h2 className="font-display text-[2.1rem] font-semibold leading-[1.06] text-ink sm:text-[2.6rem]">
                 Menu
               </h2>
-              <p className="text-sm text-muted">
-                {visibleMenu.length > 0 ? `${visibleMenu.length} items` : "Coming soon"}
-              </p>
             </Reveal>
 
             <div className="no-scrollbar -mx-4 mt-7 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0" role="tablist" aria-label="Menu categories">

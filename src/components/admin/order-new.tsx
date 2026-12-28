@@ -149,7 +149,7 @@ function SampleChatMock({ dimmed = false }: { dimmed?: boolean }) {
     <div className="relative overflow-hidden rounded-[1.8rem] bg-[#0b141a] p-3">
       <div className="rounded-[1.3rem] bg-[#111b21]">
         <div className="flex items-center gap-2.5 border-b border-white/[0.06] px-3 py-2.5">
-          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#c84b2c] text-xs font-bold text-white">
+          <span className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-[#5b3322] text-xs font-bold text-white">
             NP
           </span>
           <div className="leading-tight">
