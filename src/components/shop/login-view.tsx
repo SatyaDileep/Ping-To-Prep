@@ -26,7 +26,7 @@ export function LoginView() {
   const searchParams = useSearchParams();
   const { mode, user, authLoading, signInOwner, signInWithGoogle, signOut } = useStore();
 
-  const [email, setEmail] = useState(OWNER_LOGIN.email);
+  const [email, setEmail] = useState(() => (mode === "demo" ? OWNER_LOGIN.email : ""));
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState<"owner" | "google" | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
