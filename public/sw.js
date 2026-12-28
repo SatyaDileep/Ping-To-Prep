@@ -1,8 +1,8 @@
-/* Proof service worker — app-shell + asset caching for fast repeat launches. */
-const VERSION = "v1";
-const SHELL_CACHE = `proof-shell-${VERSION}`;
-const ASSET_CACHE = `proof-assets-${VERSION}`;
-const PAGE_CACHE = `proof-pages-${VERSION}`;
+/* Bakehub service worker — app-shell + asset caching for fast repeat launches. */
+const VERSION = "v2";
+const SHELL_CACHE = `bakehub-shell-${VERSION}`;
+const ASSET_CACHE = `bakehub-assets-${VERSION}`;
+const PAGE_CACHE = `bakehub-pages-${VERSION}`;
 const CURRENT_CACHES = new Set([SHELL_CACHE, ASSET_CACHE, PAGE_CACHE]);
 
 const PRECACHE_URLS = [
@@ -32,7 +32,11 @@ self.addEventListener("activate", (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((key) => key.startsWith("proof-") && !CURRENT_CACHES.has(key)).map((key) => caches.delete(key))),
+        Promise.all(
+          keys
+            .filter((key) => (key.startsWith("bakehub-") || key.startsWith("proof-")) && !CURRENT_CACHES.has(key))
+            .map((key) => caches.delete(key)),
+        ),
       )
       .then(() => self.clients.claim()),
   );
@@ -59,7 +63,7 @@ async function networkFirstPage(request) {
     const offline = await caches.match("/offline");
     if (offline) return offline;
     return new Response(
-      "<!doctype html><meta charset='utf-8'><title>Offline</title><body style='font-family:system-ui;padding:2rem;background:#f4efe7;color:#221b16'><h1>You're offline</h1><p>Reconnect to load Proof. Your cached menu will be back in a moment.</p></body>",
+      "<!doctype html><meta charset='utf-8'><title>Offline</title><body style='font-family:system-ui;padding:2rem;background:#f4efe7;color:#221b16'><h1>You're offline</h1><p>Reconnect to load Bakehub. Your cached menu will be back in a moment.</p></body>",
       { status: 503, headers: { "Content-Type": "text/html; charset=utf-8" } },
     );
   }

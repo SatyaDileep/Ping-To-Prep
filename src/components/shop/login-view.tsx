@@ -15,7 +15,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { toast } from "sonner";
-import { ProofLockup } from "@/components/brand";
+import { BakehubLockup } from "@/components/brand";
 import { GoogleIcon } from "@/components/shop/chrome";
 import { Avatar, Field, Input, buttonStyles } from "@/components/ui";
 import { BUSINESS, OWNER_LOGIN } from "@/lib/config";
@@ -95,7 +95,7 @@ export function LoginView() {
 
         <div className="relative z-10 p-10 xl:p-14">
           <Link href="/" className="inline-flex rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50">
-            <ProofLockup tone="paper" markClassName="h-10 w-10" wordClassName="text-[1.5rem]" />
+            <BakehubLockup tone="paper" markClassName="h-10 w-10" wordClassName="text-[1.5rem]" />
           </Link>
         </div>
 
@@ -123,7 +123,7 @@ export function LoginView() {
       <main className="relative flex min-h-dvh flex-col px-4 py-5 sm:px-8 sm:py-7 lg:px-12 xl:px-20">
         <div className="flex items-center justify-between">
           <Link href="/" className="inline-flex items-center gap-2.5 rounded-2xl lg:hidden">
-            <ProofLockup markClassName="h-9 w-9" wordClassName="text-[1.3rem]" />
+            <BakehubLockup markClassName="h-9 w-9" wordClassName="text-[1.3rem]" />
           </Link>
           <Link
             href="/"

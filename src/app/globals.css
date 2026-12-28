@@ -233,7 +233,7 @@
 /* Motion                                                              */
 /* ------------------------------------------------------------------ */
 
-@keyframes proof-fade-in {
+@keyframes bakehub-fade-in {
   from {
     opacity: 0;
   }
@@ -242,7 +242,7 @@
   }
 }
 
-@keyframes proof-sheet-up {
+@keyframes bakehub-sheet-up {
   from {
     transform: translateY(100%);
   }
@@ -251,7 +251,7 @@
   }
 }
 
-@keyframes proof-scale-in {
+@keyframes bakehub-scale-in {
   from {
     opacity: 0;
     transform: translateY(10px) scale(0.975);
@@ -262,7 +262,7 @@
   }
 }
 
-@keyframes proof-rise {
+@keyframes bakehub-rise {
   from {
     opacity: 0;
     transform: translateY(14px);
@@ -273,7 +273,7 @@
   }
 }
 
-@keyframes proof-shimmer {
+@keyframes bakehub-shimmer {
   0% {
     background-position: -400px 0;
   }
@@ -282,7 +282,7 @@
   }
 }
 
-@keyframes proof-scan {
+@keyframes bakehub-scan {
   0% {
     top: 4%;
     opacity: 0;
@@ -299,7 +299,7 @@
   }
 }
 
-@keyframes proof-pop {
+@keyframes bakehub-pop {
   0% {
     transform: scale(0.6);
     opacity: 0;
@@ -314,7 +314,7 @@
   }
 }
 
-@keyframes proof-float {
+@keyframes bakehub-float {
   0%,
   100% {
     transform: translateY(0) rotate(-2deg);
@@ -324,7 +324,7 @@
   }
 }
 
-@keyframes proof-pulse-ring {
+@keyframes bakehub-pulse-ring {
   0% {
     box-shadow: 0 0 0 0 rgba(91, 51, 34, 0.32);
   }
@@ -336,7 +336,7 @@
   }
 }
 
-@keyframes proof-draw {
+@keyframes bakehub-draw {
   from {
     stroke-dashoffset: 48;
   }
@@ -346,40 +346,40 @@
 }
 
 .animate-fade-in {
-  animation: proof-fade-in 180ms ease-out both;
+  animation: bakehub-fade-in 180ms ease-out both;
 }
 
 .animate-sheet-up {
-  animation: proof-sheet-up 340ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation: bakehub-sheet-up 340ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 .animate-scale-in {
-  animation: proof-scale-in 240ms cubic-bezier(0.32, 0.72, 0, 1) both;
+  animation: bakehub-scale-in 240ms cubic-bezier(0.32, 0.72, 0, 1) both;
 }
 
 .animate-rise {
-  animation: proof-rise 420ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+  animation: bakehub-rise 420ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
 }
 
 .animate-pop {
-  animation: proof-pop 380ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
+  animation: bakehub-pop 380ms cubic-bezier(0.22, 0.8, 0.3, 1) both;
 }
 
 .animate-float {
-  animation: proof-float 5s ease-in-out infinite;
+  animation: bakehub-float 5s ease-in-out infinite;
 }
 
 .animate-pulse-ring {
-  animation: proof-pulse-ring 2.2s ease-out infinite;
+  animation: bakehub-pulse-ring 2.2s ease-out infinite;
 }
 
 .animate-scan {
-  animation: proof-scan 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
+  animation: bakehub-scan 2.6s cubic-bezier(0.45, 0, 0.55, 1) infinite;
 }
 
 .animate-draw {
   stroke-dasharray: 48;
-  animation: proof-draw 500ms 180ms ease-out both;
+  animation: bakehub-draw 500ms 180ms ease-out both;
 }
 
 /* Scroll reveal (paired with the Reveal component) */
@@ -397,7 +397,7 @@
   transform: translateY(0);
 }
 
-@keyframes proof-drift {
+@keyframes bakehub-drift {
   0%,
   100% {
     transform: translate3d(0, 0, 0) scale(1);
@@ -408,10 +408,10 @@
 }
 
 .animate-drift {
-  animation: proof-drift 11s ease-in-out infinite;
+  animation: bakehub-drift 11s ease-in-out infinite;
 }
 
-@keyframes proof-sheen {
+@keyframes bakehub-sheen {
   0% {
     transform: translateX(-120%);
   }
@@ -422,7 +422,7 @@
 }
 
 .animate-sheen {
-  animation: proof-sheen 3.4s ease-in-out infinite;
+  animation: bakehub-sheen 3.4s ease-in-out infinite;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -435,7 +435,7 @@
 .skeleton {
   background: linear-gradient(90deg, rgba(232, 223, 211, 0.55) 0%, rgba(255, 253, 249, 0.9) 50%, rgba(232, 223, 211, 0.55) 100%);
   background-size: 800px 100%;
-  animation: proof-shimmer 1.5s linear infinite;
+  animation: bakehub-shimmer 1.5s linear infinite;
 }
 
 .delay-1 {

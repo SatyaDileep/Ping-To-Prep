@@ -18,7 +18,7 @@ export function BrandMark({ className }: { className?: string }) {
   );
 }
 
-export function ProofLockup({
+export function BakehubLockup({
   className,
   markClassName,
   wordClassName,

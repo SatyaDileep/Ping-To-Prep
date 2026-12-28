@@ -22,7 +22,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
-import { BakeryMark, BrandMark, ProofLockup } from "@/components/brand";
+import { BakeryMark, BrandMark, BakehubLockup } from "@/components/brand";
 import { Avatar, Button, buttonStyles } from "@/components/ui";
 import { BUSINESS } from "@/lib/config";
 import { deliveryDayKey } from "@/lib/admin-format";
@@ -93,7 +93,7 @@ function AccessGate({ kind }: { kind: "signed_out" | "forbidden" }) {
     <div className="flex min-h-dvh flex-col bg-cream">
       <header className="mx-auto flex h-[68px] w-full max-w-5xl items-center justify-between px-4 sm:px-6">
         <Link href="/" className="inline-flex rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40">
-          <ProofLockup markClassName="h-9 w-9" />
+          <BakehubLockup markClassName="h-9 w-9" />
         </Link>
         <Link href="/" className={buttonStyles({ variant: "ghost", size: "sm", className: "rounded-full" })}>
           <ArrowLeft className="h-4 w-4" aria-hidden />
@@ -258,7 +258,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
         <div className="pointer-events-none absolute -right-16 top-10 h-48 w-48 rounded-full bg-gold/15 blur-3xl" aria-hidden />
         <div className="relative flex items-center justify-between px-1">
           <Link href="/admin" className="rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/50">
-            <ProofLockup tone="paper" markClassName="h-9 w-9" wordClassName="whitespace-nowrap text-[1.18rem]" />
+            <BakehubLockup tone="paper" markClassName="h-9 w-9" wordClassName="whitespace-nowrap text-[1.18rem]" />
           </Link>
         </div>
 

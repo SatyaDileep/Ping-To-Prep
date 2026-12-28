@@ -1,12 +1,43 @@
 "use client";
 
 import { useState } from "react";
-import { MapPin, MoreVertical, Phone, ReceiptText, Send, StickyNote, XCircle } from "lucide-react";
+import Link from "next/link";
+import {
+  Check,
+  ChefHat,
+  ChevronRight,
+  Clock,
+  MapPin,
+  MoreVertical,
+  PackageCheck,
+  Phone,
+  ReceiptText,
+  Send,
+  StickyNote,
+  XCircle,
+} from "lucide-react";
 import { WhatsAppIcon } from "@/components/admin/whatsapp-button";
-import { Sheet } from "@/components/ui";
-import { cn } from "@/lib/format";
-import type { Order } from "@/lib/types";
+import { Avatar, Button, Sheet, StatusPill, buttonStyles } from "@/components/ui";
+import { DELIVERY_PRIORITY_META, deliveryPriority, formatTime } from "@/lib/admin-format";
+import { cn, formatDeliveryLabel, formatINR } from "@/lib/format";
+import type { Order, OrderStatus } from "@/lib/types";
 import { buildWhatsAppUrl, defaultMessageKind, type WhatsAppMessageKind } from "@/lib/whatsapp";
+
+export const NEXT_ORDER_STEP: Partial<
+  Record<OrderStatus, { status: OrderStatus; label: string; icon: typeof Check }>
+> = {
+  pending: { status: "approved", label: "Confirm", icon: Check },
+  approved: { status: "in_progress", label: "Start baking", icon: ChefHat },
+  in_progress: { status: "dispatched", label: "Dispatch", icon: Send },
+  dispatched: { status: "completed", label: "Complete", icon: PackageCheck },
+};
+
+export const ORDER_WA_KIND: Partial<Record<OrderStatus, WhatsAppMessageKind>> = {
+  approved: "approved",
+  in_progress: "in_progress",
+  dispatched: "dispatched",
+  completed: "completed",
+};
 
 export function callablePhone(phone: string) {
   return phone.replace(/\D/g, "").length >= 10;
@@ -229,5 +260,134 @@ export function OrderActionsMenu({
         </div>
       </Sheet>
     </>
+  );
+}
+
+/**
+ * Shared order card used across both Today and Orders views so layout,
+ * spacing, icons, and quick actions stay consistent everywhere.
+ */
+export function OrderCard({
+  order,
+  busy = false,
+  variant = "today",
+  onAdvance,
+}: {
+  order: Order;
+  busy?: boolean;
+  variant?: "today" | "orders";
+  onAdvance: (order: Order, status: OrderStatus) => void;
+}) {
+  const priority = deliveryPriority(order.delivery_datetime);
+  const priorityMeta = DELIVERY_PRIORITY_META[priority];
+  const next = NEXT_ORDER_STEP[order.status];
+  const isCompleted = order.status === "completed";
+  const isClosed = order.status === "cancelled" || order.status === "rejected";
+  const isToday = variant === "today";
+  const whenLabel = isToday ? formatTime(order.delivery_datetime) : formatDeliveryLabel(order.delivery_datetime);
+  const priceLabel = order.status === "pending" && order.total_price === 0 ? "TBD" : formatINR(order.total_price);
+
+  return (
+    <article
+      className={cn(
+        "overflow-hidden rounded-[1.5rem] glass-card transition-shadow duration-200 hover:shadow-lift",
+        (isCompleted || isClosed) && "opacity-75",
+      )}
+    >
+      <div className={isToday ? "p-4 sm:p-5" : "p-3.5 sm:p-4"}>
+        {/* Top row: Status + time/date + quick icons */}
+        <div className="flex flex-nowrap items-center justify-between gap-2">
+          <div className="flex min-w-0 items-center gap-2">
+            <StatusPill status={order.status} className="shrink-0" />
+            <span
+              className={cn(
+                "inline-flex min-w-0 items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-semibold tabular-nums",
+                isCompleted || isClosed || priority === "later" ? "bg-cream text-muted" : priorityMeta.className,
+              )}
+            >
+              <Clock className="h-3.5 w-3.5 shrink-0 opacity-75" aria-hidden />
+              <span className="truncate">{whenLabel}</span>
+            </span>
+          </div>
+          <div className="flex shrink-0 items-center gap-1.5">
+            <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} />
+            <OrderWhatsAppIcon order={order} kind={ORDER_WA_KIND[order.status]} />
+            <OrderActionsMenu
+              order={order}
+              cancelling={busy}
+              onCancel={() => onAdvance(order, "cancelled")}
+            />
+          </div>
+        </div>
+
+        {/* Name row */}
+        <div className={cn("flex items-center gap-3", isToday ? "mt-3.5" : "mt-3")}>
+          <Avatar name={order.customer_name} size="md" tone={order.status === "pending" ? "warm" : "sage"} />
+          <div className="flex min-w-0 flex-1 items-center gap-1.5">
+            <Link
+              href={`/admin/orders/${order.id}`}
+              className="truncate font-display text-[1.2rem] font-semibold leading-tight text-ink transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 sm:text-[1.25rem]"
+            >
+              {order.customer_name}
+            </Link>
+            <OrderNote notes={order.notes} customerName={order.customer_name} />
+          </div>
+          <p className="shrink-0 font-display text-[1.25rem] font-semibold leading-none tabular-nums text-ink sm:text-[1.3rem]">
+            {priceLabel}
+          </p>
+        </div>
+
+        {/* Items list */}
+        {order.items_json.length > 0 ? (
+          isToday ? (
+            <ul className="mt-3 space-y-1.5 rounded-2xl bg-white/45 px-3.5 py-2.5 text-[13px] text-ink ring-1 ring-line/60">
+              {order.items_json.map((item, index) => (
+                <li key={`${item.name}-${index}`} className="flex items-baseline justify-between gap-3">
+                  <span className="min-w-0">
+                    <span className="font-semibold">{item.name}</span>
+                    <span className="text-muted"> · {item.variant_label}</span>
+                  </span>
+                  <span className="shrink-0 font-semibold tabular-nums text-muted">× {item.quantity}</span>
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p className="mt-2.5 truncate rounded-xl bg-white/45 px-3 py-2 text-[12.5px] text-ink ring-1 ring-line/60">
+              {order.items_json.map((item) => `${item.quantity}× ${item.name}`).join(" · ")}
+            </p>
+          )
+        ) : order.notes ? (
+          <p className="mt-2.5 line-clamp-2 rounded-2xl bg-amber-soft/50 px-3.5 py-2 text-[13px] leading-relaxed text-ink">
+            {order.notes}
+          </p>
+        ) : null}
+
+        {/* Action row */}
+        <div className={cn("flex items-center gap-2 border-t border-line/70", isToday ? "mt-4 pt-3.5" : "mt-3 pt-2.5")}>
+          {next ? (
+            <Button
+              size={isToday ? "md" : "sm"}
+              className={cn("rounded-full", isToday ? "flex-1 sm:flex-none sm:px-5" : "px-4")}
+              loading={busy}
+              onClick={() => onAdvance(order, next.status)}
+            >
+              {!busy ? <next.icon className="h-3.5 w-3.5" aria-hidden /> : null}
+              {next.label}
+            </Button>
+          ) : null}
+          <Link
+            href={`/admin/orders/${order.id}`}
+            aria-label="Open order"
+            className={buttonStyles({
+              variant: "secondary",
+              size: "iconSm",
+              className: "ml-auto h-8 w-8 rounded-full text-muted",
+            })}
+          >
+            <ChevronRight className="h-4 w-4" aria-hidden />
+          </Link>
+        </div>
+      </div>
+    </article>
   );
 }

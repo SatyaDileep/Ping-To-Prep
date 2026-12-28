@@ -10,7 +10,7 @@ import {
   Smartphone,
 } from "lucide-react";
 import { toast } from "sonner";
-import { BakeryMark, BusinessName, ProofLockup } from "@/components/brand";
+import { BakeryMark, BusinessName, BakehubLockup } from "@/components/brand";
 import { buttonStyles } from "@/components/ui";
 import { useCart } from "@/lib/cart";
 import { BUSINESS } from "@/lib/config";
@@ -175,7 +175,7 @@ export function ShopFooter({ year }: { year: number }) {
   return (
     <footer className="mt-16 border-t border-line/70 pb-20 pt-8 md:pb-10">
       <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-2 px-4 sm:flex-row sm:items-center sm:px-6 lg:px-8">
-        <ProofLockup markClassName="h-7 w-7" wordClassName="text-[1.1rem]" />
+        <BakehubLockup markClassName="h-7 w-7" wordClassName="text-[1.1rem]" />
         <p className="text-xs text-faint">
           © {year} {BUSINESS.name} · {BUSINESS.city}
         </p>

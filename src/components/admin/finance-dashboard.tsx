@@ -433,7 +433,7 @@ export function FinanceDashboard() {
       return;
     }
     downloadTextFile(
-      `proof-orders-${period}-${toDateInput(now)}.csv`,
+      `bakehub-orders-${period}-${toDateInput(now)}.csv`,
       ordersToCsv([...periodRevenueOrders].sort((a, b) => new Date(a.delivery_datetime).getTime() - new Date(b.delivery_datetime).getTime())),
     );
     toast.success(`Exported ${pluralize(periodRevenueOrders.length, "order")} to CSV.`, {
@@ -448,7 +448,7 @@ export function FinanceDashboard() {
       });
       return;
     }
-    downloadTextFile(`proof-expenses-${period}-${toDateInput(now)}.csv`, expensesToCsv(sortedExpenses));
+    downloadTextFile(`bakehub-expenses-${period}-${toDateInput(now)}.csv`, expensesToCsv(sortedExpenses));
     toast.success(`Exported ${pluralize(periodExpenses.length, "expense")} to CSV.`, {
       description: `${PERIOD_LABELS[period]} · ${range.label}.`,
     });
