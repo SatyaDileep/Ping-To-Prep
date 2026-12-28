@@ -12,10 +12,10 @@ import {
   ChevronRight,
   PackageCheck,
   Plus,
-  Quote,
   Send,
 } from "lucide-react";
 import { toast } from "sonner";
+import { OrderNote, OrderPhoneIcon } from "@/components/admin/order-card-parts";
 import { AdminPageHeader } from "@/components/admin/shell";
 import { Button, EmptyState, StatusPill, buttonStyles } from "@/components/ui";
 import {
@@ -65,12 +65,7 @@ function OrderCard({
   const time = formatTime(order.delivery_datetime);
 
   return (
-    <article
-      className={cn(
-        "group relative animate-rise overflow-hidden rounded-[1.5rem] glass-card transition duration-200 hover:shadow-lift",
-        isCompleted && "opacity-80",
-      )}
-    >
+    <article className={cn("group relative overflow-hidden rounded-[1.5rem] glass-card", isCompleted && "opacity-80")}>
       <span
         className={cn("absolute inset-y-0 left-0 w-1.5", isCompleted ? "bg-sage" : priorityMeta.barClassName)}
         aria-hidden
@@ -98,7 +93,10 @@ function OrderCard({
               </Link>
               <StatusPill status={order.status} showDot={false} className="px-2 py-0.5 text-[10px]" />
             </div>
-            <p className="mt-0.5 text-xs text-muted">{order.customer_phone || "No phone saved"}</p>
+            <div className="mt-1.5 flex items-center gap-1.5 empty:hidden">
+              <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} />
+            </div>
+            <OrderNote notes={order.notes} />
           </div>
 
           <p className="shrink-0 font-display text-[1.25rem] font-semibold leading-none tabular-nums text-ink">
@@ -121,13 +119,6 @@ function OrderCard({
             </li>
           ))}
         </ul>
-
-        {order.notes ? (
-          <p className="mt-3 flex items-start gap-2 rounded-2xl bg-amber-soft/45 px-3.5 py-2.5 text-[13px] leading-relaxed text-ink ring-1 ring-line/50">
-            <Quote className="mt-1 h-3.5 w-3.5 shrink-0 text-brand/70" aria-hidden />
-            <span>{order.notes}</span>
-          </p>
-        ) : null}
 
         <div className="mt-3.5 flex items-center justify-end gap-2 border-t border-line/70 pt-3">
           <div className="flex items-center gap-2">
@@ -367,10 +358,8 @@ export function AdminDashboard() {
           />
         ) : (
           <div className="space-y-3.5">
-            {dayOrders.map((order, index) => (
-              <div key={order.id} style={{ animationDelay: `${Math.min(index, 6) * 45}ms` }}>
-                <OrderCard order={order} busy={busyId === order.id} onAdvance={advance} />
-              </div>
+            {dayOrders.map((order) => (
+              <OrderCard key={order.id} order={order} busy={busyId === order.id} onAdvance={advance} />
             ))}
           </div>
         )}

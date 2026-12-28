@@ -647,25 +647,18 @@ export function OrderDetail({ orderId }: { orderId: string }) {
               })}
             </ul>
 
-            <div className="mt-3 flex flex-wrap items-end justify-between gap-4 rounded-2xl bg-white/45 px-4 py-3.5 ring-1 ring-line/70">
-              <dl className="flex flex-wrap gap-x-6 gap-y-1.5 text-[13px]">
-                <div>
-                  <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-faint">Subtotal</dt>
-                  <dd className="mt-0.5 font-semibold tabular-nums text-ink">{formatINR(subtotal)}</dd>
-                </div>
+            <div className="mt-3 flex items-end justify-between gap-4 rounded-2xl bg-white/45 px-4 py-3.5 ring-1 ring-line/70">
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-faint">Total</p>
                 {order.extra_cost > 0 ? (
-                  <div>
-                    <dt className="text-[10px] font-bold uppercase tracking-[0.12em] text-faint">Extra cost</dt>
-                    <dd className="mt-0.5 font-semibold tabular-nums text-ink">{formatINR(order.extra_cost)}</dd>
-                  </div>
+                  <p className="mt-1 text-xs text-muted">
+                    Items {formatINR(subtotal)} · Extra {formatINR(order.extra_cost)}
+                  </p>
                 ) : null}
-              </dl>
-              <div className="text-right">
-                <p className="text-[10px] font-bold uppercase tracking-[0.12em] text-faint">Order total</p>
-                <p className="mt-0.5 font-display text-[1.7rem] font-semibold leading-none tabular-nums text-ink">
-                  {formatINR(order.total_price)}
-                </p>
               </div>
+              <p className="shrink-0 font-display text-[1.7rem] font-semibold leading-none tabular-nums text-ink">
+                {formatINR(order.total_price)}
+              </p>
             </div>
           </section>
 

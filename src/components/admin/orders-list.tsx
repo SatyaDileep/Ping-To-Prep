@@ -16,12 +16,12 @@ import {
   Inbox,
   Layers,
   Plus,
-  Quote,
   Search,
   Send,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { OrderNote, OrderPhoneIcon } from "@/components/admin/order-card-parts";
 import { AdminPageHeader } from "@/components/admin/shell";
 import { WhatsAppButton, WhatsAppIcon } from "@/components/admin/whatsapp-button";
 import { Avatar, Button, EmptyState, StatusPill, buttonStyles } from "@/components/ui";
@@ -306,10 +306,7 @@ export function OrdersList() {
             const priority = deliveryPriority(order.delivery_datetime);
             const priorityMeta = DELIVERY_PRIORITY_META[priority];
             return (
-              <article
-                key={order.id}
-                className="animate-rise overflow-hidden rounded-[1.5rem] glass-card transition duration-200 hover:shadow-lift"
-              >
+              <article key={order.id} className="overflow-hidden rounded-[1.5rem] glass-card">
                 <div className="p-4 sm:p-5">
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusPill status={order.status} />
@@ -324,13 +321,16 @@ export function OrdersList() {
                   <div className="mt-3.5 flex items-start gap-3">
                     <Avatar name={order.customer_name} size="md" tone={order.status === "pending" ? "warm" : "sage"} />
                     <div className="min-w-0 flex-1">
-                      <Link
-                        href={`/admin/orders/${order.id}`}
-                        className="font-display text-[1.25rem] font-semibold leading-tight text-ink transition hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
-                      >
-                        {order.customer_name}
-                      </Link>
-                      <p className="mt-0.5 text-xs text-muted">{order.customer_phone || "No phone saved"}</p>
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Link
+                          href={`/admin/orders/${order.id}`}
+                          className="font-display text-[1.25rem] font-semibold leading-tight text-ink transition-colors hover:text-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+                        >
+                          {order.customer_name}
+                        </Link>
+                        <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} />
+                      </div>
+                      <OrderNote notes={order.notes} />
                     </div>
                     <p className="shrink-0 font-display text-[1.3rem] font-semibold leading-none tabular-nums text-ink">
                       {formatINR(order.total_price)}
@@ -353,13 +353,6 @@ export function OrdersList() {
                       {formatDeliveryLabel(order.delivery_datetime)}
                     </span>
                   </div>
-
-                  {order.notes ? (
-                    <p className="mt-3 flex items-start gap-2 rounded-2xl bg-amber-soft/45 px-3.5 py-2.5 text-[13px] leading-relaxed text-ink ring-1 ring-line/50">
-                      <Quote className="mt-1 h-3.5 w-3.5 shrink-0 text-brand/70" aria-hidden />
-                      <span>{order.notes}</span>
-                    </p>
-                  ) : null}
 
                   <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line/70 pt-3.5">
                     {order.status === "pending" ? (
