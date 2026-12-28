@@ -122,6 +122,6 @@ export function buildCustomerOrderMessage(input: CustomerOrderMessageInput) {
 }
 
 export function buildCustomerOrderUrl(message: string) {
-  const phone = normalizeWhatsAppPhone(BUSINESS.whatsapp || "919032015506");
+  const phone = normalizeWhatsAppPhone(BUSINESS.whatsapp);
   return `https://api.whatsapp.com/send?phone=${phone}&text=${encodeWhatsAppText(message)}`;
 }
