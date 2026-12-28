@@ -9,7 +9,6 @@ import {
   CalendarDays,
   Check,
   ChefHat,
-  ChevronLeft,
   ChevronRight,
   PackageCheck,
   Plus,
@@ -259,14 +258,6 @@ export function AdminDashboard() {
       <section className="mt-6">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="glass-nav flex w-full min-w-0 items-center justify-between gap-0.5 rounded-full p-1.5 sm:w-fit sm:justify-start sm:gap-1">
-            <button
-              type="button"
-              onClick={() => setSelectedDay(shiftDay(selectedDay, -1))}
-              aria-label="Previous day"
-              className="inline-flex h-9 w-8 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-cream hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 sm:w-9"
-            >
-              <ChevronLeft className="h-4 w-4" aria-hidden />
-            </button>
             {[
               { key: todayKey, label: "Today" },
               { key: tomorrowKey, label: "Tomorrow" },
@@ -287,14 +278,15 @@ export function AdminDashboard() {
                 </button>
               );
             })}
-                          <label className="inline-flex h-9 min-w-0 cursor-pointer items-center gap-1.5 rounded-full px-1 text-[13px] font-semibold text-muted transition hover:bg-cream hover:text-ink focus-within:ring-2 focus-within:ring-brand/40 sm:px-3">
+            <label className="inline-flex h-9 min-w-0 cursor-pointer items-center gap-1.5 rounded-full px-1 text-[13px] font-semibold text-muted transition hover:bg-cream hover:text-ink focus-within:ring-2 focus-within:ring-brand/40 sm:px-3">
               <CalendarDays className="hidden h-4 w-4 text-brand sm:block" aria-hidden />
               <span className="sr-only">Pick a delivery date</span>
               <input
                 type="date"
+                min={todayKey}
                 value={selectedDay}
                 onChange={(event) => {
-                  if (event.target.value) setSelectedDay(event.target.value);
+                  if (event.target.value && event.target.value >= todayKey) setSelectedDay(event.target.value);
                 }}
                 className="w-[84px] appearance-none bg-transparent text-[13px] font-semibold text-ink outline-none sm:w-[108px] [&::-webkit-calendar-picker-indicator]:hidden"
               />

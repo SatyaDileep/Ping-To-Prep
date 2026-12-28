@@ -4,7 +4,6 @@ import { useMemo, useState } from "react";
 import Image from "next/image";
 import { ArrowDown, ChefHat, Croissant, Plus } from "lucide-react";
 import { toast } from "sonner";
-import { PublicHeader } from "@/components/shop/chrome";
 import { Reveal, ScrollProgress } from "@/components/reveal";
 import { Button, EmptyState, Skeleton, buttonStyles } from "@/components/ui";
 import { useCart } from "@/lib/cart";
@@ -57,24 +56,6 @@ function HeroVisual() {
     </div>
   );
 }
-
-const ORDER_STEPS = [
-  {
-    step: "01",
-    title: "Pick your box",
-    description: "Choose a flavour and size.",
-  },
-  {
-    step: "02",
-    title: "Choose a day",
-    description: "Add your name, phone, and time.",
-  },
-  {
-    step: "03",
-    title: "We confirm on WhatsApp",
-    description: "Baked fresh and ready for pickup or delivery.",
-  },
-];
 
 function MenuCard({
   item,
@@ -254,39 +235,32 @@ export function Storefront() {
   );
   return (
     <>
-      <PublicHeader />
       <ScrollProgress />
       <main>
         {/* Hero */}
         <section className="relative overflow-hidden">
           <div className="pointer-events-none absolute -left-32 top-16 h-96 w-96 rounded-full bg-brand/[0.06] blur-3xl" aria-hidden />
-          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-12 pt-8 sm:px-6 sm:pb-16 sm:pt-12 lg:grid-cols-[1.06fr_0.94fr] lg:gap-14 lg:px-8 lg:pb-20 lg:pt-14">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-10 pt-10 sm:px-6 sm:pb-14 sm:pt-14 lg:grid-cols-[1.06fr_0.94fr] lg:gap-14 lg:px-8 lg:pb-16 lg:pt-16">
             <div className="relative z-10">
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/75 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-muted shadow-sm ring-1 ring-white/80 backdrop-blur">
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/75 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-muted shadow-sm ring-1 ring-white/80">
                 <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />
-                {BUSINESS.ownerName}&apos;s kitchen · {BUSINESS.city}
+                {BUSINESS.name} · {BUSINESS.city}
               </div>
 
               <h1 className="mt-6 font-display text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.032em] text-ink min-[390px]:text-[3.15rem] sm:text-[4.2rem] lg:text-[4.5rem]">
                 Fresh brownies,
                 <br />
-                <span className="font-light italic text-brand">straight from home.</span>
+                <span className="font-light italic text-brand">made at home.</span>
               </h1>
 
-              <p className="mt-5 max-w-[26rem] text-[15.5px] leading-relaxed text-muted sm:text-[17px]">
-                Pick your box and order in a minute. {BUSINESS.ownerFirstName} bakes it fresh for pickup or delivery.
+              <p className="mt-5 max-w-[24rem] text-[15.5px] leading-relaxed text-muted sm:text-[17px]">
+                Brownies and blondies by {BUSINESS.ownerFirstName}, baked fresh for pickup or delivery.
               </p>
 
-              <div className="mt-8 flex flex-wrap items-center gap-3">
+              <div className="mt-8">
                 <a href="#menu" className={buttonStyles({ size: "lg", className: "group rounded-full px-7 shadow-[0_14px_28px_-14px_rgba(200,75,44,0.65)]" })}>
                   Order now
                   <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden />
-                </a>
-                <a
-                  href="#how-it-works"
-                  className={buttonStyles({ variant: "secondary", size: "lg", className: "rounded-full px-6" })}
-                >
-                  How it works
                 </a>
               </div>
 
@@ -303,8 +277,8 @@ export function Storefront() {
                 </div>
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-brand" aria-hidden />
-                  <dt className="sr-only">Updates</dt>
-                  <dd>WhatsApp updates</dd>
+                  <dt className="sr-only">Ordering</dt>
+                  <dd>WhatsApp checkout</dd>
                 </div>
               </dl>
             </div>
@@ -313,30 +287,9 @@ export function Storefront() {
           </div>
         </section>
 
-        {/* Simple 3-step ordering strip */}
-        <section id="how-it-works" className="scroll-mt-24 px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-6xl">
-            <Reveal className="glass-card rounded-[2rem] p-6 sm:p-8">
-              <div className="grid gap-6 md:grid-cols-3 md:gap-8">
-                {ORDER_STEPS.map((item) => (
-                  <div key={item.step} className="flex items-start gap-4">
-                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-soft font-display text-sm font-semibold text-brand">
-                      {item.step}
-                    </span>
-                    <div>
-                      <h2 className="font-display text-lg font-semibold leading-snug text-ink">{item.title}</h2>
-                      <p className="mt-1 text-[13.5px] leading-relaxed text-muted">{item.description}</p>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </Reveal>
-          </div>
-        </section>
-
         {/* Menu */}
-        <section id="menu" className="scroll-mt-24">
-          <div className="mx-auto max-w-6xl px-4 pb-5 pt-14 sm:px-6 sm:pt-16 lg:px-8">
+        <section id="menu" className="scroll-mt-10">
+          <div className="mx-auto max-w-6xl px-4 pb-5 pt-10 sm:px-6 sm:pt-12 lg:px-8">
             <Reveal className="flex items-end justify-between gap-4">
               <h2 className="font-display text-[2.1rem] font-semibold leading-[1.06] text-ink sm:text-[2.6rem]">
                 Menu

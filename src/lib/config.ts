@@ -7,9 +7,9 @@ export const BUSINESS = {
   ownerName: env(process.env.NEXT_PUBLIC_OWNER_NAME, "Uma"),
   ownerFirstName: env(process.env.NEXT_PUBLIC_OWNER_NAME, "Uma").split(" ")[0],
   city: env(process.env.NEXT_PUBLIC_BUSINESS_CITY, "Hyderabad"),
-  // Demo fallback so guest orders can open WhatsApp. Set NEXT_PUBLIC_BUSINESS_WHATSAPP to the real number.
-  whatsapp: (process.env.NEXT_PUBLIC_BUSINESS_WHATSAPP ?? "919876543210").replace(/[^\d]/g, ""),
-  tagline: "Small-batch bakes, made for your moments.",
+  // Default WhatsApp order destination. Override with NEXT_PUBLIC_BUSINESS_WHATSAPP if needed.
+  whatsapp: (process.env.NEXT_PUBLIC_BUSINESS_WHATSAPP ?? "919032015506").replace(/[^\d]/g, ""),
+  tagline: "Homemade brownies and blondies, baked fresh to order.",
 } as const;
 
 /**

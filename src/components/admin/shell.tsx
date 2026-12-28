@@ -315,8 +315,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
         className="pb-safe pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-3 lg:hidden"
         aria-label="Bakery navigation"
       >
-        <div className="pointer-events-auto mx-auto flex max-w-md items-center gap-2">
-          <div className="glass-dock grid h-[58px] flex-1 grid-cols-5 gap-0.5 rounded-full p-1">
+        <div className="glass-dock pointer-events-auto mx-auto flex h-[54px] max-w-md items-center gap-1 rounded-full p-1">
+          <div className="grid h-full flex-1 grid-cols-5 gap-0.5">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = isActive(pathname, item.href, item.exact);
@@ -327,19 +327,19 @@ export function AdminShell({ children }: { children: ReactNode }) {
                   className={cn(
                     "relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold leading-none transition-colors duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35",
                     active
-                      ? "bg-espresso text-paper shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_6px_14px_-8px_rgba(31,25,21,0.75)]"
+                      ? "bg-espresso text-paper shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_4px_10px_-6px_rgba(31,25,21,0.7)]"
                       : "text-muted hover:text-ink",
                   )}
                   aria-current={active ? "page" : undefined}
                 >
                   <span className="relative">
                     <Icon
-                      className={cn("h-[18px] w-[18px]", active && "text-gold")}
-                      strokeWidth={active ? 2.25 : 1.85}
+                      className={cn("h-[17px] w-[17px]", active && "text-gold")}
+                      strokeWidth={active ? 2.2 : 1.85}
                       aria-hidden
                     />
                     {item.href === "/admin/orders" && pendingCount > 0 ? (
-                      <span className="absolute -right-2.5 -top-1.5 inline-flex h-[15px] min-w-[15px] items-center justify-center rounded-full bg-brand px-1 text-[9px] font-bold leading-none text-white ring-2 ring-white/85">
+                      <span className="absolute -right-2 -top-1.5 inline-flex h-[14px] min-w-[14px] items-center justify-center rounded-full bg-brand px-1 text-[9px] font-bold leading-none text-white ring-2 ring-white/90">
                         {pendingCount}
                       </span>
                     ) : null}
@@ -350,13 +350,15 @@ export function AdminShell({ children }: { children: ReactNode }) {
             })}
           </div>
 
+          <span className="h-6 w-px shrink-0 bg-line-strong/60" aria-hidden />
+
           <Link
             href="/admin/orders/new"
             aria-label="New order"
             title="New order"
-            className="inline-flex h-[58px] w-[58px] shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#d85e3c] to-brand text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.34),0_12px_28px_-10px_rgba(200,75,44,0.65)] ring-1 ring-white/40 transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
+            className="mx-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#d85e3c] to-brand text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.32),0_4px_12px_-4px_rgba(200,75,44,0.55)] transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
           >
-            <Plus className="h-6 w-6" strokeWidth={2.25} aria-hidden />
+            <Plus className="h-[18px] w-[18px]" strokeWidth={2.4} aria-hidden />
           </Link>
         </div>
       </nav>

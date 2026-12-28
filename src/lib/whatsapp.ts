@@ -97,22 +97,21 @@ export function buildCustomerOrderMessage(input: CustomerOrderMessageInput) {
     )
     .join("\n");
   const parts = [
-    `Hi ${BUSINESS.ownerFirstName}! 👋 I'd love to place an order. 🎂✨`,
+    `Hi ${BUSINESS.ownerFirstName}! I'd like to place an order from *${BUSINESS.name}*:`,
     "",
     items,
     "",
-    `Estimated total: ${formatINR(input.subtotal)}`,
-    `Preferred time: ${input.deliveryLabel}`,
-    `Name: ${input.customerName}`,
-    `My WhatsApp: ${input.customerPhone}`,
+    `*Total:* ${formatINR(input.subtotal)}`,
+    `*By when:* ${input.deliveryLabel}`,
+    `*Name:* ${input.customerName}`,
+    `*Phone:* ${input.customerPhone}`,
   ];
-  if (input.notes.trim()) parts.push(`Notes: ${input.notes.trim()}`);
-  parts.push("", `Sent with love from ${BUSINESS.name} 💛`);
+  if (input.notes.trim()) parts.push(`*Notes:* ${input.notes.trim()}`);
+  parts.push("", "Please confirm if this works. Thanks!");
   return parts.join("\n");
 }
 
 export function buildCustomerOrderUrl(message: string) {
-  const phone = BUSINESS.whatsapp;
-  const base = phone ? `https://wa.me/${phone}` : "https://wa.me/";
-  return `${base}?text=${encodeURIComponent(message)}`;
+  const phone = normalizeWhatsAppPhone(BUSINESS.whatsapp || "919032015506");
+  return `https://wa.me/${phone}?text=${encodeURIComponent(message)}`;
 }
