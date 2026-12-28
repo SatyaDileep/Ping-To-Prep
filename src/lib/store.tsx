@@ -566,6 +566,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
         await supabase.from("orders").insert(createOrderInputToRow(input)).select("*").single(),
       );
       const order = rowToOrder(result.data as unknown as OrderRow);
+      setOrders((prev) => [order, ...prev.filter((entry) => entry.id !== order.id)]);
       setTick((value) => value + 1);
       return order;
     },
@@ -586,6 +587,11 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
       if (!supabase) throw new Error("Supabase is not configured.");
       check(await supabase.from("orders").update(orderPatchToRow(patch)).eq("id", id));
+      setOrders((prev) =>
+        prev.map((entry) =>
+          entry.id === id ? { ...entry, ...patch, updated_at: new Date().toISOString() } : entry,
+        ),
+      );
       setTick((value) => value + 1);
     },
     [demoRole, reloadDemo, supabase],
@@ -606,6 +612,7 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       }
       if (!supabase) throw new Error("Supabase is not configured.");
       check(await supabase.from("orders").delete().eq("id", id));
+      setOrders((prev) => prev.filter((entry) => entry.id !== id));
       setTick((value) => value + 1);
     },
     [demoRole, reloadDemo, supabase],

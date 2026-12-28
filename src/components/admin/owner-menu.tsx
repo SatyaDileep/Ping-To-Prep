@@ -46,7 +46,7 @@ export function OwnerMenuButton({ compact = false }: { compact?: boolean }) {
       await signOut();
       setOpen(false);
       toast.success("Signed out.");
-      router.push("/login");
+      router.push("/");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Couldn't sign out.");
       setSigningOut(false);

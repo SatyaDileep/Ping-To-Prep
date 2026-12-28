@@ -1,69 +1,126 @@
 -- ============================================================================
--- Proof — optional starter menu for a fresh live Supabase project.
--- Run AFTER 0001_init.sql if you want Maya's Bakehouse demo menu to appear in
--- your live storefront. Edit names, prices and costs to match your own bakery.
--- Image paths point to the local /public/images/menu folder shipped with the app.
+-- Uma's Bakehub — Production Seed Script (Menu, Stock, Initial Expenses)
+-- Safe to run multiple times (uses deterministic UUIDs + ON CONFLICT DO NOTHING).
+-- Run this in Supabase Dashboard → SQL Editor → New query.
 -- ============================================================================
 
-insert into public.menu_items
-  (id, name, description, category, variant_label, selling_price, base_estimated_cost, variants, image_url, is_available, is_archived, sort_order)
+-- 1. Fixed Menu Items (6 bakes with prices, costs, variants, and images)
+insert into public.menu_items (
+  id, name, description, category, variant_label,
+  selling_price, base_estimated_cost, variants,
+  is_available, is_archived, image_url, sort_order
+)
 values
   (
     '6a0f3c11-0001-4a10-9001-000000000001',
-    'Belgian Dark Chocolate Cake',
-    'Deep 55% dark chocolate sponge, whipped ganache and a mirror-smooth glaze. Baked fresh the morning of your delivery.',
-    'Cakes', '500 g', 850, 340,
-    '[{"label":"500 g","selling_price":850,"base_estimated_cost":340},{"label":"1 kg","selling_price":1650,"base_estimated_cost":640}]'::jsonb,
-    '/images/menu/chocolate-cake.jpg', true, false, 1
+    'Egg Blondie',
+    'Buttery blondie with white chocolate chunks, chewy centre and crackle top. Assorted flavours — Biscoff, Nutella & Pista — at extra cost.',
+    'Blondies',
+    '500 g',
+    320,
+    120,
+    '[{"label":"500 g","selling_price":320,"base_estimated_cost":120}]'::jsonb,
+    true,
+    false,
+    '/images/menu/egg-blondie.png',
+    1
   ),
   (
     '6a0f3c11-0002-4a10-9001-000000000002',
-    'Almond Rose Cheesecake',
-    'Silky baked cheesecake with toasted almond praline, a whisper of rose water and a buttery biscuit base.',
-    'Cakes', '500 g', 950, 410,
-    '[{"label":"500 g","selling_price":950,"base_estimated_cost":410},{"label":"1 kg","selling_price":1800,"base_estimated_cost":760}]'::jsonb,
-    '/images/menu/cheesecake.jpg', true, false, 2
+    'Eggless Blondie',
+    'Egg-free version of our buttery blondie — same chewy centre, same crackle top. Assorted flavours at extra cost.',
+    'Blondies',
+    '500 g',
+    299,
+    115,
+    '[{"label":"500 g","selling_price":299,"base_estimated_cost":115}]'::jsonb,
+    true,
+    false,
+    '/images/menu/eggless-blondie.png',
+    2
   ),
   (
     '6a0f3c11-0003-4a10-9001-000000000003',
-    'Butter Croissants',
-    'Laminated over two days with cultured butter, then baked until the shatter is audible. Flaky, airy, golden.',
-    'Bakes', 'Box of 4', 360, 140,
-    '[{"label":"Box of 4","selling_price":360,"base_estimated_cost":140},{"label":"Box of 8","selling_price":680,"base_estimated_cost":255}]'::jsonb,
-    '/images/menu/croissants.jpg', true, false, 3
+    'Egg Cakey Brownie',
+    'Light, cakey chocolate brownie with a soft crumb — perfect with chai. Assorted flavours at extra cost.',
+    'Brownies',
+    '500 g',
+    380,
+    140,
+    '[{"label":"500 g","selling_price":380,"base_estimated_cost":140}]'::jsonb,
+    true,
+    false,
+    '/images/menu/egg-cakey-brownie.png',
+    3
   ),
   (
     '6a0f3c11-0004-4a10-9001-000000000004',
-    'Sea Salt Brownie Box',
-    'Dense, fudgy middles with crackled tops, dark chocolate chunks and a finishing pinch of flaky sea salt.',
-    'Bakes', 'Box of 6', 480, 195,
-    '[{"label":"Box of 6","selling_price":480,"base_estimated_cost":195},{"label":"Box of 12","selling_price":880,"base_estimated_cost":355}]'::jsonb,
-    '/images/menu/brownies.jpg', true, false, 4
+    'Eggless Cakey Brownie',
+    'Egg-free cakey brownie — soft crumb, deep cocoa flavour. Assorted flavours at extra cost.',
+    'Brownies',
+    '500 g',
+    350,
+    130,
+    '[{"label":"500 g","selling_price":350,"base_estimated_cost":130}]'::jsonb,
+    false,
+    false,
+    '/images/menu/eggless-cakey-brownie.png',
+    4
   ),
   (
     '6a0f3c11-0005-4a10-9001-000000000005',
-    'Vanilla Bean Cupcakes',
-    'Madagascar vanilla sponge under a cloud of mascarpone buttercream, finished with a little edible gold.',
-    'Bakes', 'Box of 6', 520, 215,
-    '[{"label":"Box of 6","selling_price":520,"base_estimated_cost":215},{"label":"Box of 12","selling_price":980,"base_estimated_cost":405}]'::jsonb,
-    '/images/menu/cupcakes.jpg', false, false, 5
+    'Eggless Fudgy Brownie',
+    'Dense, fudgy and deeply chocolate — the eggless one everyone reorders. Assorted flavours at extra cost.',
+    'Brownies',
+    '500 g',
+    380,
+    140,
+    '[{"label":"500 g","selling_price":380,"base_estimated_cost":140}]'::jsonb,
+    true,
+    false,
+    '/images/menu/eggless-fudgy-brownie.png',
+    5
   ),
   (
     '6a0f3c11-0006-4a10-9001-000000000006',
-    'Classic French Macarons',
-    'Delicate almond shells with a crisp bite, filled with dark chocolate, pistachio and salted caramel ganache.',
-    'Confections', 'Box of 6', 540, 250,
-    '[{"label":"Box of 6","selling_price":540,"base_estimated_cost":250},{"label":"Box of 12","selling_price":980,"base_estimated_cost":458}]'::jsonb,
-    '/images/menu/macarons.jpg', true, false, 6
-  ),
-  (
-    '6a0f3c11-0007-4a10-9001-000000000007',
-    'Masala Chai Loaf',
-    'A soft, spiced tea cake steeped with ginger, cardamom and black tea. Perfect with your evening chai.',
-    'Breads', '450 g loaf', 320, 112,
-    '[{"label":"450 g loaf","selling_price":320,"base_estimated_cost":112}]'::jsonb,
-    '/images/menu/chai-loaf.jpg', true, false, 7
+    'Egg-Based Fudgy Brownie',
+    'The original fudgy brownie — dense, glossy and rich. Assorted flavours at extra cost.',
+    'Brownies',
+    '500 g',
+    399,
+    145,
+    '[{"label":"500 g","selling_price":399,"base_estimated_cost":145}]'::jsonb,
+    true,
+    false,
+    '/images/menu/egg-fudgy-brownie.png',
+    6
   )
 on conflict (id) do nothing;
 
-notify pgrst, 'reload schema';
+-- 2. Initial Stock (all In Stock at 2 kg / ready bulk packs)
+insert into public.ingredients (id, name, quantity_text, status, last_cost)
+values
+  ('7b0f3c11-0001-4a10-9001-000000000001', 'Dark chocolate compound', '2 kg', 'in_stock', 900),
+  ('7b0f3c11-0002-4a10-9001-000000000002', 'All-purpose flour', '2 kg', 'in_stock', 120),
+  ('7b0f3c11-0003-4a10-9001-000000000003', 'Unsalted cultured butter', '2 kg', 'in_stock', 1120),
+  ('7b0f3c11-0004-4a10-9001-000000000004', 'Whipping cream', '2 L', 'in_stock', 420),
+  ('7b0f3c11-0005-4a10-9001-000000000005', 'Cream cheese', '2 kg', 'in_stock', 1240),
+  ('7b0f3c11-0006-4a10-9001-000000000006', 'Farm eggs', '2 trays', 'in_stock', 420),
+  ('7b0f3c11-0007-4a10-9001-000000000007', 'Cake & brownie boxes', '2 packs', 'in_stock', 350),
+  ('7b0f3c11-0008-4a10-9001-000000000008', 'Almond flour', '2 kg', 'in_stock', 1920),
+  ('7b0f3c11-0009-4a10-9001-000000000009', 'Dutch cocoa powder', '2 kg', 'in_stock', 1280),
+  ('7b0f3c11-0010-4a10-9001-000000000010', 'Vanilla bean paste', '200 ml', 'in_stock', 680)
+on conflict (id) do nothing;
+
+-- 3. Initial Procurement Expenses (no orders / zero profit yet)
+insert into public.expenses (id, title, category, amount, expense_date, ingredient_id, notes)
+values
+  ('8c0f3c11-0001-4a10-9001-000000000001', 'Dark chocolate compound — 2 kg', 'ingredients', 900, current_date, '7b0f3c11-0001-4a10-9001-000000000001', 'Initial stock purchase, ready for orders.'),
+  ('8c0f3c11-0002-4a10-9001-000000000002', 'All-purpose flour — 2 kg', 'ingredients', 120, current_date, '7b0f3c11-0002-4a10-9001-000000000002', 'Initial stock purchase.'),
+  ('8c0f3c11-0003-4a10-9001-000000000003', 'Unsalted cultured butter — 2 kg', 'ingredients', 1120, current_date, '7b0f3c11-0003-4a10-9001-000000000003', 'Initial stock purchase.'),
+  ('8c0f3c11-0004-4a10-9001-000000000004', 'Dutch cocoa powder — 2 kg', 'ingredients', 1280, current_date, '7b0f3c11-0009-4a10-9001-000000000009', 'Initial stock purchase.'),
+  ('8c0f3c11-0005-4a10-9001-000000000005', 'Almond flour — 2 kg', 'ingredients', 1920, current_date, '7b0f3c11-0008-4a10-9001-000000000008', 'Initial stock purchase.'),
+  ('8c0f3c11-0006-4a10-9001-000000000006', 'Cream cheese — 2 kg & whipping cream — 2 L', 'ingredients', 1660, current_date, '7b0f3c11-0005-4a10-9001-000000000005', 'Initial chilled stock.'),
+  ('8c0f3c11-0007-4a10-9001-000000000007', 'Farm eggs — 2 trays & vanilla paste', 'ingredients', 1100, current_date, '7b0f3c11-0006-4a10-9001-000000000006', 'Initial baking prep stock.'),
+  ('8c0f3c11-0008-4a10-9001-000000000008', 'Cake & brownie boxes — 2 packs', 'packaging', 350, current_date, '7b0f3c11-0007-4a10-9001-000000000007', 'Ready for packing first orders.')
+on conflict (id) do nothing;

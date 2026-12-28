@@ -27,6 +27,7 @@ export interface FormLine {
   quantity: number;
   unit_price: number;
   unit_cost: number;
+  saveToMenu?: boolean;
 }
 
 export interface OrderFormInitial {
@@ -163,7 +164,7 @@ export function OrderForm({
   saveLabel = "Save order",
   hasBottomNav = true,
 }: OrderFormProps) {
-  const { menu, createOrder } = useStore();
+  const { menu, createOrder, saveMenuItem } = useStore();
   const menuItems = useMemo(
     () => menu.filter((item) => !item.is_archived && item.is_available),
     [menu],
@@ -333,6 +334,25 @@ export function OrderForm({
         extra_cost: Math.round(extraCost * 100) / 100,
         notes: notes.trim(),
       });
+      const customToSave = lines.filter((line) => !line.menu_item_id && line.saveToMenu && line.name.trim());
+      if (customToSave.length > 0) {
+        await Promise.all(
+          customToSave.map((line) => {
+            const label = line.variant_label.trim() || "Standard";
+            const price = Math.max(0, line.unit_price);
+            const cost = Math.max(0, line.unit_cost);
+            return saveMenuItem({
+              name: line.name.trim(),
+              description: "",
+              category: "Custom",
+              variants: [{ label, selling_price: price, base_estimated_cost: cost }],
+              is_available: true,
+              is_archived: false,
+              image_url: null,
+            });
+          }),
+        );
+      }
       toast.success(
         isLead
           ? `${name.trim().split(/\s+/)[0]} saved to Leads.`
@@ -607,6 +627,15 @@ export function OrderForm({
                           <Trash2 className="h-4 w-4" aria-hidden />
                         </button>
                       </div>
+                      <label className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-muted select-none">
+                        <input
+                          type="checkbox"
+                          checked={Boolean(line.saveToMenu)}
+                          onChange={(event) => updateLine(line.key, { saveToMenu: event.target.checked })}
+                          className="h-3.5 w-3.5 rounded border-line-strong accent-brand"
+                        />
+                        Also save to menu
+                      </label>
                     </div>
                   )}
                 </li>

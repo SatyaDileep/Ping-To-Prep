@@ -241,7 +241,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
     try {
       await signOut();
       toast.success("Signed out of the studio.");
-      router.push("/login");
+      router.push("/");
     } catch (error) {
       toast.error(error instanceof Error ? error.message : "Couldn't sign out.");
       setSigningOut(false);

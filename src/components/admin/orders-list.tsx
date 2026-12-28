@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  Ban,
   Check,
   ChefHat,
   CircleCheck,
@@ -23,7 +24,7 @@ import { useStore } from "@/lib/store";
 import type { Order, OrderStatus } from "@/lib/types";
 import { buildWhatsAppUrl } from "@/lib/whatsapp";
 
-type TabId = "requests" | "in_progress" | "leads" | "completed";
+type TabId = "requests" | "in_progress" | "leads" | "completed" | "cancelled";
 
 function isLeadOrder(order: Order) {
   return order.status === "pending" && order.order_source !== "web_request";
@@ -57,6 +58,12 @@ const TABS: Array<{ id: TabId; label: string; icon: typeof Inbox; match: (order:
     icon: CircleCheck,
     match: (order) => order.status === "completed",
   },
+  {
+    id: "cancelled",
+    label: "Cancelled",
+    icon: Ban,
+    match: (order) => order.status === "cancelled" || order.status === "rejected",
+  },
 ];
 
 const PRIORITY: Record<OrderStatus, number> = {
@@ -85,7 +92,7 @@ function sortOrders(orders: Order[]) {
 
 function resolveTab(param: string | null): TabId {
   if (param === "pending" || param === "leads") return "leads";
-  if (param === "in_progress" || param === "completed" || param === "requests") return param;
+  if (param === "in_progress" || param === "completed" || param === "requests" || param === "cancelled") return param;
   return "requests";
 }
 
@@ -187,18 +194,22 @@ export function OrdersList() {
       {/* Toolbar */}
       <div className="mt-6 space-y-3">
         <div
-          className="grid w-full grid-cols-4 gap-1 rounded-2xl border border-line/60 bg-white/55 p-1 shadow-xs backdrop-blur-md"
+          className="grid w-full grid-cols-5 gap-1 rounded-2xl border border-line/60 bg-white/55 p-1 shadow-xs backdrop-blur-md"
           role="tablist"
           aria-label="Order filters"
         >
           {TABS.map((entry) => {
             const active = entry.id === tab;
             const mobileLabel =
-              entry.id === "in_progress"
-                ? "Active"
-                : entry.id === "completed"
-                  ? "Done"
-                  : entry.label;
+              entry.id === "requests"
+                ? "Req"
+                : entry.id === "in_progress"
+                  ? "Active"
+                  : entry.id === "completed"
+                    ? "Done"
+                    : entry.id === "cancelled"
+                      ? "Cancel"
+                      : entry.label;
             return (
               <button
                 key={entry.id}
@@ -208,7 +219,7 @@ export function OrdersList() {
                 aria-label={`${entry.label} (${counts[entry.id]})`}
                 onClick={() => changeTab(entry.id)}
                 className={cn(
-                  "flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-2 text-center transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2.5",
+                  "flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-2 text-center transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 sm:flex-row sm:gap-1.5 sm:px-2.5 sm:py-2.5",
                   active
                     ? "bg-espresso text-paper shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_6px_14px_-8px_rgba(31,25,21,0.65)]"
                     : "text-muted hover:bg-white/70 hover:text-ink",
@@ -228,7 +239,7 @@ export function OrdersList() {
                     {counts[entry.id]}
                   </span>
                 </span>
-                <span className="truncate text-[11px] font-semibold leading-tight sm:text-[13px]">
+                <span className="truncate text-[10.5px] font-semibold leading-tight sm:text-[12.5px]">
                   <span className="sm:hidden">{mobileLabel}</span>
                   <span className="hidden sm:inline">{entry.label}</span>
                 </span>
@@ -274,7 +285,9 @@ export function OrdersList() {
                   ? "Nothing in progress."
                   : tab === "leads"
                     ? "No leads right now."
-                    : "No completed orders yet."
+                    : tab === "cancelled"
+                      ? "No cancelled orders."
+                      : "No completed orders yet."
           }
           description={
             normalizedQuery
