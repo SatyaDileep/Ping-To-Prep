@@ -4,8 +4,6 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useMemo, useState } from "react";
 import {
-  ArrowRight,
-  Boxes,
   CalendarDays,
   Check,
   ChefHat,
@@ -163,7 +161,7 @@ function OrderCard({
 }
 
 export function AdminDashboard() {
-  const { user, orders, ingredients, updateOrder } = useStore();
+  const { user, orders, updateOrder } = useStore();
   const searchParams = useSearchParams();
   const [busyId, setBusyId] = useState<string | null>(null);
   const [now] = useState(() => new Date());
@@ -189,14 +187,6 @@ export function AdminDashboard() {
       return new Date(a.delivery_datetime).getTime() - new Date(b.delivery_datetime).getTime();
     });
   }, [orders, selectedDay]);
-
-  const stockIssues = useMemo(
-    () =>
-      ingredients
-        .filter((item) => item.status !== "in_stock")
-        .sort((a, b) => (a.status === "out" ? -1 : 1) - (b.status === "out" ? -1 : 1)),
-    [ingredients],
-  );
 
   async function advance(order: Order, status: OrderStatus) {
     setBusyId(order.id);
@@ -317,28 +307,6 @@ export function AdminDashboard() {
           </div>
         )}
       </div>
-
-      {stockIssues.length > 0 ? (
-        <Link
-          href="/admin/inventory?tab=shopping"
-          className="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5 rounded-2xl glass-card px-4 py-3 text-[13px] transition hover:border-line-strong"
-        >
-          <Boxes className="h-4 w-4 shrink-0 text-amber" aria-hidden />
-          <span className="font-semibold text-ink">{stockIssues.length} low stock</span>
-          <span className="min-w-0 flex-1 truncate text-muted">
-            {stockIssues
-              .slice(0, 2)
-              .map((item) => item.name)
-              .join(", ")}
-            {stockIssues.length > 2 ? ` +${stockIssues.length - 2}` : ""}
-          </span>
-          <span className="ml-auto inline-flex shrink-0 items-center gap-1 font-semibold text-brand">
-            List
-            <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-          </span>
-        </Link>
-      ) : null}
-
     </>
   );
 }

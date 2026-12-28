@@ -251,7 +251,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="flex h-dvh flex-col overflow-hidden bg-cream lg:block lg:h-auto lg:min-h-dvh lg:overflow-visible">
+    <div className="min-h-dvh bg-cream">
       {/* Desktop sidebar */}
       <aside className="glass-dark fixed inset-y-3 left-3 z-50 hidden w-[258px] flex-col overflow-hidden rounded-[2rem] px-4 pb-4 pt-5 text-paper lg:flex">
         <div className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-brand/30 blur-3xl" aria-hidden />
@@ -355,11 +355,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div
-        ref={scrollContainerRef}
-        className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain lg:overflow-visible lg:pl-[270px]"
-      >
-        <main className={cn("mx-auto w-full max-w-[1340px] px-4 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8 xl:px-10", pathname === "/admin/orders/new" ? "pb-8" : "pb-6")}>
+      <div ref={scrollContainerRef} className="lg:pl-[270px]">
+        <main
+          className={cn(
+            "mx-auto w-full max-w-[1340px] px-4 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8 xl:px-10",
+            pathname === "/admin/orders/new" ? "pb-8" : "pb-[calc(92px+env(safe-area-inset-bottom,0px))]",
+          )}
+        >
           {dataError ? (
             <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-[#f0c9c3] bg-[#fbe4e1] px-4 py-3 text-[13px] text-[#8f3427] sm:flex-row sm:items-center sm:justify-between">
               <p>
@@ -377,81 +379,81 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      {/* Mobile bottom navigation — WhatsApp-style anchored edge-to-edge bar */}
+      {/* Mobile bottom navigation — centered floating glass pill dock */}
       {pathname === "/admin/orders/new" || keyboardOpen ? null : (
-      <nav
-        className="z-40 shrink-0 border-t border-line/80 bg-white pb-[env(safe-area-inset-bottom,0px)] lg:hidden"
-        aria-label="Bakery navigation"
-      >
-        <div className="mx-auto flex h-[58px] w-full max-w-lg items-center gap-1 px-2">
-          <div className="grid h-full min-w-0 flex-1 grid-cols-5 gap-0.5">
-            {NAV_ITEMS.map((item) => {
-              const Icon = item.icon;
-              const active = isActive(pathname, item.href, item.exact);
-              const badgeCount =
-                item.href === "/admin" ? todayCount : item.href === "/admin/orders" ? pendingCount : 0;
+        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom,0px))] z-40 flex justify-center px-3 lg:hidden">
+          <nav
+            className="glass-dock pointer-events-auto flex h-[60px] w-full max-w-[440px] items-center gap-1 rounded-full px-2"
+            aria-label="Bakery navigation"
+          >
+            <div className="grid h-full min-w-0 flex-1 grid-cols-5 gap-0.5">
+              {NAV_ITEMS.map((item) => {
+                const Icon = item.icon;
+                const active = isActive(pathname, item.href, item.exact);
+                const badgeCount =
+                  item.href === "/admin" ? todayCount : item.href === "/admin/orders" ? pendingCount : 0;
+                return (
+                  <Link
+                    key={item.href}
+                    href={item.href}
+                    className={cn(
+                      "relative flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold leading-none transition-colors duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35",
+                      active ? "text-espresso" : "text-muted hover:text-ink",
+                    )}
+                    aria-current={active ? "page" : undefined}
+                  >
+                    <span
+                      className={cn(
+                        "relative inline-flex h-7 w-11 items-center justify-center rounded-full transition-colors duration-150",
+                        active ? "bg-brand-soft/90 text-brand shadow-xs" : "bg-transparent",
+                      )}
+                    >
+                      <Icon
+                        className="h-[18px] w-[18px]"
+                        strokeWidth={active ? 2.25 : 1.85}
+                        aria-hidden
+                      />
+                      {badgeCount > 0 ? (
+                        <span
+                          className={cn(
+                            "absolute -top-0.5 right-1 inline-flex h-[15px] min-w-[15px] items-center justify-center rounded-full px-1 text-[9px] font-bold leading-none tabular-nums ring-2 ring-white/90",
+                            item.href === "/admin" ? "bg-espresso text-paper" : "bg-brand text-white",
+                          )}
+                        >
+                          {badgeCount}
+                        </span>
+                      ) : null}
+                    </span>
+                    <span className="whitespace-nowrap">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </div>
+
+            <span className="mx-0.5 h-7 w-px shrink-0 bg-line-strong/60" aria-hidden />
+
+            {(() => {
+              const action =
+                pathname === "/admin/menu" || pathname.startsWith("/admin/menu/")
+                  ? { href: "/admin/menu?new=1", label: "Add menu item" }
+                  : pathname === "/admin/inventory" || pathname.startsWith("/admin/inventory/")
+                    ? { href: "/admin/inventory?new=1", label: "Add ingredient" }
+                    : pathname === "/admin/finances" || pathname.startsWith("/admin/finances/")
+                      ? { href: "/admin/finances?new=1", label: "Log expense" }
+                      : { href: "/admin/orders/new", label: "New order" };
               return (
                 <Link
-                  key={item.href}
-                  href={item.href}
-                  className={cn(
-                    "relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-semibold leading-none transition-colors duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35",
-                    active ? "text-espresso" : "text-muted hover:text-ink",
-                  )}
-                  aria-current={active ? "page" : undefined}
+                  href={action.href}
+                  aria-label={action.label}
+                  title={action.label}
+                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#70402b] to-brand text-white shadow-[0_6px_16px_-6px_rgba(91,51,34,0.65)] transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
                 >
-                  <span
-                    className={cn(
-                      "relative inline-flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-150",
-                      active ? "bg-brand-soft text-brand" : "bg-transparent",
-                    )}
-                  >
-                    <Icon
-                      className="h-[18px] w-[18px]"
-                      strokeWidth={active ? 2.25 : 1.85}
-                      aria-hidden
-                    />
-                    {badgeCount > 0 ? (
-                      <span
-                        className={cn(
-                          "absolute right-1.5 -top-0.5 inline-flex h-[15px] min-w-[15px] items-center justify-center rounded-full px-1 text-[9px] font-bold leading-none tabular-nums ring-2 ring-white",
-                          item.href === "/admin" ? "bg-espresso text-paper" : "bg-brand text-white",
-                        )}
-                      >
-                        {badgeCount}
-                      </span>
-                    ) : null}
-                  </span>
-                  <span className="whitespace-nowrap">{item.label}</span>
+                  <Plus className="h-[20px] w-[20px]" strokeWidth={2.4} aria-hidden />
                 </Link>
               );
-            })}
-          </div>
-
-          <span className="mx-0.5 h-7 w-px shrink-0 bg-line/80" aria-hidden />
-
-          {(() => {
-            const action =
-              pathname === "/admin/menu" || pathname.startsWith("/admin/menu/")
-                ? { href: "/admin/menu?new=1", label: "Add menu item" }
-                : pathname === "/admin/inventory" || pathname.startsWith("/admin/inventory/")
-                  ? { href: "/admin/inventory?new=1", label: "Add ingredient" }
-                  : pathname === "/admin/finances" || pathname.startsWith("/admin/finances/")
-                    ? { href: "/admin/finances?new=1", label: "Log expense" }
-                    : { href: "/admin/orders/new", label: "New order" };
-            return (
-              <Link
-                href={action.href}
-                aria-label={action.label}
-                title={action.label}
-                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#70402b] to-brand text-white shadow-[0_3px_10px_-3px_rgba(91,51,34,0.45)] transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
-              >
-                <Plus className="h-[19px] w-[19px]" strokeWidth={2.4} aria-hidden />
-              </Link>
-            );
-          })()}
+            })()}
+          </nav>
         </div>
-      </nav>
       )}
     </div>
   );
