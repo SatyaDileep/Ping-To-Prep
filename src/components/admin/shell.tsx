@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   ArrowLeft,
   ArrowRight,
@@ -170,12 +170,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
   const { ready, authLoading, dataError, user, orders, refresh, signOut } = useStore();
   const [signingOut, setSigningOut] = useState(false);
   const [keyboardOpen, setKeyboardOpen] = useState(false);
-  const scrollContainerRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
-    if (scrollContainerRef.current) {
-      scrollContainerRef.current.scrollTop = 0;
-    }
     if (typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
     }
@@ -251,7 +247,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-dvh bg-cream">
+    <div className="flex min-h-dvh flex-col bg-cream lg:block">
       {/* Desktop sidebar */}
       <aside className="glass-dark fixed inset-y-3 left-3 z-50 hidden w-[258px] flex-col overflow-hidden rounded-[2rem] px-4 pb-4 pt-5 text-paper lg:flex">
         <div className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-brand/30 blur-3xl" aria-hidden />
@@ -355,11 +351,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div ref={scrollContainerRef} className="lg:pl-[270px]">
+      <div className="flex-1 lg:pl-[270px]">
         <main
           className={cn(
             "mx-auto w-full max-w-[1340px] px-4 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8 xl:px-10",
-            pathname === "/admin/orders/new" ? "pb-8" : "pb-[calc(92px+env(safe-area-inset-bottom,0px))]",
+            pathname === "/admin/orders/new" ? "pb-8" : "pb-6",
           )}
         >
           {dataError ? (
@@ -379,13 +375,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      {/* Mobile bottom navigation — centered floating glass pill dock */}
+      {/* Mobile bottom navigation — sticky bottom-0 edge-to-edge bar in normal document flow */}
       {pathname === "/admin/orders/new" || keyboardOpen ? null : (
-        <div className="pointer-events-none fixed inset-x-0 bottom-[calc(10px+env(safe-area-inset-bottom,0px))] z-40 flex justify-center px-3 lg:hidden">
-          <nav
-            className="glass-dock pointer-events-auto flex h-[60px] w-full max-w-[440px] items-center gap-1 rounded-full px-2"
-            aria-label="Bakery navigation"
-          >
+        <nav
+          className="sticky bottom-0 z-40 mt-auto shrink-0 border-t border-line/80 bg-white/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-md lg:hidden"
+          aria-label="Bakery navigation"
+        >
+          <div className="mx-auto flex h-[58px] w-full max-w-lg items-center gap-1 px-2">
             <div className="grid h-full min-w-0 flex-1 grid-cols-5 gap-0.5">
               {NAV_ITEMS.map((item) => {
                 const Icon = item.icon;
@@ -397,15 +393,15 @@ export function AdminShell({ children }: { children: ReactNode }) {
                     key={item.href}
                     href={item.href}
                     className={cn(
-                      "relative flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold leading-none transition-colors duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35",
+                      "relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-semibold leading-none transition-colors duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35",
                       active ? "text-espresso" : "text-muted hover:text-ink",
                     )}
                     aria-current={active ? "page" : undefined}
                   >
                     <span
                       className={cn(
-                        "relative inline-flex h-7 w-11 items-center justify-center rounded-full transition-colors duration-150",
-                        active ? "bg-brand-soft/90 text-brand shadow-xs" : "bg-transparent",
+                        "relative inline-flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-150",
+                        active ? "bg-brand-soft text-brand" : "bg-transparent",
                       )}
                     >
                       <Icon
@@ -416,7 +412,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                       {badgeCount > 0 ? (
                         <span
                           className={cn(
-                            "absolute -top-0.5 right-1 inline-flex h-[15px] min-w-[15px] items-center justify-center rounded-full px-1 text-[9px] font-bold leading-none tabular-nums ring-2 ring-white/90",
+                            "absolute -top-0.5 right-1.5 inline-flex h-[15px] min-w-[15px] items-center justify-center rounded-full px-1 text-[9px] font-bold leading-none tabular-nums ring-2 ring-white",
                             item.href === "/admin" ? "bg-espresso text-paper" : "bg-brand text-white",
                           )}
                         >
@@ -430,7 +426,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
               })}
             </div>
 
-            <span className="mx-0.5 h-7 w-px shrink-0 bg-line-strong/60" aria-hidden />
+            <span className="mx-0.5 h-7 w-px shrink-0 bg-line/80" aria-hidden />
 
             {(() => {
               const action =
@@ -446,14 +442,14 @@ export function AdminShell({ children }: { children: ReactNode }) {
                   href={action.href}
                   aria-label={action.label}
                   title={action.label}
-                  className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#70402b] to-brand text-white shadow-[0_6px_16px_-6px_rgba(91,51,34,0.65)] transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#70402b] to-brand text-white shadow-[0_3px_10px_-3px_rgba(91,51,34,0.45)] transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
                 >
-                  <Plus className="h-[20px] w-[20px]" strokeWidth={2.4} aria-hidden />
+                  <Plus className="h-[19px] w-[19px]" strokeWidth={2.4} aria-hidden />
                 </Link>
               );
             })()}
-          </nav>
-        </div>
+          </div>
+        </nav>
       )}
     </div>
   );

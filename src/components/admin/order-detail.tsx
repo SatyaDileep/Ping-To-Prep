@@ -9,7 +9,6 @@ import {
   CalendarDays,
   Check,
   ChefHat,
-  ChevronRight,
   Clock,
   Copy,
   MessageCircle,
@@ -497,15 +496,42 @@ export function OrderDetail({ orderId }: { orderId: string }) {
           <StatusPill status={order.status} />
         </div>
 
-        <ol className="no-scrollbar mt-4 flex items-center gap-1 overflow-x-auto pb-1">
+        <ol className="mt-4 grid grid-cols-5 items-start">
           {ORDER_FLOW.map((step, index) => {
             const isFlowStatus = currentIndex >= 0;
             const reached = isFlowStatus && index <= currentIndex;
             const active = isFlowStatus && index === currentIndex;
             const isLast = index === ORDER_FLOW.length - 1;
+            const isFirst = index === 0;
             const isCurrent = order.status === step;
+            const shortLabel =
+              step === "in_progress"
+                ? "Baking"
+                : step === "dispatched"
+                  ? "Sent"
+                  : step === "completed"
+                    ? "Done"
+                    : STEP_LABELS[step];
             return (
-              <li key={step} className="flex shrink-0 items-center gap-1">
+              <li key={step} className="relative flex min-w-0 flex-col items-center">
+                {!isFirst ? (
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "absolute left-0 right-1/2 top-4 h-[2px] -translate-y-1/2",
+                      isFlowStatus && index <= currentIndex ? "bg-sage" : "bg-line",
+                    )}
+                  />
+                ) : null}
+                {!isLast ? (
+                  <span
+                    aria-hidden
+                    className={cn(
+                      "absolute left-1/2 right-0 top-4 h-[2px] -translate-y-1/2",
+                      isFlowStatus && index < currentIndex ? "bg-sage" : "bg-line",
+                    )}
+                  />
+                ) : null}
                 <button
                   type="button"
                   disabled={Boolean(busyStatus) || isCurrent}
@@ -518,37 +544,39 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                   aria-label={`Set status to ${ORDER_STATUS_META[step].label}`}
                   aria-current={isCurrent ? "step" : undefined}
                   title={isCurrent ? undefined : `Move to: ${ORDER_STATUS_META[step].label}`}
-                  className={cn(
-                    "inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:cursor-default",
-                    active
-                      ? isLast
-                        ? "bg-sage text-white shadow-sm"
-                        : "bg-brand text-white shadow-sm"
-                      : reached
-                        ? "bg-sage-soft text-sage"
-                        : isCurrent
-                          ? "bg-espresso text-paper"
-                          : "bg-cream text-muted hover:bg-cream-deep hover:text-ink",
-                  )}
+                  className="group relative z-10 flex w-full flex-col items-center gap-1.5 rounded-xl px-0.5 py-0.5 text-center transition-opacity focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:cursor-default"
                 >
-                  {reached && !active ? (
-                    <Check className="h-3.5 w-3.5" strokeWidth={2.75} aria-hidden />
-                  ) : isClosed && isCurrent ? (
-                    "×"
-                  ) : (
-                    <span className="text-[11px] tabular-nums opacity-75">{index + 1}</span>
-                  )}
-                  <span className="whitespace-nowrap">{STEP_LABELS[step]}</span>
-                </button>
-                {!isLast ? (
-                  <ChevronRight
+                  <span
                     className={cn(
-                      "h-3.5 w-3.5 shrink-0",
-                      isFlowStatus && index < currentIndex ? "text-sage" : "text-line-strong",
+                      "inline-flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-colors",
+                      active
+                        ? isLast
+                          ? "bg-sage text-white shadow-sm ring-4 ring-sage-soft"
+                          : "bg-brand text-white shadow-sm ring-4 ring-brand-soft"
+                        : reached
+                          ? "bg-sage text-white"
+                          : isCurrent
+                            ? "bg-espresso text-paper"
+                            : "bg-cream-deep text-muted group-hover:bg-line/70 group-hover:text-ink",
                     )}
-                    aria-hidden
-                  />
-                ) : null}
+                  >
+                    {reached && !active ? (
+                      <Check className="h-3.5 w-3.5" strokeWidth={2.75} aria-hidden />
+                    ) : isClosed && isCurrent ? (
+                      "×"
+                    ) : (
+                      <span className="tabular-nums">{index + 1}</span>
+                    )}
+                  </span>
+                  <span
+                    className={cn(
+                      "w-full truncate text-[10.5px] leading-tight sm:text-[11px]",
+                      active ? "font-bold text-ink" : reached ? "font-semibold text-sage" : "font-medium text-muted",
+                    )}
+                  >
+                    {shortLabel}
+                  </span>
+                </button>
               </li>
             );
           })}

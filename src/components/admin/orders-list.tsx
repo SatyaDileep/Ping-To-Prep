@@ -243,7 +243,7 @@ export function OrdersList() {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Search name, phone, item or order #"
+            placeholder="Search name, phone or item"
             aria-label="Search orders"
             className="h-11 w-full rounded-full glass-chip pl-10 pr-10 text-sm text-ink placeholder:text-faint shadow-sm transition focus:border-brand/55 focus:outline-none focus:ring-4 focus:ring-brand/10"
           />
