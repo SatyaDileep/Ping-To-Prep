@@ -57,11 +57,10 @@ export function OwnerMenuButton({ compact = false }: { compact?: boolean }) {
         <button
           type="button"
           onClick={() => setOpen(true)}
-          aria-label="Account and AI usage"
-          className="inline-flex h-9 items-center gap-1.5 rounded-full border border-line/80 bg-white/90 pl-1 pr-2.5 text-xs font-semibold text-ink shadow-xs transition hover:bg-white active:scale-95"
+          aria-label="Owner account, AI usage and log off"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line/80 bg-white shadow-xs transition hover:bg-cream active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
         >
-          <Avatar name={user.name} src={user.avatar_url} size="sm" className="h-7 w-7 text-[11px]" />
-          <span className="max-w-[72px] truncate">{user.name.split(" ")[0]}</span>
+          <Avatar name={user.name} src={user.avatar_url} size="sm" tone="warm" className="h-7 w-7 text-[11px]" />
         </button>
       ) : (
         <button

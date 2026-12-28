@@ -10,8 +10,6 @@ import {
   Plus,
 } from "lucide-react";
 import { toast } from "sonner";
-import { BakehubAssistantButton } from "@/components/admin/bakehub-assistant";
-import { OwnerMenuButton } from "@/components/admin/owner-menu";
 import { OrderCard } from "@/components/admin/order-card-parts";
 import { AdminPageHeader } from "@/components/admin/shell";
 import { EmptyState, buttonStyles } from "@/components/ui";
@@ -106,16 +104,10 @@ export function AdminDashboard() {
       <AdminPageHeader
         title={`Hello, ${firstName(user?.name ?? "Uma")}.`}
         subtitle={formatLongDate(now)}
-        actions={
-          <div className="flex items-center gap-1.5">
-            <BakehubAssistantButton />
-            <OwnerMenuButton compact />
-          </div>
-        }
       />
 
       {/* Day picker */}
-      <section className="mt-6">
+      <section className="mt-5">
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="glass-nav flex w-full min-w-0 items-center justify-between gap-0.5 rounded-full p-1.5 sm:w-fit sm:justify-start sm:gap-1">
             {[
@@ -138,18 +130,34 @@ export function AdminDashboard() {
                 </button>
               );
             })}
-            <label className="inline-flex h-9 min-w-0 cursor-pointer items-center gap-1.5 rounded-full px-1 text-[13px] font-semibold text-muted transition hover:bg-cream hover:text-ink focus-within:ring-2 focus-within:ring-brand/40 sm:px-3">
-              <CalendarDays className="hidden h-4 w-4 text-brand sm:block" aria-hidden />
-              <span className="sr-only">Pick a delivery date</span>
-              <input
-                type="date"
-                min={todayKey}
+            <label className="inline-flex h-9 min-w-0 cursor-pointer items-center gap-1 rounded-full px-2 text-[13px] font-semibold text-muted transition hover:bg-cream hover:text-ink focus-within:ring-2 focus-within:ring-brand/40 sm:px-3">
+              <CalendarDays className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden />
+              <span className="sr-only">Pick an upcoming date</span>
+              <select
                 value={selectedDay}
                 onChange={(event) => {
-                  if (event.target.value && event.target.value >= todayKey) setSelectedDay(event.target.value);
+                  const next = event.target.value;
+                  if (next && next >= todayKey) setSelectedDay(next);
                 }}
-                className="w-[84px] appearance-none bg-transparent text-[13px] font-semibold text-ink outline-none sm:w-[108px] [&::-webkit-calendar-picker-indicator]:hidden"
-              />
+                aria-label="Pick an upcoming date"
+                className="max-w-[104px] cursor-pointer truncate bg-transparent text-[13px] font-semibold text-ink outline-none sm:max-w-[128px]"
+              >
+                {Array.from({ length: 30 }, (_, offset) => {
+                  const key = shiftDay(todayKey, offset);
+                  const d = new Date(`${key}T12:00:00`);
+                  const label =
+                    offset === 0
+                      ? "Today"
+                      : offset === 1
+                        ? "Tomorrow"
+                        : d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
+                  return (
+                    <option key={key} value={key}>
+                      {label}
+                    </option>
+                  );
+                })}
+              </select>
             </label>
             <button
               type="button"

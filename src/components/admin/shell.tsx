@@ -22,6 +22,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { toast } from "sonner";
+import { BakehubAssistantButton } from "@/components/admin/bakehub-assistant";
 import { OwnerMenuButton } from "@/components/admin/owner-menu";
 import { BakeryMark, BrandMark, BakehubLockup } from "@/components/brand";
 import { Avatar, Button, buttonStyles } from "@/components/ui";
@@ -338,6 +339,24 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </aside>
 
       <div className="flex-1 lg:pl-[270px]">
+        {/* Mobile sticky top bar — visible across every admin screen */}
+        <header className="sticky top-0 z-30 border-b border-line/70 bg-white/95 backdrop-blur-md lg:hidden">
+          <div className="mx-auto grid h-14 max-w-lg grid-cols-[1fr_auto_1fr] items-center px-3">
+            <div className="flex items-center justify-start">
+              <BakehubAssistantButton compact />
+            </div>
+            <Link
+              href="/admin"
+              className="inline-flex items-center rounded-xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+            >
+              <BakehubLockup markClassName="h-7 w-7" wordClassName="whitespace-nowrap text-[1.08rem]" />
+            </Link>
+            <div className="flex items-center justify-end">
+              <OwnerMenuButton compact />
+            </div>
+          </div>
+        </header>
+
         <main
           className={cn(
             "mx-auto w-full max-w-[1340px] px-4 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8 xl:px-10",

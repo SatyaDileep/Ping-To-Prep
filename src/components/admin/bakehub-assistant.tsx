@@ -18,7 +18,7 @@ interface ChatMessage {
   action?: { type: "mark_all_in_stock" } | { type: "link"; href: string; label: string };
 }
 
-export function BakehubAssistantButton() {
+export function BakehubAssistantButton({ compact = false }: { compact?: boolean }) {
   const [open, setOpen] = useState(false);
   const { orders, ingredients, expenses, updateIngredientStatus } = useStore();
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -298,15 +298,26 @@ export function BakehubAssistantButton() {
 
   return (
     <>
-      <Button
-        variant="secondary"
-        size="sm"
-        onClick={() => setOpen(true)}
-        className="h-9 shrink-0 rounded-full px-3.5 text-xs"
-      >
-        <Sparkles className="h-3.5 w-3.5 text-brand" aria-hidden />
-        Catch up
-      </Button>
+      {compact ? (
+        <button
+          type="button"
+          onClick={() => setOpen(true)}
+          aria-label="Open Bakehub Assistant catch-up"
+          className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line/80 bg-white text-brand shadow-xs transition hover:bg-brand-soft active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+        >
+          <Sparkles className="h-4 w-4" aria-hidden />
+        </button>
+      ) : (
+        <Button
+          variant="secondary"
+          size="sm"
+          onClick={() => setOpen(true)}
+          className="h-9 shrink-0 rounded-full px-3.5 text-xs"
+        >
+          <Sparkles className="h-3.5 w-3.5 text-brand" aria-hidden />
+          Catch up
+        </Button>
+      )}
 
       <Sheet open={open} onClose={() => setOpen(false)} title="Bakehub Assistant" size="md">
         <div className="space-y-4">
