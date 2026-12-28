@@ -241,11 +241,17 @@ export function Storefront() {
         <section className="relative overflow-hidden">
           <div className="pointer-events-none absolute -left-32 top-16 h-96 w-96 rounded-full bg-brand/[0.06] blur-3xl" aria-hidden />
           <div className="mx-auto max-w-6xl px-4 pt-5 sm:px-6 lg:px-8">
-            <div className="flex justify-end">
+            <div className="flex items-center justify-between gap-3">
+              <div className="inline-flex h-9 min-w-0 items-center gap-2 rounded-full bg-white/75 px-3.5 text-[11px] font-bold uppercase tracking-[0.14em] text-muted shadow-sm ring-1 ring-white/80">
+                <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />
+                <span className="truncate">{BUSINESS.name}</span>
+                <span className="hidden sm:inline">· {BUSINESS.city}</span>
+              </div>
+
               {user?.role === "admin" ? (
                 <Link
                   href="/admin"
-                  className={buttonStyles({ variant: "dark", size: "sm", className: "rounded-full px-3.5" })}
+                  className={buttonStyles({ variant: "dark", size: "sm", className: "h-9 shrink-0 rounded-full px-3.5" })}
                 >
                   <ChefHat className="h-3.5 w-3.5 text-gold" aria-hidden />
                   Dashboard
@@ -253,7 +259,7 @@ export function Storefront() {
               ) : (
                 <Link
                   href="/login"
-                  className={buttonStyles({ variant: "secondary", size: "sm", className: "rounded-full px-3.5" })}
+                  className={buttonStyles({ variant: "secondary", size: "sm", className: "h-9 shrink-0 rounded-full px-3.5" })}
                 >
                   <Lock className="h-3.5 w-3.5 text-brand" aria-hidden />
                   Owner login
@@ -262,14 +268,9 @@ export function Storefront() {
             </div>
           </div>
 
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-10 pt-5 sm:px-6 sm:pb-14 sm:pt-8 lg:grid-cols-[1.06fr_0.94fr] lg:gap-14 lg:px-8 lg:pb-16 lg:pt-10">
+          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-10 pt-8 sm:px-6 sm:pb-14 sm:pt-10 lg:grid-cols-[1.06fr_0.94fr] lg:gap-14 lg:px-8 lg:pb-16 lg:pt-12">
             <div className="relative z-10">
-              <div className="inline-flex items-center gap-2 rounded-full bg-white/75 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-muted shadow-sm ring-1 ring-white/80">
-                <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />
-                {BUSINESS.name} · {BUSINESS.city}
-              </div>
-
-              <h1 className="mt-6 font-display text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.032em] text-ink min-[390px]:text-[3.15rem] sm:text-[4.2rem] lg:text-[4.5rem]">
+              <h1 className="font-display text-[2.75rem] font-semibold leading-[1.02] tracking-[-0.032em] text-ink min-[390px]:text-[3.15rem] sm:text-[4.2rem] lg:text-[4.5rem]">
                 Fresh brownies,
                 <br />
                 <span className="font-light italic text-brand">made at home.</span>
