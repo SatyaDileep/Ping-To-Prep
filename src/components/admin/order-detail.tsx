@@ -16,7 +16,6 @@ import {
   Quote,
   ReceiptText,
   Send,
-  Sparkles,
   SquarePen,
   Trash2,
 } from "lucide-react";
@@ -52,8 +51,6 @@ import {
   toDateInput,
   toTimeInput,
 } from "@/lib/format";
-import { recordAiLimitHit, recordAiUsage, type GeminiTokenUsage } from "@/lib/ai-usage";
-import { BUSINESS } from "@/lib/config";
 import { ORDER_FLOW, ORDER_STATUS_META } from "@/lib/status";
 import { useStore } from "@/lib/store";
 import type { Order, OrderStatus } from "@/lib/types";
@@ -325,9 +322,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
 
   const [busyStatus, setBusyStatus] = useState<OrderStatus | null>(null);
   const [messageKind, setMessageKind] = useState<WhatsAppMessageKind | null>(null);
-  const [waTone, setWaTone] = useState<"warm" | "playful" | "short">("warm");
   const [customMessage, setCustomMessage] = useState<string | null>(null);
-  const [drafting, setDrafting] = useState(false);
   const [copied, setCopied] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [deleteOpen, setDeleteOpen] = useState(false);
@@ -366,43 +361,6 @@ export function OrderDetail({ orderId }: { orderId: string }) {
   const currentIndex = ORDER_FLOW.indexOf(order.status);
   const isClosed = order.status === "rejected" || order.status === "cancelled";
   const customerFirst = firstName(order.customer_name);
-
-  async function handleDraftMessage(toneOverride?: "warm" | "playful" | "short") {
-    if (!order) return;
-    const tone = toneOverride ?? waTone;
-    setWaTone(tone);
-    setDrafting(true);
-    try {
-      const response = await fetch("/api/draft-whatsapp", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          kind: effectiveKind,
-          tone,
-          items: order.items_json.map((item) => `${item.quantity} × ${item.name} (${item.variant_label})`),
-          deliveryLabel: formatDeliveryLabel(order.delivery_datetime),
-          notes: order.notes || undefined,
-          includeReview: effectiveKind === "completed" || effectiveKind === "dispatched",
-        }),
-      });
-      if (!response.ok) {
-        if (response.status === 429) recordAiLimitHit();
-        const payload = (await response.json().catch(() => ({}))) as { error?: string };
-        throw new Error(payload.error || "Could not craft message right now.");
-      }
-      const data = (await response.json()) as { message: string; usage?: GeminiTokenUsage };
-      recordAiUsage("whatsappDrafts", data.usage);
-      let personalized = data.message.replace(/\{\{NAME\}\}/g, customerFirst);
-      if (BUSINESS.googleReviewUrl) {
-        personalized = personalized.replace(/\{\{REVIEW_URL\}\}/g, BUSINESS.googleReviewUrl);
-      }
-      setCustomMessage(personalized);
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not craft message. Using standard template.");
-    } finally {
-      setDrafting(false);
-    }
-  }
 
   async function changeStatus(nextStatus: OrderStatus, options: { announce?: boolean } = {}) {
     if (!order || busyStatus) return;
@@ -805,34 +763,6 @@ export function OrderDetail({ orderId }: { orderId: string }) {
               </Field>
             </div>
 
-            <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
-              <div className="inline-flex rounded-full bg-cream p-0.5 ring-1 ring-line/60">
-                {(["warm", "playful", "short"] as const).map((tone) => (
-                  <button
-                    key={tone}
-                    type="button"
-                    onClick={() => setWaTone(tone)}
-                    className={cn(
-                      "rounded-full px-2.5 py-1 text-[11px] font-semibold capitalize transition-colors",
-                      waTone === tone ? "bg-espresso text-paper shadow-xs" : "text-muted hover:text-ink",
-                    )}
-                  >
-                    {tone}
-                  </button>
-                ))}
-              </div>
-              <Button
-                variant="secondary"
-                size="sm"
-                loading={drafting}
-                onClick={() => void handleDraftMessage()}
-                className="h-8 rounded-full px-3 text-xs"
-              >
-                <Sparkles className="h-3.5 w-3.5 text-brand" aria-hidden />
-                {customMessage ? "Rewrite" : "Craft note"}
-              </Button>
-            </div>
-
             <div className="mt-3 rounded-2xl rounded-tl-md bg-[#e7f6ec] p-2.5 ring-1 ring-[#1f8f55]/15">
               <textarea
                 value={activeMessage}
@@ -846,7 +776,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
             <div className="mt-3.5 space-y-2.5">
               {phoneDigits.length >= 10 ? (
                 <a
-                  href={`https://wa.me/${phoneDigits}?text=${encodeURIComponent(activeMessage)}`}
+                  href={`https://api.whatsapp.com/send?phone=${normalizeWhatsAppPhone(order.customer_phone)}&text=${encodeURIComponent(activeMessage.normalize("NFC"))}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className={buttonStyles({ size: "md", className: "w-full rounded-2xl" })}
