@@ -193,35 +193,50 @@ export function OrdersList() {
       {/* Toolbar */}
       <div className="mt-6 space-y-3">
         <div
-          className="no-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pr-8 [mask-image:linear-gradient(to_right,black_85%,transparent_100%)] sm:mx-0 sm:px-0 sm:[mask-image:none]"
+          className="grid w-full grid-cols-4 gap-1 rounded-2xl border border-line/60 bg-white/55 p-1 shadow-xs backdrop-blur-md"
           role="tablist"
           aria-label="Order filters"
         >
           {TABS.map((entry) => {
             const active = entry.id === tab;
+            const mobileLabel =
+              entry.id === "in_progress"
+                ? "Active"
+                : entry.id === "completed"
+                  ? "Done"
+                  : entry.label;
             return (
               <button
                 key={entry.id}
                 type="button"
                 role="tab"
                 aria-selected={active}
+                aria-label={`${entry.label} (${counts[entry.id]})`}
                 onClick={() => changeTab(entry.id)}
                 className={cn(
-                  "inline-flex h-10 shrink-0 items-center gap-2 rounded-full border px-3.5 text-[13px] font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
+                  "flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-xl px-1 py-2 text-center transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 sm:flex-row sm:gap-1.5 sm:px-3 sm:py-2.5",
                   active
-                    ? "border-espresso bg-espresso text-paper shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_10px_20px_-12px_rgba(31,25,21,0.7)]"
-                    : "border-white/70 bg-white/45 text-muted backdrop-blur-lg hover:border-white hover:bg-white/70 hover:text-ink",
+                    ? "bg-espresso text-paper shadow-[inset_0_1px_0_rgba(255,255,255,0.16),0_6px_14px_-8px_rgba(31,25,21,0.65)]"
+                    : "text-muted hover:bg-white/70 hover:text-ink",
                 )}
               >
-                <entry.icon className={cn("h-4 w-4", active ? "text-gold" : "text-faint")} aria-hidden />
-                {entry.label}
-                <span
-                  className={cn(
-                    "inline-flex h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[11px] font-bold tabular-nums",
-                    active ? "bg-white/15 text-gold" : "bg-cream-deep text-muted",
-                  )}
-                >
-                  {counts[entry.id]}
+                <span className="flex items-center gap-1">
+                  <entry.icon
+                    className={cn("h-3.5 w-3.5 shrink-0", active ? "text-gold" : "text-faint")}
+                    aria-hidden
+                  />
+                  <span
+                    className={cn(
+                      "inline-flex h-4 min-w-4 items-center justify-center rounded-full px-1 text-[10px] font-bold leading-none tabular-nums",
+                      active ? "bg-white/15 text-gold" : "bg-cream-deep text-muted",
+                    )}
+                  >
+                    {counts[entry.id]}
+                  </span>
+                </span>
+                <span className="truncate text-[11px] font-semibold leading-tight sm:text-[13px]">
+                  <span className="sm:hidden">{mobileLabel}</span>
+                  <span className="hidden sm:inline">{entry.label}</span>
                 </span>
               </button>
             );

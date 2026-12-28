@@ -323,11 +323,11 @@ export function AdminShell({ children }: { children: ReactNode }) {
 
       {/* Mobile bottom glass dock */}
       <nav
-        className="pb-safe pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-3 lg:hidden"
+        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] lg:hidden"
         aria-label="Bakery navigation"
       >
-        <div className="glass-dock pointer-events-auto mx-auto flex h-[54px] max-w-md items-center gap-1 rounded-full p-1">
-          <div className="grid h-full flex-1 grid-cols-5 gap-0.5">
+        <div className="glass-dock pointer-events-auto mx-auto flex h-[54px] w-full max-w-md items-center gap-1 rounded-full p-1">
+          <div className="grid h-full min-w-0 flex-1 grid-cols-5 gap-0.5">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = isActive(pathname, item.href, item.exact);
@@ -338,7 +338,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "relative flex flex-col items-center justify-center gap-0.5 rounded-full text-[10px] font-semibold leading-none transition-colors duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35",
+                    "relative flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-full text-[9.5px] font-semibold leading-none transition-colors duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35 sm:text-[10px]",
                     active
                       ? "bg-espresso text-paper shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_4px_10px_-6px_rgba(31,25,21,0.7)]"
                       : "text-muted hover:text-ink",
@@ -367,7 +367,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
                       </span>
                     ) : null}
                   </span>
-                  <span>{item.label}</span>
+                  <span className="whitespace-nowrap">{item.label}</span>
                 </Link>
               );
             })}
