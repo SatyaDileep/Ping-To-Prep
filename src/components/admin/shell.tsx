@@ -198,7 +198,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
   }
 
   return (
-    <div className="min-h-dvh bg-cream">
+    <div className="flex h-dvh flex-col overflow-hidden bg-cream lg:block lg:h-auto lg:min-h-dvh lg:overflow-visible">
       {/* Desktop sidebar */}
       <aside className="glass-dark fixed inset-y-3 left-3 z-50 hidden w-[258px] flex-col overflow-hidden rounded-[2rem] px-4 pb-4 pt-5 text-paper lg:flex">
         <div className="pointer-events-none absolute -bottom-24 -left-24 h-64 w-64 rounded-full bg-brand/30 blur-3xl" aria-hidden />
@@ -302,8 +302,8 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
 
-      <div className="lg:pl-[270px]">
-        <main className={cn("mx-auto w-full max-w-[1340px] px-4 pt-6 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8 xl:px-10", pathname === "/admin/orders/new" ? "pb-8" : "pb-32")}>
+      <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain lg:overflow-visible lg:pl-[270px]">
+        <main className={cn("mx-auto w-full max-w-[1340px] px-4 pt-5 sm:px-6 lg:px-8 lg:pb-12 lg:pt-8 xl:px-10", pathname === "/admin/orders/new" ? "pb-8" : "pb-6")}>
           {dataError ? (
             <div className="mb-5 flex flex-col gap-3 rounded-2xl border border-[#f0c9c3] bg-[#fbe4e1] px-4 py-3 text-[13px] text-[#8f3427] sm:flex-row sm:items-center sm:justify-between">
               <p>
@@ -321,13 +321,13 @@ export function AdminShell({ children }: { children: ReactNode }) {
         </main>
       </div>
 
-      {/* Mobile bottom glass dock */}
+      {/* Mobile bottom navigation — WhatsApp-style anchored edge-to-edge bar */}
       {pathname === "/admin/orders/new" ? null : (
       <nav
-        className="pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom,0px))] lg:hidden"
+        className="z-40 shrink-0 border-t border-line/80 bg-white/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-xl lg:hidden"
         aria-label="Bakery navigation"
       >
-        <div className="glass-dock pointer-events-auto mx-auto flex h-[54px] w-full max-w-md items-center gap-1 rounded-full p-1">
+        <div className="mx-auto flex h-[58px] w-full max-w-lg items-center gap-1 px-2">
           <div className="grid h-full min-w-0 flex-1 grid-cols-5 gap-0.5">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
@@ -339,29 +339,27 @@ export function AdminShell({ children }: { children: ReactNode }) {
                   key={item.href}
                   href={item.href}
                   className={cn(
-                    "relative flex min-w-0 flex-col items-center justify-center gap-0.5 rounded-full text-[9.5px] font-semibold leading-none transition-colors duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35 sm:text-[10px]",
-                    active
-                      ? "bg-espresso text-paper shadow-[inset_0_1px_0_rgba(255,255,255,0.18),0_4px_10px_-6px_rgba(31,25,21,0.7)]"
-                      : "text-muted hover:text-ink",
+                    "relative flex min-w-0 flex-col items-center justify-center gap-1 rounded-xl text-[10px] font-semibold leading-none transition-colors duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/35",
+                    active ? "text-espresso" : "text-muted hover:text-ink",
                   )}
                   aria-current={active ? "page" : undefined}
                 >
-                  <span className="relative">
+                  <span
+                    className={cn(
+                      "relative inline-flex h-7 w-12 items-center justify-center rounded-full transition-colors duration-150",
+                      active ? "bg-brand-soft text-brand" : "bg-transparent",
+                    )}
+                  >
                     <Icon
-                      className={cn("h-[17px] w-[17px]", active && "text-gold")}
-                      strokeWidth={active ? 2.2 : 1.85}
+                      className="h-[18px] w-[18px]"
+                      strokeWidth={active ? 2.25 : 1.85}
                       aria-hidden
                     />
                     {badgeCount > 0 ? (
                       <span
                         className={cn(
-                          "absolute -right-2.5 -top-1 inline-flex h-[14px] min-w-[14px] items-center justify-center rounded-full px-1 text-[9px] font-bold leading-none tabular-nums ring-2",
-                          item.href === "/admin"
-                            ? active
-                              ? "bg-gold text-espresso ring-espresso"
-                              : "bg-espresso text-paper ring-white/90"
-                            : "bg-brand text-white",
-                          item.href === "/admin/orders" && (active ? "ring-espresso" : "ring-white/90"),
+                          "absolute right-1.5 -top-0.5 inline-flex h-[15px] min-w-[15px] items-center justify-center rounded-full px-1 text-[9px] font-bold leading-none tabular-nums ring-2 ring-white",
+                          item.href === "/admin" ? "bg-espresso text-paper" : "bg-brand text-white",
                         )}
                       >
                         {badgeCount}
@@ -374,7 +372,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
             })}
           </div>
 
-          <span className="h-6 w-px shrink-0 bg-line-strong/60" aria-hidden />
+          <span className="mx-0.5 h-7 w-px shrink-0 bg-line/80" aria-hidden />
 
           {(() => {
             const action =
@@ -390,9 +388,9 @@ export function AdminShell({ children }: { children: ReactNode }) {
                 href={action.href}
                 aria-label={action.label}
                 title={action.label}
-                className="mx-0.5 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#70402b] to-brand text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.24),0_4px_12px_-4px_rgba(91,51,34,0.48)] transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
+                className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-gradient-to-b from-[#70402b] to-brand text-white shadow-[0_3px_10px_-3px_rgba(91,51,34,0.45)] transition-transform duration-150 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/50"
               >
-                <Plus className="h-[18px] w-[18px]" strokeWidth={2.4} aria-hidden />
+                <Plus className="h-[19px] w-[19px]" strokeWidth={2.4} aria-hidden />
               </Link>
             );
           })()}
