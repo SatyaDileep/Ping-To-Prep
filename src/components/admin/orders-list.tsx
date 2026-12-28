@@ -19,9 +19,13 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { OrderNote, OrderPhoneIcon } from "@/components/admin/order-card-parts";
+import {
+  OrderActionsMenu,
+  OrderNote,
+  OrderPhoneIcon,
+  OrderWhatsAppIcon,
+} from "@/components/admin/order-card-parts";
 import { AdminPageHeader } from "@/components/admin/shell";
-import { WhatsAppButton } from "@/components/admin/whatsapp-button";
 import { Button, EmptyState, buttonStyles } from "@/components/ui";
 import { cn, firstName, formatDeliveryLabel, formatINR, shortOrderId } from "@/lib/format";
 import { DELIVERY_PRIORITY_META, deliveryPriority } from "@/lib/admin-format";
@@ -434,18 +438,14 @@ export function OrdersList() {
                         {nextAction.label}
                       </Button>
                     ) : null}
-                    {waKind ? (
-                      <WhatsAppButton
-                        order={order}
-                        kind={waKind}
-                        label="WA"
-                        size="sm"
-                        variant="secondary"
-                        className="h-8 rounded-full px-2.5 text-xs"
-                      />
-                    ) : null}
                     <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} />
+                    <OrderWhatsAppIcon order={order} kind={waKind ?? undefined} />
                     <OrderNote notes={order.notes} customerName={order.customer_name} />
+                    <OrderActionsMenu
+                      order={order}
+                      cancelling={busy}
+                      onCancel={() => void changeStatus(order, "cancelled", true)}
+                    />
                     <Link
                       href={`/admin/orders/${order.id}`}
                       aria-label="Open order"

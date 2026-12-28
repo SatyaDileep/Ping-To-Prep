@@ -8,7 +8,9 @@ export type WhatsAppMessageKind =
   | "dispatched"
   | "completed"
   | "reminder"
-  | "declined";
+  | "declined"
+  | "address_request"
+  | "payment_screenshot";
 
 export function normalizeWhatsAppPhone(phone: string) {
   let digits = phone.replace(/\D/g, "");
@@ -71,6 +73,10 @@ export function buildWhatsAppMessage(order: Order, kind: WhatsAppMessageKind) {
       return `Hi ${name}! 🌸 Just a friendly reminder about your order for ${items}, planned for ${when}.\nReply here if you'd like to change anything. 💛\n${signature}`;
     case "declined":
       return `Hi ${name}! 💛 Thank you so much for thinking of ${BUSINESS.name}. I'm really sorry - I can't take the order for ${items} on ${when}.\nCould we find another date that works for you? 🙏\n${signature}`;
+    case "address_request":
+      return `Hi ${name}! 📍 Could you please share your delivery address or live location on WhatsApp for your order (${items}, ${when})?\nThank you! 💛\n${signature}`;
+    case "payment_screenshot":
+      return `Hi ${name}! 🧾 Could you please share the payment screenshot of ${total} for your order (${items})?\nOnce confirmed, we'll get everything ready for ${when}! ✨\n${signature}`;
   }
 }
 

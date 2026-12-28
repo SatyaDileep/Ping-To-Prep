@@ -9,6 +9,7 @@ import {
   CalendarDays,
   Check,
   ChefHat,
+  ChevronRight,
   Clock,
   Copy,
   MessageCircle,
@@ -20,6 +21,11 @@ import {
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
+import {
+  OrderActionsMenu,
+  OrderPhoneIcon,
+  OrderWhatsAppIcon,
+} from "@/components/admin/order-card-parts";
 import { WhatsAppButton } from "@/components/admin/whatsapp-button";
 import {
   Avatar,
@@ -79,9 +85,20 @@ const MESSAGE_KIND_LABELS: Record<WhatsAppMessageKind, string> = {
   completed: "Thank-you note",
   reminder: "Friendly reminder",
   declined: "Politely decline",
+  address_request: "Request address location",
+  payment_screenshot: "Request payment screenshot",
 };
 
-const MESSAGE_KINDS: WhatsAppMessageKind[] = ["approved", "in_progress", "dispatched", "completed", "reminder", "declined"];
+const MESSAGE_KINDS: WhatsAppMessageKind[] = [
+  "approved",
+  "in_progress",
+  "dispatched",
+  "completed",
+  "reminder",
+  "address_request",
+  "payment_screenshot",
+  "declined",
+];
 
 function telHref(phone: string) {
   const cleaned = phone.replace(/[^\d+]/g, "");
@@ -426,7 +443,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
 
   return (
     <>
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex items-center justify-between gap-2">
         <Link
           href="/admin/orders"
           className="inline-flex h-9 items-center gap-1.5 rounded-full pr-2 text-[13px] font-semibold text-muted transition hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
@@ -434,48 +451,53 @@ export function OrderDetail({ orderId }: { orderId: string }) {
           <ArrowLeft className="h-4 w-4" aria-hidden />
           Orders
         </Link>
-        <span className="text-[11px] font-bold uppercase tracking-[0.14em] text-faint">
-          #{shortOrderId(order.id)}
-        </span>
-      </div>
-
-      <div className="mt-2 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="font-display text-[1.95rem] font-semibold leading-[1.06] tracking-[-0.028em] text-ink sm:text-[2.4rem]">
-            {order.customer_name}
-          </h1>
-          <p className="mt-1 text-sm text-muted">
-            {formatRelative(order.created_at)} · {formatDeliveryLabel(order.delivery_datetime)}
-          </p>
-        </div>
-        <div className="flex shrink-0 items-center gap-2">
-          <Button variant="secondary" size="md" className="h-10 rounded-full px-4" onClick={() => setEditOpen(true)}>
+        <div className="flex items-center gap-1.5">
+          <span className="mr-1 hidden text-[11px] font-bold uppercase tracking-[0.14em] text-faint sm:inline">
+            #{shortOrderId(order.id)}
+          </span>
+          <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} className="h-9 w-9" />
+          <OrderWhatsAppIcon order={order} kind={effectiveKind} className="h-9 w-9" />
+          <button
+            type="button"
+            onClick={() => setEditOpen(true)}
+            aria-label="Edit order"
+            title="Edit order"
+            className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-line/70 bg-white/70 text-muted transition-colors hover:border-line-strong hover:bg-white hover:text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40"
+          >
             <SquarePen className="h-4 w-4" aria-hidden />
-            Edit
-          </Button>
-          <WhatsAppButton
+          </button>
+          <OrderActionsMenu
             order={order}
-            kind={effectiveKind}
-            label="Notify"
-            size="md"
-            className="h-10 rounded-full px-4"
+            cancelling={busyStatus === "cancelled"}
+            onCancel={() => void changeStatus("cancelled")}
+            className="h-9 w-9"
           />
         </div>
       </div>
 
-      {/* Pipeline */}
-      <section className="mt-6 rounded-[1.6rem] glass-card p-4 sm:p-6">
+      <div className="mt-2 min-w-0">
+        <h1 className="font-display text-[1.85rem] font-semibold leading-[1.06] tracking-[-0.028em] text-ink sm:text-[2.3rem]">
+          {order.customer_name}
+        </h1>
+        <p className="mt-1 text-sm text-muted">
+          <span className="sm:hidden">#{shortOrderId(order.id)} · </span>
+          {formatRelative(order.created_at)} · {formatDeliveryLabel(order.delivery_datetime)}
+        </p>
+      </div>
+
+      {/* Horizontal chevron progress pipeline */}
+      <section className="mt-5 rounded-[1.5rem] glass-card p-4 sm:p-5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-cream text-muted">
-              <Clock className="h-4 w-4" aria-hidden />
+            <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-cream text-muted">
+              <Clock className="h-3.5 w-3.5" aria-hidden />
             </span>
             <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-faint">Order progress</p>
           </div>
           <StatusPill status={order.status} />
         </div>
 
-        <ol className="mt-5">
+        <ol className="no-scrollbar mt-4 flex items-center gap-1 overflow-x-auto pb-1">
           {ORDER_FLOW.map((step, index) => {
             const isFlowStatus = currentIndex >= 0;
             const reached = isFlowStatus && index <= currentIndex;
@@ -483,16 +505,7 @@ export function OrderDetail({ orderId }: { orderId: string }) {
             const isLast = index === ORDER_FLOW.length - 1;
             const isCurrent = order.status === step;
             return (
-              <li key={step} className="relative flex gap-3.5 pb-5 last:pb-0">
-                {!isLast ? (
-                  <span
-                    className={cn(
-                      "absolute left-[17px] top-[38px] h-[calc(100%-34px)] w-[2px] rounded-full transition-colors duration-500",
-                      isFlowStatus && index < currentIndex ? "bg-brand" : "bg-line-strong/60",
-                    )}
-                    aria-hidden
-                  />
-                ) : null}
+              <li key={step} className="flex shrink-0 items-center gap-1">
                 <button
                   type="button"
                   disabled={Boolean(busyStatus) || isCurrent}
@@ -506,49 +519,46 @@ export function OrderDetail({ orderId }: { orderId: string }) {
                   aria-current={isCurrent ? "step" : undefined}
                   title={isCurrent ? undefined : `Move to: ${ORDER_STATUS_META[step].label}`}
                   className={cn(
-                    "relative z-10 inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-[13px] font-bold transition-all duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:cursor-default",
+                    "inline-flex h-9 items-center gap-1.5 rounded-full px-3 text-xs font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:cursor-default",
                     active
                       ? isLast
-                        ? "bg-sage text-white shadow-[0_0_0_5px_rgba(63,108,85,0.16)]"
-                        : "bg-brand text-white shadow-[0_0_0_5px_rgba(91,51,34,0.18)]"
+                        ? "bg-sage text-white shadow-sm"
+                        : "bg-brand text-white shadow-sm"
                       : reached
-                        ? "bg-sage text-white"
+                        ? "bg-sage-soft text-sage"
                         : isCurrent
                           ? "bg-espresso text-paper"
-                          : "border-2 border-line-strong bg-white/60 text-faint enabled:hover:border-brand/50 enabled:hover:text-brand",
+                          : "bg-cream text-muted hover:bg-cream-deep hover:text-ink",
                   )}
                 >
                   {reached && !active ? (
-                    <Check className="h-4 w-4" strokeWidth={3} aria-hidden />
+                    <Check className="h-3.5 w-3.5" strokeWidth={2.75} aria-hidden />
                   ) : isClosed && isCurrent ? (
                     "×"
                   ) : (
-                    index + 1
+                    <span className="text-[11px] tabular-nums opacity-75">{index + 1}</span>
                   )}
+                  <span className="whitespace-nowrap">{STEP_LABELS[step]}</span>
                 </button>
-                <div className="min-w-0 flex-1 pt-1">
-                  <p
+                {!isLast ? (
+                  <ChevronRight
                     className={cn(
-                      "text-sm font-semibold leading-tight",
-                      active || isCurrent ? "text-ink" : reached ? "text-sage" : "text-muted",
+                      "h-3.5 w-3.5 shrink-0",
+                      isFlowStatus && index < currentIndex ? "text-sage" : "text-line-strong",
                     )}
-                  >
-                    {STEP_LABELS[step]}
-                  </p>
-                  {active || isCurrent ? (
-                    <p className="mt-1 text-xs leading-relaxed text-muted">{ORDER_STATUS_META[step].description}</p>
-                  ) : null}
-                </div>
+                    aria-hidden
+                  />
+                ) : null}
               </li>
             );
           })}
         </ol>
 
-        <div className="mt-4 flex flex-wrap items-center gap-2.5">
+        <div className="mt-4 flex flex-wrap items-center gap-2">
           {nextStep ? (
             <Button
               size="md"
-              className="flex-1 rounded-2xl sm:flex-none sm:px-5"
+              className="flex-1 rounded-full sm:flex-none sm:px-5"
               loading={busyStatus === nextStep.status}
               onClick={() =>
                 void changeStatus(nextStep.status, {
@@ -565,23 +575,11 @@ export function OrderDetail({ orderId }: { orderId: string }) {
             <Button
               variant="danger-ghost"
               size="md"
-              className="rounded-2xl"
+              className="rounded-full"
               loading={busyStatus === "rejected"}
               onClick={() => void changeStatus("rejected")}
             >
-              Reject request
-            </Button>
-          ) : null}
-
-          {order.status === "approved" || order.status === "in_progress" || order.status === "dispatched" ? (
-            <Button
-              variant="danger-ghost"
-              size="md"
-              className="rounded-2xl"
-              loading={busyStatus === "cancelled"}
-              onClick={() => void changeStatus("cancelled")}
-            >
-              Cancel order
+              Reject
             </Button>
           ) : null}
 
@@ -589,14 +587,13 @@ export function OrderDetail({ orderId }: { orderId: string }) {
             <Button
               variant="secondary"
               size="md"
-              className="flex-1 rounded-2xl sm:flex-none"
+              className="flex-1 rounded-full sm:flex-none"
               loading={busyStatus === "pending"}
               onClick={() => void changeStatus("pending", { announce: false })}
             >
               Restore to pending
             </Button>
           ) : null}
-
         </div>
       </section>
 

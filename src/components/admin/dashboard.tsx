@@ -16,9 +16,13 @@ import {
   Send,
 } from "lucide-react";
 import { toast } from "sonner";
-import { OrderNote, OrderPhoneIcon } from "@/components/admin/order-card-parts";
+import {
+  OrderActionsMenu,
+  OrderNote,
+  OrderPhoneIcon,
+  OrderWhatsAppIcon,
+} from "@/components/admin/order-card-parts";
 import { AdminPageHeader } from "@/components/admin/shell";
-import { WhatsAppButton } from "@/components/admin/whatsapp-button";
 import { Avatar, Button, EmptyState, StatusPill, buttonStyles } from "@/components/ui";
 import {
   DELIVERY_PRIORITY_META,
@@ -88,7 +92,15 @@ function OrderCard({
               <span className="truncate">{time}</span>
             </span>
           </div>
-          <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} />
+          <div className="flex shrink-0 items-center gap-1.5">
+            <OrderPhoneIcon name={order.customer_name} phone={order.customer_phone} />
+            <OrderWhatsAppIcon order={order} kind={WA_KIND[order.status]} />
+            <OrderActionsMenu
+              order={order}
+              cancelling={busy}
+              onCancel={() => onAdvance(order, "cancelled")}
+            />
+          </div>
         </div>
 
         <div className="mt-3.5 flex flex-wrap items-center gap-3">
@@ -136,16 +148,6 @@ function OrderCard({
               {!busy ? <next.icon className="h-4 w-4" aria-hidden /> : null}
               {next.label}
             </Button>
-          ) : null}
-          {WA_KIND[order.status] ? (
-            <WhatsAppButton
-              order={order}
-              kind={WA_KIND[order.status]!}
-              label={order.status === "completed" ? "Send thanks" : "Notify"}
-              size="md"
-              variant="secondary"
-              className={cn("rounded-full", next ? "flex-1 sm:flex-none" : "")}
-            />
           ) : null}
           <Link
             href={`/admin/orders/${order.id}`}
