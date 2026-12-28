@@ -15,27 +15,77 @@ import type { MenuItem, MenuVariant } from "@/lib/types";
 
 function HeroVisual() {
   return (
-    <div className="relative mx-auto w-full max-w-[470px] lg:mr-0">
-      <div className="absolute -right-5 top-8 hidden h-40 w-40 rounded-full bg-brand/10 sm:block" aria-hidden />
-      <div className="grain absolute -left-6 bottom-12 hidden h-36 w-36 rounded-[2rem] opacity-20 sm:block" aria-hidden />
-      <div className="relative aspect-[5/4] overflow-hidden rounded-[2.2rem] bg-cream-deep ring-1 ring-white/60 shadow-lift sm:aspect-[4/3] lg:aspect-[4/5] lg:rounded-t-[13rem] lg:rounded-b-[2.6rem]">
+    <div className="relative mx-auto w-full max-w-[500px] lg:mr-0">
+      {/* Decorative soft backdrops */}
+      <div
+        className="pointer-events-none absolute -right-6 -top-4 hidden h-44 w-44 rounded-full bg-gold/20 blur-2xl sm:block"
+        aria-hidden
+      />
+      <div
+        className="grain pointer-events-none absolute -left-6 bottom-8 hidden h-36 w-36 rounded-[2rem] opacity-20 sm:block"
+        aria-hidden
+      />
+
+      {/* Primary arched photo */}
+      <div className="relative aspect-[5/4] overflow-hidden rounded-[2.2rem] bg-cream-deep ring-1 ring-white/75 shadow-lift sm:aspect-[4/3] lg:aspect-[4/5] lg:rounded-t-[14rem] lg:rounded-b-[2.8rem]">
         <Image
           src="/images/menu/egg-fudgy-brownie.png"
-          alt="Fresh brownies from Uma's Bakehub"
+          alt="Freshly baked fudgy brownies"
           fill
           preload
           fetchPriority="high"
-          sizes="(max-width: 1024px) 92vw, 470px"
+          sizes="(max-width: 1024px) 92vw, 500px"
           className="object-cover"
         />
-        <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-espresso/45 via-espresso/10 to-transparent" aria-hidden />
-        <span className="absolute bottom-4 left-4 rounded-full bg-white/80 px-3.5 py-1.5 text-[11px] font-semibold text-ink shadow-sm backdrop-blur sm:bottom-6 sm:left-6">
-          Made to order · {BUSINESS.city}
-        </span>
+        <div
+          className="absolute inset-x-0 bottom-0 h-28 bg-gradient-to-t from-espresso/50 via-espresso/12 to-transparent"
+          aria-hidden
+        />
+        <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between gap-3 sm:bottom-6 sm:left-6 sm:right-6">
+          <span className="inline-flex items-center gap-2 rounded-full bg-white/88 px-3.5 py-1.5 text-[11px] font-semibold text-ink shadow-sm backdrop-blur-md">
+            <span className="h-1.5 w-1.5 rounded-full bg-sage" aria-hidden />
+            Small-batch · {BUSINESS.city}
+          </span>
+        </div>
+      </div>
+
+      {/* Secondary overlapping bake card */}
+      <div className="animate-float absolute -bottom-5 -left-2 hidden w-[164px] overflow-hidden rounded-[1.5rem] bg-paper p-1.5 shadow-float ring-1 ring-white/80 sm:block lg:-left-10 lg:bottom-8 lg:w-[178px]">
+        <div className="relative aspect-[4/3] overflow-hidden rounded-[1.15rem] bg-cream-deep">
+          <Image
+            src="/images/menu/egg-blondie.png"
+            alt="Golden baked blondies"
+            fill
+            sizes="180px"
+            className="object-cover"
+          />
+        </div>
+        <div className="px-2 pb-1 pt-2">
+          <p className="font-display text-[13px] font-semibold leading-tight text-ink">Golden blondies</p>
+          <p className="mt-0.5 text-[11px] text-muted">Egg &amp; eggless</p>
+        </div>
       </div>
     </div>
   );
 }
+
+const ORDER_STEPS = [
+  {
+    step: "01",
+    title: "Pick your bakes",
+    description: "Choose your favourites and pick a box size — egg or eggless.",
+  },
+  {
+    step: "02",
+    title: "Share your details",
+    description: "Add your name, phone number, and preferred pickup or delivery day.",
+  },
+  {
+    step: "03",
+    title: "Baked fresh for you",
+    description: "Confirm on WhatsApp and pick up warm from the kitchen.",
+  },
+];
 
 function MenuCard({
   item,
@@ -86,15 +136,10 @@ function MenuCard({
           </div>
         )}
         <div className="absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
-          <span className="rounded-full bg-white/70 px-2.5 py-1.5 text-[11px] font-semibold leading-none text-ink shadow-sm backdrop-blur">
+          <span className="rounded-full bg-white/85 px-2.5 py-1.5 text-[11px] font-semibold leading-none text-ink shadow-sm backdrop-blur">
             {item.category}
           </span>
-          {available ? (
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/70 px-2.5 py-1.5 text-[11px] font-semibold leading-none text-sage shadow-sm backdrop-blur">
-              <span className="h-1.5 w-1.5 rounded-full bg-sage" aria-hidden />
-              Available
-            </span>
-          ) : (
+          {!available && (
             <span className="rounded-full bg-espresso/90 px-2.5 py-1.5 text-[11px] font-semibold leading-none text-paper shadow-sm backdrop-blur">
               Sold out
             </span>
@@ -130,7 +175,7 @@ function MenuCard({
                   )}
                 >
                   {variant.label}
-                  <span className={cn("font-medium", active ? "text-paper/60" : "text-faint")}>
+                  <span className={cn("font-medium", active ? "text-paper/65" : "text-faint")}>
                     {formatINR(variant.selling_price)}
                   </span>
                 </button>
@@ -225,46 +270,93 @@ export function Storefront() {
       <main>
         {/* Hero */}
         <section className="relative overflow-hidden">
-          <div className="pointer-events-none absolute -left-32 top-20 h-80 w-80 rounded-full bg-brand/[0.055] blur-3xl" aria-hidden />
-          <div className="mx-auto grid max-w-6xl items-center gap-10 px-4 pb-10 pt-8 sm:px-6 sm:pt-12 lg:grid-cols-[1.04fr_0.96fr] lg:gap-14 lg:px-8 lg:pb-16 lg:pt-16">
+          <div className="pointer-events-none absolute -left-32 top-16 h-96 w-96 rounded-full bg-brand/[0.06] blur-3xl" aria-hidden />
+          <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 pb-12 pt-8 sm:px-6 sm:pb-16 sm:pt-12 lg:grid-cols-[1.06fr_0.94fr] lg:gap-14 lg:px-8 lg:pb-20 lg:pt-14">
             <div className="relative z-10">
-              <div className="inline-flex items-center gap-2.5 text-[11px] font-bold uppercase tracking-[0.2em] text-muted">
-                <span className="h-px w-7 bg-brand" aria-hidden />
+              <div className="inline-flex items-center gap-2 rounded-full bg-white/75 px-3.5 py-1.5 text-[11px] font-bold uppercase tracking-[0.18em] text-muted shadow-sm ring-1 ring-white/80 backdrop-blur">
+                <span className="h-1.5 w-1.5 rounded-full bg-brand" aria-hidden />
                 {BUSINESS.ownerName}&apos;s kitchen · {BUSINESS.city}
               </div>
-              <h1 className="mt-5 font-display text-[2.85rem] font-semibold leading-[0.98] tracking-[-0.035em] text-ink min-[390px]:text-[3.2rem] sm:text-[4.3rem] lg:text-[4.55rem]">
-                Hi, I&apos;m {BUSINESS.ownerFirstName}.
+
+              <h1 className="mt-6 font-display text-[2.75rem] font-semibold leading-[1.0] tracking-[-0.032em] text-ink min-[390px]:text-[3.15rem] sm:text-[4.2rem] lg:text-[4.5rem]">
+                Baked slow,
                 <br />
-                <span className="font-light italic text-brand">I bake from my home.</span>
+                <span className="font-light italic text-brand">shared warm.</span>
               </h1>
-              <p className="mt-5 max-w-[24rem] text-[15px] leading-relaxed text-muted sm:text-base">
-                Brownies, blondies and more — fresh from my oven to your table.
+
+              <p className="mt-5 max-w-[26rem] text-[15.5px] leading-relaxed text-muted sm:text-[17px]">
+                Homemade brownies and blondies by {BUSINESS.ownerFirstName} — pick your box, place your order, and I&apos;ll bake it fresh.
               </p>
 
-              <div className="mt-7">
-                <a href="#menu" className={buttonStyles({ size: "lg", className: "group rounded-full px-6" })}>
-                  Order now
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <a href="#menu" className={buttonStyles({ size: "lg", className: "group rounded-full px-7 shadow-[0_14px_28px_-14px_rgba(200,75,44,0.65)]" })}>
+                  Browse menu
                   <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden />
                 </a>
+                <a
+                  href="#how-it-works"
+                  className={buttonStyles({ variant: "secondary", size: "lg", className: "rounded-full px-6" })}
+                >
+                  How it works
+                </a>
               </div>
+
+              <dl className="mt-8 flex flex-wrap items-center gap-x-6 gap-y-2.5 border-t border-line/80 pt-5 text-[13px] font-medium text-muted">
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-gold" aria-hidden />
+                  <dt className="sr-only">Options</dt>
+                  <dd>Egg &amp; eggless</dd>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-sage" aria-hidden />
+                  <dt className="sr-only">Freshness</dt>
+                  <dd>Made to order</dd>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-brand" aria-hidden />
+                  <dt className="sr-only">Updates</dt>
+                  <dd>Confirmed on WhatsApp</dd>
+                </div>
+              </dl>
             </div>
 
             <HeroVisual />
           </div>
         </section>
 
+        {/* Simple 3-step ordering strip */}
+        <section id="how-it-works" className="scroll-mt-24 px-4 sm:px-6 lg:px-8">
+          <div className="mx-auto max-w-6xl">
+            <Reveal className="glass-card rounded-[2rem] p-6 sm:p-8">
+              <div className="grid gap-6 md:grid-cols-3 md:gap-8">
+                {ORDER_STEPS.map((item) => (
+                  <div key={item.step} className="flex items-start gap-4">
+                    <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-2xl bg-brand-soft font-display text-sm font-semibold text-brand">
+                      {item.step}
+                    </span>
+                    <div>
+                      <h2 className="font-display text-lg font-semibold leading-snug text-ink">{item.title}</h2>
+                      <p className="mt-1 text-[13.5px] leading-relaxed text-muted">{item.description}</p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </Reveal>
+          </div>
+        </section>
+
         {/* Menu */}
         <section id="menu" className="scroll-mt-24">
-          <div className="mx-auto max-w-6xl px-4 pb-4 pt-12 sm:px-6 sm:pt-14 lg:px-8">
-            <Reveal className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+          <div className="mx-auto max-w-6xl px-4 pb-5 pt-14 sm:px-6 sm:pt-16 lg:px-8">
+            <Reveal className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
               <div>
                 <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-brand">The menu</p>
-                <h2 className="mt-2.5 max-w-xl font-display text-[2.1rem] font-semibold leading-[1.04] text-ink sm:text-[2.6rem]">
+                <h2 className="mt-2 max-w-xl font-display text-[2.1rem] font-semibold leading-[1.06] text-ink sm:text-[2.6rem]">
                   Pick your favourites.
                 </h2>
               </div>
-              <p className="max-w-[15rem] text-xs leading-relaxed text-muted sm:text-right">
-                {visibleMenu.length > 0 ? `${visibleMenu.length} bakes` : "Menu coming soon."}
+              <p className="text-sm text-muted sm:text-right">
+                {visibleMenu.length > 0 ? `${visibleMenu.length} freshly baked options` : "Menu coming soon."}
               </p>
             </Reveal>
 

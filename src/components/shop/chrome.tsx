@@ -217,7 +217,7 @@ export function ShopFooter({ year }: { year: number }) {
           </p>
         </div>
         <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-semibold">
-          <Link href="/" className="text-muted transition hover:text-ink">
+          <Link href="/#menu" className="text-muted transition hover:text-ink">
             Menu
           </Link>
           {user?.role === "admin" ? (
