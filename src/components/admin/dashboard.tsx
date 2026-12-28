@@ -130,34 +130,25 @@ export function AdminDashboard() {
                 </button>
               );
             })}
-            <label className="inline-flex h-9 min-w-0 cursor-pointer items-center gap-1 rounded-full px-2 text-[13px] font-semibold text-muted transition hover:bg-cream hover:text-ink focus-within:ring-2 focus-within:ring-brand/40 sm:px-3">
-              <CalendarDays className="h-3.5 w-3.5 shrink-0 text-brand" aria-hidden />
-              <span className="sr-only">Pick an upcoming date</span>
-              <select
+            <label className="inline-flex h-9 min-w-0 cursor-pointer items-center gap-1.5 rounded-full px-1.5 text-[13px] font-semibold text-muted transition hover:bg-cream hover:text-ink focus-within:ring-2 focus-within:ring-brand/40 sm:px-3">
+              <CalendarDays className="h-4 w-4 shrink-0 text-brand" aria-hidden />
+              <span className="sr-only">Pick a delivery date</span>
+              <input
+                type="date"
+                min={todayKey}
                 value={selectedDay}
                 onChange={(event) => {
                   const next = event.target.value;
-                  if (next && next >= todayKey) setSelectedDay(next);
+                  if (!next) return;
+                  if (next < todayKey) {
+                    setSelectedDay(todayKey);
+                    toast.error("Choose today or an upcoming date.");
+                    return;
+                  }
+                  setSelectedDay(next);
                 }}
-                aria-label="Pick an upcoming date"
-                className="max-w-[104px] cursor-pointer truncate bg-transparent text-[13px] font-semibold text-ink outline-none sm:max-w-[128px]"
-              >
-                {Array.from({ length: 30 }, (_, offset) => {
-                  const key = shiftDay(todayKey, offset);
-                  const d = new Date(`${key}T12:00:00`);
-                  const label =
-                    offset === 0
-                      ? "Today"
-                      : offset === 1
-                        ? "Tomorrow"
-                        : d.toLocaleDateString("en-IN", { weekday: "short", day: "numeric", month: "short" });
-                  return (
-                    <option key={key} value={key}>
-                      {label}
-                    </option>
-                  );
-                })}
-              </select>
+                className="w-[88px] appearance-none bg-transparent text-[13px] font-semibold text-ink outline-none sm:w-[108px] [&::-webkit-calendar-picker-indicator]:hidden"
+              />
             </label>
             <button
               type="button"
