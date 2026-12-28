@@ -376,7 +376,7 @@ export function AdminShell({ children }: { children: ReactNode }) {
       </div>
 
       {/* Mobile bottom navigation — sticky bottom-0 edge-to-edge bar in normal document flow */}
-      {pathname === "/admin/orders/new" || keyboardOpen ? null : (
+      {keyboardOpen ? null : (
         <nav
           className="sticky bottom-0 z-40 mt-auto shrink-0 border-t border-line/80 bg-white/95 pb-[env(safe-area-inset-bottom,0px)] backdrop-blur-md lg:hidden"
           aria-label="Bakery navigation"

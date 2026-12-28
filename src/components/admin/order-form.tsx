@@ -483,9 +483,14 @@ export function OrderForm({
           </p>
         ) : null}
 
-        {lines.length > 0 ? (
+        {(() => {
+          const customLines = lines.filter(
+            (line) => !line.menu_item_id || !menuItems.some((item) => item.id === line.menu_item_id),
+          );
+          if (customLines.length === 0) return null;
+          return (
           <ul className="mt-4 space-y-2.5">
-            {lines.map((line) => {
+            {customLines.map((line) => {
               const menuItem = line.menu_item_id
                 ? menuItems.find((item) => item.id === line.menu_item_id)
                 : null;
@@ -604,7 +609,8 @@ export function OrderForm({
               );
             })}
           </ul>
-        ) : null}
+          );
+        })()}
 
         <button
           type="button"

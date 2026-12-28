@@ -10,6 +10,7 @@ import {
   Plus,
 } from "lucide-react";
 import { toast } from "sonner";
+import { BakehubAssistantButton } from "@/components/admin/bakehub-assistant";
 import { OrderCard } from "@/components/admin/order-card-parts";
 import { AdminPageHeader } from "@/components/admin/shell";
 import { EmptyState, buttonStyles } from "@/components/ui";
@@ -104,6 +105,7 @@ export function AdminDashboard() {
       <AdminPageHeader
         title={`Hello, ${firstName(user?.name ?? "Uma")}.`}
         subtitle={formatLongDate(now)}
+        actions={<BakehubAssistantButton />}
       />
 
       {/* Day picker */}
