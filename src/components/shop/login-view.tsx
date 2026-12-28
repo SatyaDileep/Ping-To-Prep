@@ -263,32 +263,6 @@ export function LoginView() {
                     {mode === "demo" ? "Enter the owner password to continue." : "Use your owner email and password."}
                   </p>
                 </form>
-
-                {mode === "demo" ? null : (
-                  <>
-                    <div className="mt-6 flex items-center gap-3 text-xs text-faint">
-                      <span className="h-px flex-1 bg-line" aria-hidden />
-                      or
-                      <span className="h-px flex-1 bg-line" aria-hidden />
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => void handleGoogle()}
-                      disabled={busy !== null}
-                      className={buttonStyles({
-                        variant: "secondary",
-                        size: "lg",
-                        className: "mt-4 h-[52px] w-full justify-between rounded-2xl px-5 text-[15px] hover:shadow-lift",
-                      })}
-                    >
-                      <span className="inline-flex items-center gap-3">
-                        <GoogleIcon className="h-5 w-5" />
-                        {busy === "google" ? "Opening Google…" : "Continue with Google"}
-                      </span>
-                      <ArrowRight className="h-4 w-4 text-muted" aria-hidden />
-                    </button>
-                  </>
-                )}
               </div>
             )}
           </div>

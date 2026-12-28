@@ -67,18 +67,8 @@ function AdminSplash({ label = "Opening the studio…" }: { label?: string }) {
 
 function AccessGate({ kind }: { kind: "signed_out" | "forbidden" }) {
   const router = useRouter();
-  const { mode, user, signInWithGoogle, signOut } = useStore();
+  const { user, signOut } = useStore();
   const [busy, setBusy] = useState(false);
-
-  async function handleGoogle() {
-    setBusy(true);
-    try {
-      await signInWithGoogle("/admin");
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Google sign-in could not start.");
-      setBusy(false);
-    }
-  }
 
   async function handleSwitch() {
     setBusy(true);
@@ -116,7 +106,7 @@ function AccessGate({ kind }: { kind: "signed_out" | "forbidden" }) {
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-muted sm:text-[15px]">
               {kind === "signed_out"
-                ? "Enter your owner password to open the studio."
+                ? "Enter your owner email and password to open the studio."
                 : `Signed in as ${user?.email ?? "a customer"}. Use the owner account to continue.`}
             </p>
 
@@ -131,7 +121,7 @@ function AccessGate({ kind }: { kind: "signed_out" | "forbidden" }) {
             ) : null}
 
             <div className="mt-6 flex flex-col gap-2.5 sm:flex-row">
-              {mode === "demo" ? (
+              {kind === "signed_out" ? (
                 <button
                   type="button"
                   disabled={busy}
@@ -142,19 +132,9 @@ function AccessGate({ kind }: { kind: "signed_out" | "forbidden" }) {
                   Owner sign in
                   <ArrowRight className="h-4 w-4" aria-hidden />
                 </button>
-              ) : kind === "signed_out" ? (
-                <button
-                  type="button"
-                  onClick={() => void handleGoogle()}
-                  disabled={busy}
-                  className={buttonStyles({ size: "lg", className: "flex-1 rounded-2xl" })}
-                >
-                  {busy ? "Opening Google…" : "Sign in with Google"}
-                  <ArrowRight className="h-4 w-4" aria-hidden />
-                </button>
               ) : (
                 <Button size="lg" className="flex-1 rounded-2xl" loading={busy} onClick={() => void handleSwitch()}>
-                  Switch Google account
+                  Switch account
                 </Button>
               )}
             </div>
