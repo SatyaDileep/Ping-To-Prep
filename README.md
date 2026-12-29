@@ -259,7 +259,7 @@ npm run build
 - [x] Per-profile CSS theme tokens (`data-profile` palettes)
 - [x] Ingredient price compare MVP (Instamart, Blinkit, Amazon, Flipkart + optional aggregator hook)
 - [x] Optional **Ops-Only mode** (`NEXT_PUBLIC_STOREFRONT_ORDERING=false` for internal-only logging & WhatsApp updates)
-- [ ] Paste / screenshot WhatsApp chat → editable draft order
+- [x] Paste / screenshot WhatsApp chat → editable draft order
 - [ ] UPI advance / balance tracking + `upi://pay` link in confirmation messages
 - [ ] Capacity & lead-time rules (max orders/day, min hours notice, blocked dates)
 - [ ] Commercial-safe deploy guide (Cloudflare Pages / Docker + automated backups)

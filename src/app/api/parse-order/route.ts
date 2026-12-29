@@ -7,6 +7,7 @@ import {
   createDemoParsedOrder,
   parsedOrderSchema,
 } from "@/lib/ocr";
+import { PROFILE } from "@/lib/config";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import { getSupabaseServerClient } from "@/lib/supabase/server";
 
@@ -167,7 +168,7 @@ export async function POST(request: Request) {
       parts.push({
         inlineData: { mimeType: baseMime === "image/jpg" ? "image/jpeg" : baseMime, data: buffer.toString("base64") },
       });
-      parts.push({ text: buildOcrPrompt() });
+      parts.push({ text: buildOcrPrompt(menuNames, transcript, new Date(), "Asia/Kolkata", PROFILE.aiContext.businessKind) });
     } else {
       parts.push({ text: buildVoicePrompt(menuNames, transcript) });
     }

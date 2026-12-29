@@ -166,25 +166,34 @@ Rules:
 Return JSON only, matching the schema.`;
 }
 
-export function buildOcrPrompt(now = new Date(), timeZone = "Asia/Kolkata") {
+export function buildOcrPrompt(
+  menuNames: string[] = [],
+  chatHint = "",
+  now = new Date(),
+  timeZone = "Asia/Kolkata",
+  businessKind = "a small made-to-order business",
+) {
   const { dateLabel, timeLabel, weekday } = dateContext(now, timeZone);
+  const menuBlock =
+    menuNames.length > 0 ? `\nCurrent catalog items:\n${menuNames.map((name) => `- ${name}`).join("\n")}\n` : "";
+  const hintBlock = chatHint.trim() ? `\nExtra pasted chat text:\n"""${chatHint.trim()}"""\n` : "";
 
-  return `You extract a structured order from ONE WhatsApp chat screenshot for a small home bakery in India.
+  return `You extract a structured order OR probable lead from ONE WhatsApp chat screenshot (and optional pasted text) for ${businessKind} in India.
 
 Current date and time in ${timeZone}: ${weekday}, ${dateLabel}, ${timeLabel}.
-
+${menuBlock}${hintBlock}
 Rules:
-1. Read only what is visible in the image. Never invent names, prices, dates or items.
+1. Read only what is visible in the image or pasted text. Never invent names, prices, dates or items.
 2. Use null for any missing scalar field and [] when no ordered items are visible.
 3. is_lead: true if the chat is an enquiry/unconfirmed request; false if confirmed.
-4. transcript: brief English summary of the order request, or null.
+4. transcript: brief English summary of the order request (translated if in Telugu, Hindi, or Hinglish), or null.
 5. customer_name: prefer the contact name in the chat header; otherwise a name clearly mentioned.
 6. phone: extract a visible phone number as digits. Do not guess digits.
-7. items: list every product being ordered or confirmed. Keep item_name close to the chat wording.
+7. items: list every product being ordered or confirmed. Match item_name closely to the catalog list above when possible.
 8. delivery_date: resolve relative dates using today's date above (YYYY-MM-DD).
 9. delivery_time: 24-hour HH:mm if unambiguous, else null.
 10. quoted_price: total INR as a plain number, or null.
-11. custom_notes: preserve cake message, dietary requests, and delivery instructions.
+11. custom_notes: preserve custom message, dietary requests, reference details, and delivery instructions.
 12. confidence: high/medium/low.
 
 Return JSON only, matching the schema.`;

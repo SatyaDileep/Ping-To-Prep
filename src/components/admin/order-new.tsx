@@ -6,12 +6,15 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
   Check,
+  ImagePlus,
   Keyboard,
   LoaderCircle,
+  MessageSquareText,
   Mic,
   RotateCcw,
   Sparkles,
   Square,
+  X,
 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminPageHeader } from "@/components/admin/shell";
@@ -24,7 +27,7 @@ import { useStore } from "@/lib/store";
 import type { MenuItem, ParsedOrder } from "@/lib/types";
 import { parseOrderFromTranscript } from "@/lib/voice-order";
 
-type EntryMode = "voice" | "manual";
+type EntryMode = "voice" | "chat" | "manual";
 type LangCode = "en-IN" | "hi-IN" | "te-IN";
 
 const LANG_OPTIONS: Array<{ code: LangCode; label: string }> = [
@@ -149,6 +152,7 @@ export function OrderNew() {
   const modeParam = searchParams.get("mode");
   const [entryMode, setEntryMode] = useState<EntryMode>(() => {
     if (modeParam === "manual") return "manual";
+    if (modeParam === "chat") return "chat";
     if (modeParam === "voice") return "voice";
     return dateParam ? "manual" : "voice";
   });
@@ -166,10 +170,14 @@ export function OrderNew() {
   const [transcript, setTranscript] = useState("");
   const [interim, setInterim] = useState("");
   const [micHint, setMicHint] = useState<string | null>(null);
+  const [chatText, setChatText] = useState("");
+  const [chatImage, setChatImage] = useState<File | null>(null);
+  const [chatPreviewUrl, setChatPreviewUrl] = useState<string | null>(null);
   const [parsed, setParsed] = useState<ParsedOrder | null>(null);
   const [parsedMeta, setParsedMeta] = useState<"gemini" | "local" | null>(null);
   const [formKey, setFormKey] = useState(0);
 
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const recorderRef = useRef<MediaRecorder | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -243,10 +251,14 @@ export function OrderNew() {
     }
   }
 
-  async function runParse(text: string, audioBlob: Blob | null) {
+  async function runParse(text: string, audioBlob: Blob | null, imageFile: File | null = null) {
     const cleanText = text.trim();
-    if (!cleanText && !audioBlob) {
-      setMicHint("Nothing heard. Try speaking closer or type a quick note below.");
+    if (!cleanText && !audioBlob && !imageFile) {
+      setMicHint(
+        entryMode === "chat"
+          ? "Upload a WhatsApp screenshot or paste a chat message first."
+          : "Nothing heard. Try speaking closer or type a quick note below.",
+      );
       return;
     }
 
@@ -255,13 +267,16 @@ export function OrderNew() {
     let resolved: ParsedOrder | null = null;
     let sourceMeta: "gemini" | "local" = "local";
 
-    // Call server API when Gemini is available (audio or rich text).
-    if (aiAvailable !== false && ((audioBlob && audioBlob.size > 0) || cleanText.length >= 6)) {
+    // Call server API when Gemini is available (audio, screenshot, or rich text).
+    if (aiAvailable !== false && ((audioBlob && audioBlob.size > 0) || imageFile || cleanText.length >= 6)) {
       try {
         const body = new FormData();
         if (audioBlob && audioBlob.size > 0) {
           const ext = audioBlob.type.includes("mp4") ? "m4a" : audioBlob.type.includes("ogg") ? "ogg" : "webm";
           body.append("audio", new File([audioBlob], `voice.${ext}`, { type: audioBlob.type || "audio/webm" }));
+        }
+        if (imageFile) {
+          body.append("image", imageFile);
         }
         if (cleanText) body.append("transcript", cleanText);
         if (activeMenuNames.length > 0) body.append("menu", activeMenuNames.join("\n"));
@@ -281,9 +296,12 @@ export function OrderNew() {
           }
         } else if (response.status === 429) {
           recordAiLimitHit();
-          toast.error("Gemini rate limit hit. Using local parser for now.");
+          toast.error("Gemini rate limit hit. Try again shortly or paste text for local parsing.");
         } else if (response.status === 503) {
           setAiAvailable(false);
+        } else if (imageFile) {
+          const errPayload = (await response.json().catch(() => null)) as { error?: string } | null;
+          setMicHint(errPayload?.error ?? "Couldn't read that screenshot. Try a clearer image or paste the chat text.");
         }
       } catch {
         // Fall through cleanly to local deterministic transcript parser
@@ -293,11 +311,19 @@ export function OrderNew() {
     if (!resolved) {
       if (!cleanText) {
         setParsing(false);
-        setMicHint(
-          lang === "en-IN"
-            ? "Couldn't transcribe audio automatically. Type a quick line below or allow speech recognition."
-            : "No transcript captured. For reliable Telugu/Hindi on every phone, add GEMINI_API_KEY in Vercel, or type the note below.",
-        );
+        if (imageFile) {
+          setMicHint(
+            aiAvailable === false
+              ? "Screenshot reading needs GEMINI_API_KEY configured. Paste the chat text below to parse locally."
+              : "Couldn't read details from that screenshot. Try a clearer image or paste the chat text below.",
+          );
+        } else {
+          setMicHint(
+            lang === "en-IN"
+              ? "Couldn't transcribe audio automatically. Type a quick line below or allow speech recognition."
+              : "No transcript captured. For reliable Telugu/Hindi on every phone, add GEMINI_API_KEY in Vercel, or type the note below.",
+          );
+        }
         return;
       }
       resolved = parseOrderFromTranscript(cleanText, menu);
@@ -306,7 +332,7 @@ export function OrderNew() {
 
     setParsed(resolved);
     setParsedMeta(sourceMeta);
-    if (resolved.transcript && !cleanText) {
+    if (resolved.transcript && !cleanText && entryMode === "voice") {
       setTranscript(resolved.transcript);
       baseTranscriptRef.current = resolved.transcript;
     }
@@ -518,6 +544,29 @@ export function OrderNew() {
     }
   }
 
+  function clearChatImage() {
+    if (chatPreviewUrl) URL.revokeObjectURL(chatPreviewUrl);
+    setChatPreviewUrl(null);
+    setChatImage(null);
+    if (fileInputRef.current) fileInputRef.current.value = "";
+  }
+
+  function handleChatFile(file: File | null) {
+    if (!file) return;
+    if (file.size > 6 * 1024 * 1024) {
+      toast.error("Please pick an image under 6 MB.");
+      return;
+    }
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please pick a screenshot image (PNG, JPG, WebP, or HEIC).");
+      return;
+    }
+    if (chatPreviewUrl) URL.revokeObjectURL(chatPreviewUrl);
+    setChatImage(file);
+    setChatPreviewUrl(URL.createObjectURL(file));
+    setMicHint(null);
+  }
+
   function resetVoice() {
     cleanupAudioResources();
     stoppingRef.current = false;
@@ -532,6 +581,12 @@ export function OrderNew() {
     setMicHint(null);
     setParsed(null);
     setParsedMeta(null);
+  }
+
+  function resetAllDraft() {
+    resetVoice();
+    clearChatImage();
+    setChatText("");
   }
 
   const displayedTranscript = interim ? `${transcript} ${interim}`.trim() : transcript;
@@ -560,9 +615,17 @@ export function OrderNew() {
           type="button"
           role="tab"
           aria-selected={entryMode === "voice"}
-          onClick={() => setEntryMode("voice")}
+          disabled={parsing}
+          onClick={() => {
+            if (entryMode !== "voice") {
+              setParsed(null);
+              setParsedMeta(null);
+              setMicHint(null);
+            }
+            setEntryMode("voice");
+          }}
           className={cn(
-            "inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40",
+            "inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-50 sm:px-4",
             entryMode === "voice" ? "bg-paper text-ink shadow-sm" : "text-muted hover:text-ink",
           )}
         >
@@ -572,14 +635,36 @@ export function OrderNew() {
         <button
           type="button"
           role="tab"
+          aria-selected={entryMode === "chat"}
+          disabled={listening || parsing}
+          onClick={() => {
+            if (entryMode !== "chat") {
+              resetVoice();
+              setParsed(null);
+              setParsedMeta(null);
+              setMicHint(null);
+            }
+            setEntryMode("chat");
+          }}
+          className={cn(
+            "inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-50 sm:px-4",
+            entryMode === "chat" ? "bg-paper text-ink shadow-sm" : "text-muted hover:text-ink",
+          )}
+        >
+          <MessageSquareText className="h-3.5 w-3.5 text-sage" aria-hidden />
+          Chat
+        </button>
+        <button
+          type="button"
+          role="tab"
           aria-selected={entryMode === "manual"}
           disabled={listening || parsing}
           onClick={() => {
-            resetVoice();
+            resetAllDraft();
             setEntryMode("manual");
           }}
           className={cn(
-            "inline-flex h-9 items-center gap-1.5 rounded-full px-4 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-50",
+            "inline-flex h-9 items-center gap-1.5 rounded-full px-3.5 text-[13px] font-semibold transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand/40 disabled:opacity-50 sm:px-4",
             entryMode === "manual" ? "bg-paper text-ink shadow-sm" : "text-muted hover:text-ink",
           )}
         >
@@ -609,6 +694,97 @@ export function OrderNew() {
       ) : (
         <div className="mt-5">
           {!parsed || !initial ? (
+            entryMode === "chat" ? (
+              <section className="rounded-[1.8rem] glass-card p-5 sm:p-7">
+                <div className="flex items-center justify-between gap-3">
+                  <p className="text-xs font-semibold text-muted">
+                    {parsing ? "Reading chat…" : "Screenshot or pasted WhatsApp chat"}
+                  </p>
+                  <span className="rounded-full bg-sage-soft px-2.5 py-0.5 text-[10.5px] font-bold text-sage">
+                    Never auto-saves
+                  </span>
+                </div>
+
+                {/* Screenshot picker */}
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={(event) => handleChatFile(event.target.files?.[0] ?? null)}
+                />
+
+                {chatPreviewUrl && chatImage ? (
+                  <div className="mt-4 flex items-center gap-3 rounded-2xl border border-line bg-white/70 p-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview URL */}
+                    <img
+                      src={chatPreviewUrl}
+                      alt="Uploaded WhatsApp chat screenshot preview"
+                      className="h-20 w-16 shrink-0 rounded-xl object-cover ring-1 ring-line"
+                    />
+                    <div className="min-w-0 flex-1">
+                      <p className="truncate text-sm font-semibold text-ink">{chatImage.name}</p>
+                      <p className="mt-0.5 text-xs text-muted">
+                        {(chatImage.size / 1024).toFixed(0)} KB · processed in memory, never stored
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={clearChatImage}
+                      disabled={parsing}
+                      aria-label="Remove screenshot"
+                      className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-muted transition hover:bg-[#fbe4e1] hover:text-[#a33a2c] disabled:opacity-50"
+                    >
+                      <X className="h-4 w-4" aria-hidden />
+                    </button>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    disabled={parsing}
+                    onClick={() => fileInputRef.current?.click()}
+                    className="mt-4 flex w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-line-strong bg-white/45 px-4 py-6 text-center transition hover:border-brand/50 hover:bg-white/70 disabled:opacity-60"
+                  >
+                    <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-sage-soft text-sage">
+                      <ImagePlus className="h-5 w-5" aria-hidden />
+                    </span>
+                    <span className="text-sm font-semibold text-ink">Upload WhatsApp screenshot</span>
+                    <span className="text-xs text-faint">PNG, JPG, WebP or HEIC · max 6 MB · discarded after parsing</span>
+                  </button>
+                )}
+
+                {micHint ? (
+                  <p className="mt-4 rounded-2xl bg-amber-soft px-3.5 py-2.5 text-xs font-medium text-amber">
+                    {micHint}
+                  </p>
+                ) : null}
+
+                {/* Optional / standalone pasted chat text */}
+                <div className="mt-4 space-y-3">
+                  <textarea
+                    value={chatText}
+                    onChange={(event) => setChatText(event.target.value)}
+                    disabled={parsing}
+                    rows={4}
+                    placeholder={"Or paste a WhatsApp thread — e.g.\nAnanya: Can I get 1 kg eggless fudgy brownie for Saturday 4 pm? Less sugar, write Happy Birthday Riya."}
+                    aria-label="Pasted WhatsApp chat"
+                    className="w-full resize-none rounded-2xl glass-input px-4 py-3 text-[14px] leading-relaxed text-ink placeholder:text-faint focus:border-brand/50 focus:outline-none focus:ring-4 focus:ring-brand/10"
+                  />
+
+                  <div className="flex justify-end">
+                    <Button
+                      size="md"
+                      disabled={parsing || (!chatImage && chatText.trim().length < 3)}
+                      loading={parsing}
+                      onClick={() => void runParse(chatText, null, chatImage)}
+                      className="h-10 w-full rounded-full px-5 sm:h-9 sm:w-auto"
+                    >
+                      {parsing ? "Extracting…" : "Create draft"}
+                    </Button>
+                  </div>
+                </div>
+              </section>
+            ) : (
             <section className="rounded-[1.8rem] glass-card p-5 sm:p-7">
               {/* Language switcher */}
               <div className="flex items-center justify-between gap-3">
@@ -698,6 +874,7 @@ export function OrderNew() {
                 </div>
               </div>
             </section>
+            )
           ) : (
             <>
               {/* Compact draft summary */}
@@ -715,7 +892,7 @@ export function OrderNew() {
                     </span>
                     {parsedMeta === "gemini" ? (
                       <span className="rounded-full bg-cream px-2.5 py-1 text-[11px] font-semibold text-muted">
-                        Translated
+                        {entryMode === "chat" ? "Extracted" : "Translated"}
                       </span>
                     ) : null}
                     <span className="text-xs text-muted">
@@ -723,13 +900,13 @@ export function OrderNew() {
                       {parsed.quoted_price !== null ? ` · ${formatINR(parsed.quoted_price)}` : ""}
                     </span>
                   </div>
-                  {(parsed.transcript || transcript) ? (
+                  {(parsed.transcript || (entryMode === "chat" ? chatText : transcript)) ? (
                     <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-muted">
-                      “{parsed.transcript || transcript}”
+                      “{parsed.transcript || (entryMode === "chat" ? chatText : transcript)}”
                     </p>
                   ) : null}
                 </div>
-                <Button variant="secondary" size="sm" className="h-9 shrink-0 rounded-full px-3.5" onClick={resetVoice}>
+                <Button variant="secondary" size="sm" className="h-9 shrink-0 rounded-full px-3.5" onClick={resetAllDraft}>
                   <RotateCcw className="h-3.5 w-3.5" aria-hidden />
                   Redo
                 </Button>
@@ -738,7 +915,7 @@ export function OrderNew() {
               <div className="mt-4">
                 <OrderForm
                   key={formKey}
-                  source="voice"
+                  source={entryMode === "chat" ? "whatsapp_ocr" : "voice"}
                   defaultStatus={parsed.is_lead ? "pending" : "approved"}
                   hasBottomNav={false}
                   initial={initial}
