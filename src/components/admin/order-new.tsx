@@ -17,7 +17,6 @@ import {
   X,
 } from "lucide-react";
 import { toast } from "sonner";
-import { AdminPageHeader } from "@/components/admin/shell";
 import { OrderForm, type FormLine, type OrderFormInitial } from "@/components/admin/order-form";
 import { Button, buttonStyles } from "@/components/ui";
 import { recordAiLimitHit, recordAiUsage, type GeminiTokenUsage } from "@/lib/ai-usage";
@@ -596,18 +595,18 @@ export function OrderNew() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <AdminPageHeader
-        title="New order"
-        actions={
-          <Link
-            href="/admin"
-            aria-label="Close"
-            className={buttonStyles({ variant: "secondary", size: "iconSm", className: "h-9 w-9 rounded-full" })}
-          >
-            <ArrowLeft className="h-4 w-4" aria-hidden />
-          </Link>
-        }
-      />
+      <div className="flex items-center gap-3 pr-[88px] lg:pr-0">
+        <Link
+          href="/admin"
+          aria-label="Back"
+          className={buttonStyles({ variant: "secondary", size: "iconSm", className: "h-9 w-9 shrink-0 rounded-full" })}
+        >
+          <ArrowLeft className="h-4 w-4" aria-hidden />
+        </Link>
+        <h1 className="font-display text-[1.95rem] font-semibold leading-[1.06] tracking-[-0.028em] text-ink sm:text-[2.4rem]">
+          New order
+        </h1>
+      </div>
 
       {/* Entry method */}
       <div className="mt-5 inline-flex items-center gap-1 rounded-full bg-cream-deep p-1" role="tablist" aria-label="Entry method">
@@ -696,14 +695,9 @@ export function OrderNew() {
           {!parsed || !initial ? (
             entryMode === "chat" ? (
               <section className="rounded-[1.8rem] glass-card p-5 sm:p-7">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-xs font-semibold text-muted">
-                    {parsing ? "Reading chat…" : "Screenshot or pasted WhatsApp chat"}
-                  </p>
-                  <span className="rounded-full bg-sage-soft px-2.5 py-0.5 text-[10.5px] font-bold text-sage">
-                    Never auto-saves
-                  </span>
-                </div>
+                {parsing ? (
+                  <p className="mb-3 text-xs font-semibold text-muted">Reading chat…</p>
+                ) : null}
 
                 {/* Screenshot picker */}
                 <input
@@ -715,7 +709,7 @@ export function OrderNew() {
                 />
 
                 {chatPreviewUrl && chatImage ? (
-                  <div className="mt-4 flex items-center gap-3 rounded-2xl border border-line bg-white/70 p-3">
+                  <div className="flex items-center gap-3 rounded-2xl border border-line bg-white/70 p-3">
                     {/* eslint-disable-next-line @next/next/no-img-element -- local blob preview URL */}
                     <img
                       src={chatPreviewUrl}
@@ -724,9 +718,7 @@ export function OrderNew() {
                     />
                     <div className="min-w-0 flex-1">
                       <p className="truncate text-sm font-semibold text-ink">{chatImage.name}</p>
-                      <p className="mt-0.5 text-xs text-muted">
-                        {(chatImage.size / 1024).toFixed(0)} KB · processed in memory, never stored
-                      </p>
+                      <p className="mt-0.5 text-xs text-muted">{(chatImage.size / 1024).toFixed(0)} KB</p>
                     </div>
                     <button
                       type="button"
@@ -743,13 +735,12 @@ export function OrderNew() {
                     type="button"
                     disabled={parsing}
                     onClick={() => fileInputRef.current?.click()}
-                    className="mt-4 flex w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-line-strong bg-white/45 px-4 py-6 text-center transition hover:border-brand/50 hover:bg-white/70 disabled:opacity-60"
+                    className="flex w-full flex-col items-center justify-center gap-2 rounded-2xl border border-dashed border-line-strong bg-white/45 px-4 py-6 text-center transition hover:border-brand/50 hover:bg-white/70 disabled:opacity-60"
                   >
                     <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-sage-soft text-sage">
                       <ImagePlus className="h-5 w-5" aria-hidden />
                     </span>
-                    <span className="text-sm font-semibold text-ink">Upload WhatsApp screenshot</span>
-                    <span className="text-xs text-faint">PNG, JPG, WebP or HEIC · max 6 MB · discarded after parsing</span>
+                    <span className="text-sm font-semibold text-ink">Add screenshot</span>
                   </button>
                 )}
 
@@ -766,7 +757,7 @@ export function OrderNew() {
                     onChange={(event) => setChatText(event.target.value)}
                     disabled={parsing}
                     rows={4}
-                    placeholder={"Or paste a WhatsApp thread — e.g.\nAnanya: Can I get 1 kg eggless fudgy brownie for Saturday 4 pm? Less sugar, write Happy Birthday Riya."}
+                    placeholder="Or paste a WhatsApp message…"
                     aria-label="Pasted WhatsApp chat"
                     className="w-full resize-none rounded-2xl glass-input px-4 py-3 text-[14px] leading-relaxed text-ink placeholder:text-faint focus:border-brand/50 focus:outline-none focus:ring-4 focus:ring-brand/10"
                   />
