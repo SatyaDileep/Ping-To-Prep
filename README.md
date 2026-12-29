@@ -244,6 +244,7 @@ npm run build
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Deep-dive architecture, DB schema, RLS security model, optimistic state & voice pipeline |
 | [`docs/ADD_A_VERTICAL.md`](docs/ADD_A_VERTICAL.md) | Step-by-step guide + copy-paste AI agent prompts for launching new business verticals |
 | [`docs/PRODUCT_NOTES.md`](docs/PRODUCT_NOTES.md) | Honest product critique, ops-first "tweak & rehost" thesis, free-tier caveats & backlog |
+| [`docs/BUILDER_PIPELINE.md`](docs/BUILDER_PIPELINE.md) | Draft blueprint for instant kitchen previews, agent-assisted PRs & Open-Core licensing |
 | [`docs/VISION.md`](docs/VISION.md) | Original Product Requirements Document (PRD) and problem statement |
 
 ---
