@@ -243,6 +243,7 @@ npm run build
 |---|---|
 | [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) | Deep-dive architecture, DB schema, RLS security model, optimistic state & voice pipeline |
 | [`docs/ADD_A_VERTICAL.md`](docs/ADD_A_VERTICAL.md) | Step-by-step guide + copy-paste AI agent prompts for launching new business verticals |
+| [`docs/PRODUCT_NOTES.md`](docs/PRODUCT_NOTES.md) | Honest product critique, ops-first "tweak & rehost" thesis, free-tier caveats & backlog |
 | [`docs/VISION.md`](docs/VISION.md) | Original Product Requirements Document (PRD) and problem statement |
 
 ---
@@ -255,9 +256,14 @@ npm run build
 - [x] Optimistic 0 ms UI updates with automatic error rollback
 - [x] Voice / natural-language expense entry + real Gemini `usageMetadata` token meter
 - [x] Swappable `BusinessProfile` engine (`umas-bakehub`, `tiffin-kitchen`, `local-retail`)
-- [ ] Per-profile CSS theme tokens (`data-profile` palettes)
+- [x] Per-profile CSS theme tokens (`data-profile` palettes)
+- [x] Ingredient price compare MVP (Instamart, Blinkit, Amazon, Flipkart + optional aggregator hook)
+- [ ] Optional **Ops-Only mode** (`storefrontOrdering: false` for internal-only logging & WhatsApp updates)
+- [ ] Paste / screenshot WhatsApp chat → editable draft order
+- [ ] UPI advance / balance tracking + `upi://pay` link in confirmation messages
+- [ ] Capacity & lead-time rules (max orders/day, min hours notice, blocked dates)
+- [ ] Commercial-safe deploy guide (Cloudflare Pages / Docker + automated backups)
 - [ ] Profile-specific `supabase/seeds/<slug>.sql` and demo catalogs
-- [ ] Optional UPI QR / payment link generation inside confirmation messages
 - [ ] Optional customer repeat-order history (when OAuth is enabled)
 
 ---
