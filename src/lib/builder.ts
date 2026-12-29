@@ -210,6 +210,14 @@ export function saveDemoSitePreview(preview: SitePreviewData) {
   }
 }
 
+export interface SiteRequestAdminRow extends SitePreviewData {
+  whatsapp_phone?: string | null;
+  contact_email?: string | null;
+  raw_notes?: string | null;
+  pr_url?: string | null;
+  sample_items_json?: SiteSampleItem[];
+}
+
 export function loadDemoSitePreview(slug: string): SitePreviewData | null {
   if (typeof window === "undefined") return null;
   try {
@@ -219,5 +227,34 @@ export function loadDemoSitePreview(slug: string): SitePreviewData | null {
     return map[slug.toLowerCase()] ?? null;
   } catch {
     return null;
+  }
+}
+
+export function listDemoSitePreviews(): SiteRequestAdminRow[] {
+  if (typeof window === "undefined") return [];
+  try {
+    const raw = window.localStorage.getItem(DEMO_PREVIEWS_KEY);
+    if (!raw) return [];
+    const map = JSON.parse(raw) as Record<string, SiteRequestAdminRow>;
+    return Object.values(map).sort(
+      (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime(),
+    );
+  } catch {
+    return [];
+  }
+}
+
+export function updateDemoSitePreviewStatus(slug: string, status: SitePreviewData["status"]) {
+  if (typeof window === "undefined") return;
+  try {
+    const raw = window.localStorage.getItem(DEMO_PREVIEWS_KEY);
+    if (!raw) return;
+    const map = JSON.parse(raw) as Record<string, SiteRequestAdminRow>;
+    const existing = map[slug.toLowerCase()];
+    if (!existing) return;
+    map[slug.toLowerCase()] = { ...existing, status };
+    window.localStorage.setItem(DEMO_PREVIEWS_KEY, JSON.stringify(map));
+  } catch {
+    // Ignore storage quota errors
   }
 }

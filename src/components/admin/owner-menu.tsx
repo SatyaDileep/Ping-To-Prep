@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { AlertTriangle, ExternalLink, LoaderCircle, LogOut, RotateCcw, Sparkles } from "lucide-react";
+import { AlertTriangle, ExternalLink, LoaderCircle, LogOut, Rocket, RotateCcw, Sparkles } from "lucide-react";
 import { toast } from "sonner";
 import { Avatar, Button, Sheet } from "@/components/ui";
 import { DAILY_CALL_SOFT_LIMIT, getAiUsage, resetAiUsage, type AiUsageStats } from "@/lib/ai-usage";
-import { DEMO_DATA_KEY } from "@/lib/config";
+import { DEMO_DATA_KEY, PLATFORM_ADMIN_EMAIL } from "@/lib/config";
 import { cn, formatRelative } from "@/lib/format";
 import { useStore } from "@/lib/store";
 
@@ -233,6 +234,16 @@ export function OwnerMenuButton({ compact = false }: { compact?: boolean }) {
 
           {/* Actions */}
           <div className="space-y-2 pt-1">
+            {mode === "demo" || (PLATFORM_ADMIN_EMAIL && user.email.toLowerCase() === PLATFORM_ADMIN_EMAIL) ? (
+              <Link
+                href="/admin/requests"
+                onClick={() => setOpen(false)}
+                className="flex w-full items-center justify-center gap-2 rounded-2xl border border-line/80 bg-cream/60 px-4 py-2.5 text-sm font-semibold text-ink transition hover:bg-cream"
+              >
+                <Rocket className="h-4 w-4 text-brand" aria-hidden />
+                Site requests
+              </Link>
+            ) : null}
             {mode === "demo" ? (
               <Button
                 variant="secondary"

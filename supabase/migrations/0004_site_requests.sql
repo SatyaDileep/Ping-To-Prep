@@ -3,8 +3,39 @@
 --   • Public/anon users can submit a request via submit_site_request() (validated server-side).
 --   • Public/anon users can view ONE preview by slug via get_site_preview(slug) with
 --     contact details (phone, email, raw_notes) stripped.
---   • Only admins (public.is_admin()) can list all requests or set status = 'approved'
---     (so untrusted submissions can never trigger Tier 2 autonomous codegen).
+--   • Shop owner admins (public.is_admin(), e.g. Uma) CANNOT read or approve site_requests.
+--   • Only platform maintainers listed in public.platform_admins (is_platform_admin())
+--     can list all requests or set status = 'approved'.
+--
+-- To grant yourself platform admin access after running this migration:
+--   insert into public.platform_admins (user_id) values ('<your-auth-user-uuid>');
+
+create table if not exists public.platform_admins (
+  user_id uuid primary key references auth.users(id) on delete cascade,
+  created_at timestamptz not null default now()
+);
+
+alter table public.platform_admins enable row level security;
+
+drop policy if exists "Platform admins can view self" on public.platform_admins;
+create policy "Platform admins can view self"
+  on public.platform_admins
+  for select
+  using (auth.uid() = user_id);
+
+create or replace function public.is_platform_admin()
+returns boolean
+language sql
+stable
+security definer
+set search_path = public, pg_temp
+as $$
+  select exists (
+    select 1 from public.platform_admins where user_id = auth.uid()
+  );
+$$;
+
+grant execute on function public.is_platform_admin() to authenticated;
 
 create table if not exists public.site_requests (
   id uuid primary key default gen_random_uuid(),
@@ -35,11 +66,12 @@ create index if not exists site_requests_status_created_idx
 alter table public.site_requests enable row level security;
 
 drop policy if exists "Admins manage site requests" on public.site_requests;
-create policy "Admins manage site requests"
+drop policy if exists "Platform admins manage site requests" on public.site_requests;
+create policy "Platform admins manage site requests"
   on public.site_requests
   for all
-  using (public.is_admin())
-  with check (public.is_admin());
+  using (public.is_platform_admin())
+  with check (public.is_platform_admin());
 
 -- Keep updated_at fresh
 drop trigger if exists site_requests_set_updated_at on public.site_requests;

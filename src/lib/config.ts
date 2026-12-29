@@ -43,6 +43,12 @@ export const OWNER_LOGIN = {
   password: env(process.env.NEXT_PUBLIC_OWNER_PASSWORD, "demo123"),
 } as const;
 
+/**
+ * Optional separate platform maintainer email allowed to see /admin/requests.
+ * Actual read/write enforcement lives in Supabase RLS (public.platform_admins).
+ */
+export const PLATFORM_ADMIN_EMAIL = (process.env.NEXT_PUBLIC_PLATFORM_ADMIN_EMAIL ?? "").trim().toLowerCase();
+
 export const DEMO_USERS = {
   admin: {
     id: "demo-owner",
