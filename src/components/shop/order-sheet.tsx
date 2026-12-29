@@ -302,7 +302,7 @@ export function OrderSheet() {
                   width={128}
                   height={128}
                   unoptimized
-                  className="h-full w-full select-none object-contain mix-blend-multiply"
+                  className="h-full w-full select-none object-contain"
                 />
               </div>
               <p className="font-display text-xl font-semibold text-ink">Your box is empty</p>
@@ -511,7 +511,7 @@ export function OrderSheet() {
               width={144}
               height={144}
               unoptimized
-              className="animate-settle animate-float-soft h-full w-full select-none object-contain mix-blend-multiply"
+              className="animate-settle animate-float-soft h-full w-full select-none object-contain"
             />
             <span
               className={

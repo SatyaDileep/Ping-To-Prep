@@ -350,7 +350,7 @@ export function EmptyState({
             width={144}
             height={144}
             unoptimized
-            className="h-full w-full select-none object-contain mix-blend-multiply"
+            className="h-full w-full select-none object-contain"
           />
         </div>
       ) : (

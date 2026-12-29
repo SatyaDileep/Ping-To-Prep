@@ -13,9 +13,11 @@ import {
   ShoppingBasket,
   SquarePen,
   Trash2,
+  TrendingDown,
   X,
 } from "lucide-react";
 import { toast } from "sonner";
+import { PriceCompareSheet } from "@/components/admin/price-compare-sheet";
 import { AdminPageHeader, SectionHeading } from "@/components/admin/shell";
 import {
   Button,
@@ -251,6 +253,7 @@ export function InventoryManager() {
   const [editing, setEditing] = useState<{ ingredient: Ingredient | null; key: number } | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<Ingredient | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [priceCompare, setPriceCompare] = useState<{ query: string; lastCost?: number } | null>(null);
 
   useEffect(() => {
     setTab(searchParams.get("tab") === "shopping" ? "shopping" : "all");
@@ -383,6 +386,16 @@ export function InventoryManager() {
             <Button
               variant="ghost"
               size="iconSm"
+              className="rounded-full text-muted hover:text-sage"
+              onClick={() => setPriceCompare({ query: item.name, lastCost: item.last_cost })}
+              aria-label={`Compare prices for ${item.name}`}
+              title="Compare prices"
+            >
+              <TrendingDown className="h-4 w-4" aria-hidden />
+            </Button>
+            <Button
+              variant="ghost"
+              size="iconSm"
               className="rounded-full text-muted hover:text-ink"
               onClick={() => setEditing({ ingredient: item, key: Date.now() })}
               aria-label={`Edit ${item.name}`}
@@ -412,6 +425,16 @@ export function InventoryManager() {
             <Button
               variant="ghost"
               size="iconSm"
+              className="rounded-full text-muted hover:text-sage"
+              onClick={() => setPriceCompare({ query: item.name, lastCost: item.last_cost })}
+              aria-label={`Compare prices for ${item.name}`}
+              title="Compare prices"
+            >
+              <TrendingDown className="h-4 w-4" aria-hidden />
+            </Button>
+            <Button
+              variant="ghost"
+              size="iconSm"
               className="rounded-full text-muted hover:text-ink"
               onClick={() => setEditing({ ingredient: item, key: Date.now() })}
               aria-label={`Edit ${item.name}`}
@@ -438,14 +461,26 @@ export function InventoryManager() {
       <AdminPageHeader
         title="Stock"
         actions={
-          <Button
-            size="md"
-            className="hidden h-9 rounded-full px-4 lg:inline-flex"
-            onClick={() => setEditing({ ingredient: null, key: Date.now() })}
-          >
-            <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden />
-            Add item
-          </Button>
+          <div className="flex items-center gap-2">
+            <Button
+              variant="secondary"
+              size="md"
+              className="h-9 rounded-full px-3.5"
+              onClick={() => setPriceCompare({ query: "Nutella" })}
+            >
+              <TrendingDown className="h-4 w-4 text-sage" aria-hidden />
+              <span className="hidden sm:inline">Compare prices</span>
+              <span className="sm:hidden">Prices</span>
+            </Button>
+            <Button
+              size="md"
+              className="hidden h-9 rounded-full px-4 lg:inline-flex"
+              onClick={() => setEditing({ ingredient: null, key: Date.now() })}
+            >
+              <Plus className="h-4 w-4" strokeWidth={2.4} aria-hidden />
+              Add item
+            </Button>
+          </div>
         }
       />
 
@@ -709,6 +744,13 @@ export function InventoryManager() {
         description="It is removed from your stock and shopping lists."
         confirmLabel="Delete ingredient"
         cancelLabel="Keep it"
+      />
+
+      <PriceCompareSheet
+        open={Boolean(priceCompare)}
+        onClose={() => setPriceCompare(null)}
+        initialQuery={priceCompare?.query}
+        lastCost={priceCompare?.lastCost}
       />
     </>
   );

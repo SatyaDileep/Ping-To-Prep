@@ -10,6 +10,29 @@ export interface ProfileSourceCopy {
   shortLabel: string;
 }
 
+export interface ProfileTheme {
+  cream: string;
+  creamDeep: string;
+  paper: string;
+  paperWarm: string;
+  ink: string;
+  muted: string;
+  faint: string;
+  line: string;
+  lineStrong: string;
+  brand: string;
+  brandDark: string;
+  brandSoft: string;
+  sage: string;
+  sageSoft: string;
+  amber: string;
+  amberSoft: string;
+  espresso: string;
+  espressoSoft: string;
+  gold: string;
+  browserThemeColor: string;
+}
+
 export interface BusinessProfile {
   /** Unique slug selected via NEXT_PUBLIC_PROFILE */
   id: string;
@@ -22,6 +45,8 @@ export interface BusinessProfile {
     /** Neutral placeholder or fallback WhatsApp digits (override via NEXT_PUBLIC_BUSINESS_WHATSAPP) */
     defaultWhatsapp: string;
   };
+  /** Visual palette injected as CSS custom properties in the root layout */
+  theme: ProfileTheme;
   /** Domain-specific vocabulary used across storefront, admin, and assistant */
   vocab: {
     catalogLabel: string;
