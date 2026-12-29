@@ -61,6 +61,11 @@ export interface BusinessProfile {
   statusCopy: Record<OrderStatus, ProfileStatusCopy>;
   /** Display copy for order intake sources */
   sourceCopy: Record<OrderSource, ProfileSourceCopy>;
+  /** Optional feature toggles (always overridable via NEXT_PUBLIC_* env vars) */
+  features?: {
+    /** Set false to turn the storefront into a view-only price catalog (ops-only mode) */
+    storefrontOrdering?: boolean;
+  };
   /** Context strings injected into Gemini API prompts */
   aiContext: {
     businessKind: string;

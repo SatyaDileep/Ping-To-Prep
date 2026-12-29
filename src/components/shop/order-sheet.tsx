@@ -7,7 +7,7 @@ import { ArrowLeft, ArrowRight, Minus, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button, Field, Input, Sheet, Textarea, buttonStyles } from "@/components/ui";
 import { useCart } from "@/lib/cart";
-import { BUSINESS } from "@/lib/config";
+import { BUSINESS, FEATURES } from "@/lib/config";
 import {
   combineLocalDateTime,
   firstName,
@@ -280,6 +280,8 @@ export function OrderSheet() {
         </button>
       </div>
     );
+
+  if (!FEATURES.storefrontOrdering) return null;
 
   return (
     <Sheet

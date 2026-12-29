@@ -13,7 +13,7 @@ import { toast } from "sonner";
 import { BakeryMark, BusinessName, BakehubLockup } from "@/components/brand";
 import { buttonStyles } from "@/components/ui";
 import { useCart } from "@/lib/cart";
-import { BUSINESS } from "@/lib/config";
+import { BUSINESS, FEATURES } from "@/lib/config";
 import { cn, formatINR, pluralize } from "@/lib/format";
 import { usePwa } from "@/lib/pwa";
 import { useStore } from "@/lib/store";
@@ -140,7 +140,7 @@ export function CartBar() {
   const pathname = usePathname();
   const { hydrated, count, subtotal, isCheckoutOpen, openCheckout } = useCart();
 
-  if (!hydrated || count === 0 || isCheckoutOpen || pathname !== "/") return null;
+  if (!FEATURES.storefrontOrdering || !hydrated || count === 0 || isCheckoutOpen || pathname !== "/") return null;
 
   return (
     <div className="pointer-events-none fixed inset-x-0 bottom-[calc(12px+env(safe-area-inset-bottom))] z-40 px-3 md:bottom-6 md:px-0">

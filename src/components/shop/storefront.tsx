@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { Reveal } from "@/components/reveal";
 import { Button, EmptyState, Skeleton, buttonStyles } from "@/components/ui";
 import { useCart } from "@/lib/cart";
-import { BUSINESS } from "@/lib/config";
+import { BUSINESS, FEATURES } from "@/lib/config";
 import { cn, formatINR } from "@/lib/format";
 import { useStore } from "@/lib/store";
 import type { MenuItem, MenuVariant } from "@/lib/types";
@@ -159,36 +159,38 @@ function MenuCard({
           )}
         </div>
 
-        <div className="mt-5 flex flex-1 items-end pt-1">
-          <Button
-            size="lg"
-            variant={!available ? "secondary" : inOrder > 0 ? "soft" : "primary"}
-            disabled={!available}
-            onClick={handleAdd}
-            className="w-full rounded-2xl"
-            aria-label={available ? `Add ${item.name} (${selected.label}) to order` : `${item.name} is sold out`}
-          >
-            {!available ? (
-              "Sold out — back soon"
-            ) : inOrder > 0 ? (
-              <>
-                <Plus className="h-4 w-4" aria-hidden />
-                Add another
-                <span
-                  key={inOrder}
-                  className="animate-bump ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sage px-1.5 text-[11px] font-bold text-white"
-                >
-                  {inOrder}
-                </span>
-              </>
-            ) : (
-              <>
-                <Plus className="h-4 w-4" aria-hidden />
-                Add to order
-              </>
-            )}
-          </Button>
-        </div>
+        {FEATURES.storefrontOrdering ? (
+          <div className="mt-5 flex flex-1 items-end pt-1">
+            <Button
+              size="lg"
+              variant={!available ? "secondary" : inOrder > 0 ? "soft" : "primary"}
+              disabled={!available}
+              onClick={handleAdd}
+              className="w-full rounded-2xl"
+              aria-label={available ? `Add ${item.name} (${selected.label}) to order` : `${item.name} is sold out`}
+            >
+              {!available ? (
+                "Sold out — back soon"
+              ) : inOrder > 0 ? (
+                <>
+                  <Plus className="h-4 w-4" aria-hidden />
+                  Add another
+                  <span
+                    key={inOrder}
+                    className="animate-bump ml-1 inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-sage px-1.5 text-[11px] font-bold text-white"
+                  >
+                    {inOrder}
+                  </span>
+                </>
+              ) : (
+                <>
+                  <Plus className="h-4 w-4" aria-hidden />
+                  Add to order
+                </>
+              )}
+            </Button>
+          </div>
+        ) : null}
       </div>
     </article>
   );
@@ -285,7 +287,7 @@ export function Storefront() {
 
               <div className="mt-8">
                 <a href="#menu" className={buttonStyles({ size: "lg", className: "group rounded-full px-7 shadow-[0_14px_28px_-14px_rgba(91,51,34,0.52)]" })}>
-                  Order now
+                  {FEATURES.storefrontOrdering ? "Order now" : "View menu"}
                   <ArrowDown className="h-4 w-4 transition-transform duration-300 group-hover:translate-y-0.5" aria-hidden />
                 </a>
               </div>

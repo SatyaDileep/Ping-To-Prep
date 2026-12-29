@@ -4,7 +4,23 @@ function env(value: string | undefined, fallback: string) {
   return value && value.trim().length > 0 ? value.trim() : fallback;
 }
 
+function parseBool(value: string | undefined, fallback: boolean) {
+  if (!value || value.trim().length === 0) return fallback;
+  const normalized = value.trim().toLowerCase();
+  if (["0", "false", "no", "off"].includes(normalized)) return false;
+  if (["1", "true", "yes", "on"].includes(normalized)) return true;
+  return fallback;
+}
+
 export const PROFILE = ACTIVE_PROFILE;
+
+export const FEATURES = {
+  /** When false, public storefront is a read-only price menu (ops-only mode). */
+  storefrontOrdering: parseBool(
+    process.env.NEXT_PUBLIC_STOREFRONT_ORDERING,
+    ACTIVE_PROFILE.features?.storefrontOrdering ?? true,
+  ),
+} as const;
 
 export const BUSINESS = {
   name: env(process.env.NEXT_PUBLIC_BUSINESS_NAME, ACTIVE_PROFILE.business.name),
