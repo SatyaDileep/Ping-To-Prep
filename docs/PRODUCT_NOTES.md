@@ -11,7 +11,7 @@ Ping-To-Prep is **not** trying to be a VC-backed SaaS platform competing with Sw
 Its real purpose is simpler and more human:
 - **Help small businesses run calmer operations** — primarily **recording orders manually or by voice**, **sending consistent WhatsApp updates**, and **tracking money spent vs. revenue** (without paying hefty monthly SaaS or Meta Cloud API fees).
 - **Storefront ordering is optional.** For many home bakers and solo operators, customers already send Pinterest photos and custom requests directly on WhatsApp. A business should be able to disable public web checkout completely and still get full value as an internal ops ledger + WhatsApp bridge.
-- **Built for the "tweak & rehost" model.** Non-technical merchants aren't expected to clone a repo and run SQL migrations. A developer, friend, or micro-agency can fork this repo, customize a `BusinessProfile`, deploy it for a specific local business in under an hour, and keep improving the open-source core for everyone who can't afford hefty software.
+- **Built for the "tweak & rehost" model.** Almost every software engineer has a parent, spouse, sibling, or neighbor running a small WhatsApp hustle. Pitching Ping-To-Prep as *"Deploy a zero-cost WhatsApp Ops & Profit Tracker for your mom’s/friend’s home business in 15 minutes"* directly aligns the project with its actual deployer persona — non-technical merchants aren't expected to clone a repo and run SQL migrations; a developer friend tweaks a `BusinessProfile`, deploys it in ~15 minutes, and keeps improving the open-source core for everyone who can't afford hefty software.
 
 ---
 

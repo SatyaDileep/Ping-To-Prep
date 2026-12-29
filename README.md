@@ -4,9 +4,9 @@
 
 # Ping-To-Prep
 
-**The open-source, WhatsApp-first micro-business OS — built to run on ₹0 free-tier infrastructure.**
+**Deploy a zero-cost WhatsApp Ops & Profit Tracker for your mom’s, partner’s, or friend’s home business in 15 minutes.**
 
-*Originally built for **Uma's Bakehub** (a real small-batch home bakery), then architected with swappable **Business Profiles** so any entrepreneur — or AI coding agent — can launch it for a dosa & chutney kitchen, florist, tiffin service, or local battery shop in minutes.*
+*Almost every software engineer knows someone running a small hustle inside WhatsApp. Ping-To-Prep was built first for **Uma's Bakehub** (a real small-batch home bakery), then architected with swappable **Business Profiles** so any developer — or AI coding agent — can tweak, rehost, and gift a calm ops studio to a baker, tiffin kitchen, florist, or local shop.*
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-5b3322.svg)](LICENSE)
 [![Next.js 16](https://img.shields.io/badge/Next.js-16.5-3f2216?logo=next.js&logoColor=white)](https://nextjs.org/)
@@ -258,7 +258,7 @@ npm run build
 - [x] Swappable `BusinessProfile` engine (`umas-bakehub`, `tiffin-kitchen`, `local-retail`)
 - [x] Per-profile CSS theme tokens (`data-profile` palettes)
 - [x] Ingredient price compare MVP (Instamart, Blinkit, Amazon, Flipkart + optional aggregator hook)
-- [ ] Optional **Ops-Only mode** (`storefrontOrdering: false` for internal-only logging & WhatsApp updates)
+- [x] Optional **Ops-Only mode** (`NEXT_PUBLIC_STOREFRONT_ORDERING=false` for internal-only logging & WhatsApp updates)
 - [ ] Paste / screenshot WhatsApp chat → editable draft order
 - [ ] UPI advance / balance tracking + `upi://pay` link in confirmation messages
 - [ ] Capacity & lead-time rules (max orders/day, min hours notice, blocked dates)
